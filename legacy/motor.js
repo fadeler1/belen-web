@@ -2,14 +2,14 @@
 // CONFIGURACIÓN AVANZADA DEL MOTOR FÍSICO (Spring Physics & Dinámica Senior)
 // ==========================================================================
 const engineConfig = {
-    maxVelocity: 4,              // Freno de velocidad terminal (px/ms) para evitar latigazos
+    maxVelocity: 2,              // 4 Freno de velocidad terminal (px/ms) para evitar latigazos
     flightFriction: 0.86,        // 0.86 Mayor fricción en el aire (frena los rebotes de forma inmediata y madura)
     dragFriction: 0.35,          // 0.25 Fricción de arrastre táctil ultra-suave
-    renderSmoothing: 0.12,       // Interpolación visual altamente fluida (butter smooth)
+    renderSmoothing: 0.12,       // 0.12 Interpolación visual altamente fluida (butter smooth)
     mouseWheelTimeout: 80,       // ms - Ventana de estabilización de rueda del ratón
 
     // Parámetros de Swipe & Resorte Magnético (Spring Physics)
-    swipeSoftThreshold: 0.15,    // px/ms - Velocidad mínima para interpretar un deslizamiento de sección
+    swipeSoftThreshold: 0.15,    // 0.15px/ms - Velocidad mínima para interpretar un deslizamiento de sección
     swipeVelocityThreshold: 0.6, // px/ms - Velocidad para permitir inercia libre (coasting prolongado)
     springStiffness: 0.0002,     // 0.0022 Constante de rigidez de resorte más suave y relajada (snap sobrio)
     freeScrollTolerance: 100     // 180px - Tolerancia central en módulos altos para desactivar el snap
@@ -111,6 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
     calculateMetrics();
     window.addEventListener('resize', calculateMetrics);
     window.addEventListener('load', calculateMetrics);
+    window.addEventListener('scrollPhysicsTo', (e) => {
+        if (e.detail && typeof e.detail.y === 'number') {
+            targetY = Math.max(0, Math.min(e.detail.y, maxScroll));
+            activeSpringTarget = targetY; // Forzar resorte
+        }
+    });
 
     // ----------------------------------------------------------------------
     // EVALUACIÓN DE ZONAS LIBRES (FREE-SCROLL ZONES CON FUSIÓN LÓGICA)
@@ -689,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tabs.style.opacity = '1';
                     tabs.style.pointerEvents = 'auto';
                 }, 10);
-                
+
                 const tabButtons = tabs.querySelectorAll('.loginTab');
                 tabButtons.forEach((btn, idx) => {
                     if (idx === slideIndex) {
@@ -728,24 +734,24 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', (e) => {
         if (e.target.id === 'loginForm') {
             e.preventDefault();
-            
+
             const emailInput = document.getElementById('loginEmail');
             let displayName = 'María Teresa'; // fallback
             if (emailInput && emailInput.value) {
                 const parts = emailInput.value.split('@');
                 displayName = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
             }
-            
+
             const successMainTitle = document.getElementById('successMainTitle');
             const successDisplayName = document.getElementById('successDisplayName');
             if (successMainTitle) successMainTitle.textContent = '¡Acceso Exitoso!';
             if (successDisplayName) successDisplayName.textContent = displayName;
-            
+
             const navGreetings = document.querySelectorAll('.greetingName');
             navGreetings.forEach(greet => {
                 greet.textContent = displayName;
             });
-            
+
             setLoginSlide(2);
         }
     });
@@ -754,24 +760,24 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', (e) => {
         if (e.target.id === 'registerForm') {
             e.preventDefault();
-            
+
             const nameInput = document.getElementById('registerName');
             let displayName = nameInput && nameInput.value ? nameInput.value.trim() : 'María Teresa';
-            
+
             if (displayName) {
                 displayName = displayName.split(' ')[0];
             }
-            
+
             const successMainTitle = document.getElementById('successMainTitle');
             const successDisplayName = document.getElementById('successDisplayName');
             if (successMainTitle) successMainTitle.textContent = '¡Registro Exitoso!';
             if (successDisplayName) successDisplayName.textContent = displayName;
-            
+
             const navGreetings = document.querySelectorAll('.greetingName');
             navGreetings.forEach(greet => {
                 greet.textContent = displayName;
             });
-            
+
             setLoginSlide(2);
         }
     });

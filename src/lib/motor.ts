@@ -119,6 +119,13 @@ export function initMotor() {
     calculateMetrics();
     window.addEventListener('resize', calculateMetrics);
     window.addEventListener('load', calculateMetrics);
+    window.addEventListener('scrollPhysicsTo', (e: Event) => {
+        const customEvent = e as CustomEvent<{ y?: number }>;
+        if (customEvent.detail && typeof customEvent.detail.y === 'number') {
+            targetY = Math.max(0, Math.min(customEvent.detail.y, maxScroll));
+            activeSpringTarget = targetY;
+        }
+    });
 
     // ----------------------------------------------------------------------
     // EVALUACIÓN DE ZONAS LIBRES (FREE-SCROLL ZONES CON FUSIÓN LÓGICA)
@@ -645,6 +652,14 @@ export function initMotor() {
         if (trigger) {
             e.preventDefault();
             openCart();
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.shopcartCheckout')) {
+            e.preventDefault();
+            closeCart();
+            window.location.href = '/checkout';
         }
     });
 

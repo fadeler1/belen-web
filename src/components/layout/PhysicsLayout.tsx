@@ -10,6 +10,7 @@ interface PhysicsLayoutProps {
   homeHref?: string;
   withGallery?: boolean;
   cartMode?: "home" | "inner";
+  variant?: "default" | "checkout";
 }
 
 export default function PhysicsLayout({
@@ -17,12 +18,13 @@ export default function PhysicsLayout({
   homeHref = "/",
   withGallery = false,
   cartMode = "home",
+  variant = "default",
 }: PhysicsLayoutProps) {
   useBelenScripts({ withGallery });
 
   return (
     <AuthProvider>
-      <SiteChrome homeHref={homeHref} cartMode={cartMode} />
+      <SiteChrome homeHref={homeHref} cartMode={cartMode} variant={variant} />
       <main id="physicsRoot" className="physicsRoot">
         <div id="physicsTrack" className="physicsTrack">
           {children}

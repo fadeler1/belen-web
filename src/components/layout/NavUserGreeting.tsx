@@ -17,7 +17,9 @@ export default function NavUserGreeting() {
         <strong>Buen día,</strong>
       </span>
       <span className="break"></span>
-      <span className="greetingName">{displayName}</span>
+      <span className="greetingName" id="navGreetName">
+        {displayName}
+      </span>
     </div>
   );
 }

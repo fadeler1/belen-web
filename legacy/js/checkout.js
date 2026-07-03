@@ -1,0 +1,875 @@
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ==========================================================================
+    // 1. CONFIGURACIÓN INICIAL Y DATOS MOCK DE PRODUCTOS
+    // ==========================================================================
+    const productsData = {
+        p1: { price: 2990, name: "Losartán Potásico 50mg" },
+        p2: { price: 12490, name: "Neurobionta Compuesto" },
+        p3: { price: 8530, name: "Magnesio Quelado 150mg" }
+    };
+
+    let activeCoupon = null; // Guardará el objeto del cupón si se aplica
+    let shippingMethod = 'preferente'; // 'express' o 'preferente'
+    let maxConfirmedStep = 0; // Seguimiento secuencial para el wizard de checkout
+
+    // Cargar nombre del usuario desde localStorage si existe (de la pantalla de login anterior)
+    const savedGreetingName = localStorage.getItem('userName');
+    if (savedGreetingName) {
+        const cleanName = savedGreetingName.split(' ')[0];
+        const greetEl = document.getElementById('navGreetName') || document.querySelector('.greetingName');
+        if (greetEl) {
+            greetEl.textContent = cleanName;
+        }
+    }
+
+    // Guardar nombre por defecto si no existe
+    if (!localStorage.getItem('userName')) {
+        localStorage.setItem('userName', 'María Teresa');
+    }
+
+    // ==========================================================================
+    // 2. MOTOR DE CÁLCULOS DINÁMICOS
+    // ==========================================================================
+    function formatCurrency(value) {
+        return '$' + value.toLocaleString('es-CL');
+    }
+
+    function recalculateValues() {
+        let subtotal = 0;
+        let itemsCount = 0;
+
+        // Calcular subtotal recorriendo los productos visibles en el DOM
+        const productRows = document.querySelectorAll('.checkoutProductRow');
+        productRows.forEach(row => {
+            const prodId = row.dataset.prodId;
+            const qtyVal = parseInt(document.getElementById(`qty-${prodId}`).textContent, 10);
+            const price = productsData[prodId].price;
+
+            const prodSubtotal = price * qtyVal;
+            document.getElementById(`subtotal-${prodId}`).textContent = formatCurrency(prodSubtotal);
+
+            subtotal += prodSubtotal;
+            itemsCount += qtyVal;
+        });
+
+        // Actualizar el resumen del paso de productos
+        const summaryDetails3 = document.getElementById('summary-details-3');
+        if (summaryDetails3) {
+            summaryDetails3.textContent = `${itemsCount} medicamento${itemsCount !== 1 ? 's' : ''} (${formatCurrency(subtotal)})`;
+        }
+
+        // 2.1 Descuentos Fijos y Dinámicos
+        let discountInauguration = 0;
+        let discountCaja = 0;
+        let discountCoupon = 0;
+
+        // Inauguración (4%)
+        const switchInauguration = document.getElementById('switch-inauguration');
+        const hasInauguration = switchInauguration.checked;
+        const statusInauguration = document.getElementById('status-inauguration');
+        if (hasInauguration && subtotal > 0) {
+            discountInauguration = Math.round(subtotal * 0.04);
+            document.getElementById('row-discount-inauguration').classList.remove('hidden');
+            document.getElementById('txt-saving-inauguration').textContent = `-${formatCurrency(discountInauguration)}`;
+            document.getElementById('val-discount-inauguration').textContent = `-${formatCurrency(discountInauguration)}`;
+
+            // Excel
+            const excelRow = document.getElementById('excel-row-discount-inauguration');
+            if (excelRow) excelRow.classList.remove('hidden');
+            const excelVal = document.getElementById('excel-val-discount-inauguration');
+            if (excelVal) excelVal.textContent = `-${formatCurrency(discountInauguration)}`;
+
+            if (statusInauguration) {
+                statusInauguration.textContent = "Descuento Aplicado";
+                statusInauguration.className = "benefitStatusText active-status";
+            }
+        } else {
+            document.getElementById('row-discount-inauguration').classList.add('hidden');
+            document.getElementById('txt-saving-inauguration').textContent = '$0';
+
+            // Excel
+            const excelRow = document.getElementById('excel-row-discount-inauguration');
+            if (excelRow) excelRow.classList.add('hidden');
+
+            if (statusInauguration) {
+                statusInauguration.textContent = "Descuento Desactivado";
+                statusInauguration.className = "benefitStatusText";
+            }
+        }
+
+        // Caja de Compensación (7%)
+        const switchCaja = document.getElementById('switch-caja');
+        const hasCaja = switchCaja.checked;
+        const statusCaja = document.getElementById('status-caja');
+        if (hasCaja && subtotal > 0) {
+            discountCaja = Math.round(subtotal * 0.07);
+            document.getElementById('row-discount-caja').classList.remove('hidden');
+            document.getElementById('txt-saving-caja').textContent = `-${formatCurrency(discountCaja)}`;
+            document.getElementById('val-discount-caja').textContent = `-${formatCurrency(discountCaja)}`;
+
+            // Excel
+            const excelRow = document.getElementById('excel-row-discount-caja');
+            if (excelRow) excelRow.classList.remove('hidden');
+            const excelVal = document.getElementById('excel-val-discount-caja');
+            if (excelVal) excelVal.textContent = `-${formatCurrency(discountCaja)}`;
+
+            if (statusCaja) {
+                statusCaja.textContent = "Descuento Aplicado";
+                statusCaja.className = "benefitStatusText active-status";
+            }
+        } else {
+            document.getElementById('row-discount-caja').classList.add('hidden');
+            document.getElementById('txt-saving-caja').textContent = '$0';
+
+            // Excel
+            const excelRow = document.getElementById('excel-row-discount-caja');
+            if (excelRow) excelRow.classList.add('hidden');
+
+            if (statusCaja) {
+                statusCaja.textContent = "Descuento Desactivado";
+                statusCaja.className = "benefitStatusText";
+            }
+        }
+
+        // Cupón de descuento
+        if (activeCoupon && subtotal > 0) {
+            if (activeCoupon.type === 'percent') {
+                discountCoupon = Math.round(subtotal * activeCoupon.value);
+            } else if (activeCoupon.type === 'flat') {
+                discountCoupon = activeCoupon.value;
+            }
+            // Evitar que el descuento supere el subtotal
+            discountCoupon = Math.min(discountCoupon, subtotal - discountInauguration - discountCaja);
+
+            document.getElementById('row-discount-coupon').classList.remove('hidden');
+            document.getElementById('val-discount-coupon').textContent = `-${formatCurrency(discountCoupon)}`;
+
+            // Excel
+            const excelRow = document.getElementById('excel-row-discount-coupon');
+            if (excelRow) excelRow.classList.remove('hidden');
+            const excelVal = document.getElementById('excel-val-discount-coupon');
+            if (excelVal) excelVal.textContent = `-${formatCurrency(discountCoupon)}`;
+        } else {
+            document.getElementById('row-discount-coupon').classList.add('hidden');
+
+            // Excel
+            const excelRow = document.getElementById('excel-row-discount-coupon');
+            if (excelRow) excelRow.classList.add('hidden');
+        }
+
+        // 2.2 Costo de despacho
+        let shippingCost = 0;
+        if (shippingMethod === 'express' && subtotal > 0) {
+            shippingCost = 2500;
+            document.getElementById('summary-shipping').textContent = formatCurrency(shippingCost);
+            document.getElementById('summary-shipping').className = '';
+
+            // Excel
+            const excelShipping = document.getElementById('excel-shipping');
+            if (excelShipping) {
+                excelShipping.textContent = formatCurrency(shippingCost);
+                excelShipping.className = 'text-right';
+            }
+        } else {
+            shippingCost = 0;
+            document.getElementById('summary-shipping').textContent = '¡Gratis!';
+            document.getElementById('summary-shipping').className = 'text-success font-bold';
+
+            // Excel
+            const excelShipping = document.getElementById('excel-shipping');
+            if (excelShipping) {
+                excelShipping.textContent = '¡Gratis!';
+                excelShipping.className = 'text-right text-success font-bold';
+            }
+        }
+
+        // 2.3 Totales
+        const totalDiscounts = discountInauguration + discountCaja + discountCoupon;
+        const finalTotal = Math.max(0, subtotal - totalDiscounts + shippingCost);
+
+        // Actualizar textos de resumen
+        document.getElementById('summary-subtotal').textContent = formatCurrency(subtotal);
+        document.getElementById('summary-total').textContent = formatCurrency(finalTotal);
+        document.getElementById('mobile-sticky-total').textContent = formatCurrency(finalTotal);
+
+        // Excel totals
+        const excelSubtotal = document.getElementById('excel-subtotal');
+        if (excelSubtotal) excelSubtotal.textContent = formatCurrency(subtotal);
+        const excelTotal = document.getElementById('excel-total');
+        if (excelTotal) excelTotal.textContent = formatCurrency(finalTotal);
+
+        // Actualizar los resúmenes del módulo de ahorro (Paso 1)
+        const summaryDetails1 = document.getElementById('summary-details-1');
+        if (summaryDetails1) {
+            let activeSavingsCount = (hasInauguration ? 1 : 0) + (hasCaja ? 1 : 0) + (activeCoupon ? 1 : 0);
+            if (activeSavingsCount > 0) {
+                summaryDetails1.textContent = `${activeSavingsCount} dcto${activeSavingsCount !== 1 ? 's' : ''} activo${activeSavingsCount !== 1 ? 's' : ''} (Ahorras ${formatCurrency(totalDiscounts)})`;
+            } else {
+                summaryDetails1.textContent = "Ningún descuento aplicado";
+            }
+        }
+
+        // Actualizar métodos de pago condicionales
+        updatePaymentMethods();
+
+        // Validar estado de los pasos y habilitar pago
+        validateAllSteps();
+    }
+
+    // Cambiar la visualización de los métodos de pago según el método de despacho elegido
+    function updatePaymentMethods() {
+        const payWebpay = document.getElementById('pay-webpay');
+        const payMercadoPago = document.getElementById('pay-mercadopago');
+        const payTienda = document.getElementById('pay-tienda');
+        const paymentInstructions = document.getElementById('paymentInstructions');
+
+        if (shippingMethod === 'preferente') {
+            // Retiro en tienda: solo se puede pagar en tienda
+            if (payWebpay) payWebpay.classList.add('hidden');
+            if (payMercadoPago) payMercadoPago.classList.add('hidden');
+            if (payTienda) {
+                payTienda.classList.remove('hidden');
+                // Auto-seleccionar pago en tienda si no hay método activo válido
+                if (!payTienda.classList.contains('active')) {
+                    document.querySelectorAll('.paymentCard').forEach(c => {
+                        c.classList.remove('active');
+                        const indicator = c.querySelector('.paymentSelectionIndicator');
+                        if (indicator) indicator.innerHTML = '<i class="bi bi-circle"></i>';
+                    });
+                    payTienda.classList.add('active');
+                    const indicator = payTienda.querySelector('.paymentSelectionIndicator');
+                    if (indicator) indicator.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
+                }
+            }
+            if (paymentInstructions) {
+                paymentInstructions.textContent = "Para Retiros en tienda, el pago se realiza directamente al momento del retiro:";
+            }
+        } else {
+            // Envío a domicilio: Webpay y Mercado Pago disponibles, Pago en tienda oculto
+            if (payTienda) payTienda.classList.add('hidden');
+            if (payWebpay) payWebpay.classList.remove('hidden');
+            if (payMercadoPago) payMercadoPago.classList.remove('hidden');
+
+            // Si estaba activo pago en tienda, desmarcar todo para que el usuario elija
+            if (payTienda && payTienda.classList.contains('active')) {
+                payTienda.classList.remove('active');
+                document.querySelectorAll('.paymentCard').forEach(c => {
+                    c.classList.remove('active');
+                    const indicator = c.querySelector('.paymentSelectionIndicator');
+                    if (indicator) indicator.innerHTML = '<i class="bi bi-circle"></i>';
+                });
+            }
+            if (paymentInstructions) {
+                paymentInstructions.textContent = "Selecciona el método de pago seguro:";
+            }
+        }
+    }
+
+    // Listeners para los switches de beneficios
+    document.getElementById('switch-inauguration').addEventListener('change', recalculateValues);
+    document.getElementById('switch-caja').addEventListener('change', recalculateValues);
+
+    // ==========================================================================
+    // 3. GESTIÓN DEL FLUJO DE PASOS (ACORDEÓN Y NAVEGACIÓN)
+    // ==========================================================================
+    const stepsCount = 5;
+
+    // Función para validar individualmente cada paso
+    function isStepValid(step) {
+        // Si el paso es posterior al límite confirmado, no es válido todavía
+        if (step > maxConfirmedStep) {
+            return false;
+        }
+
+        if (step === 1) {
+            // El paso de beneficios siempre es válido (es una preferencia)
+            return true;
+        }
+        if (step === 2) {
+            if (shippingMethod === 'express') {
+                const activeAddress = document.querySelector('#addressSection .addressCard.active');
+                return activeAddress !== null;
+            } else if (shippingMethod === 'preferente') {
+                const activeStore = document.querySelector('#storePickupSection .addressCard.active');
+                return activeStore !== null;
+            }
+            return false;
+        }
+        if (step === 3) {
+            // Válido si hay productos en el carro
+            return document.querySelectorAll('.checkoutProductRow').length > 0;
+        }
+        if (step === 4) {
+            // El resumen siempre es válido
+            return true;
+        }
+        if (step === 5) {
+            // Válido si hay un método de pago seleccionado y activo
+            const activePaymentCard = document.querySelector('.paymentCard.active:not(.hidden)');
+            return activePaymentCard !== null;
+        }
+        return false;
+    }
+
+    // Valida todos los pasos, actualiza el ticket y habilita/deshabilita el botón de pago
+    function validateAllSteps() {
+        let allValid = true;
+
+        for (let i = 1; i <= stepsCount; i++) {
+            const isValid = isStepValid(i);
+
+            // Actualizar la interfaz de cada tarjeta
+            const card = document.getElementById(`card-step-${i}`);
+            const ticketItem = document.getElementById(`ticket-step-${i}`);
+            const progStep = document.getElementById(`prog-step-${i}`);
+            const badge = card ? card.querySelector('.cardStepBadge') : null;
+
+            if (isValid) {
+                if (card) card.classList.add('valid');
+                if (badge) badge.innerHTML = i;
+
+                // Actualizar Ticket de Estado
+                if (ticketItem) {
+                    ticketItem.classList.add('done');
+                    ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-check-circle-fill"></i>';
+                    ticketItem.querySelector('.ticketActionLink').textContent = 'Editar';
+                    ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink edit';
+                }
+
+                // Actualizar barra de progreso superior
+                if (progStep) {
+                    progStep.classList.add('done');
+                    progStep.querySelector('.stepIndicator').innerHTML = '<i class="bi bi-check-lg"></i>';
+                }
+            } else {
+                if (card) card.classList.remove('valid');
+                if (badge) badge.innerHTML = i;
+                allValid = false;
+
+                // Si la tarjeta está activa, marcar como editando, si no, pendiente
+                if (ticketItem) {
+                    ticketItem.classList.remove('done');
+                    if (card && card.classList.contains('active')) {
+                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-circle-fill text-primary"></i>';
+                        ticketItem.querySelector('.ticketActionLink').textContent = 'Completando';
+                        ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink edit';
+                    } else {
+                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-exclamation-circle-fill text-warning"></i>';
+                        ticketItem.querySelector('.ticketActionLink').textContent = 'Falta';
+                        ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink error';
+                    }
+                }
+
+                if (progStep) {
+                    progStep.classList.remove('done');
+                    progStep.querySelector('.stepIndicator').innerHTML = i;
+                }
+            }
+        }
+
+        // Determinar paso activo actual
+        const activeCard = document.querySelector('.checkoutCard.active');
+        const activeStepNum = activeCard ? parseInt(activeCard.dataset.step, 10) : 1;
+
+        // Actualizar barra fija inferior para móvil (Double State)
+        const stickyChecklist = document.getElementById('mobile-sticky-checklist');
+        const stickyPayment = document.getElementById('mobile-sticky-payment');
+        const mobileStickyBar = document.querySelector('.mobileStickyBar');
+
+        if (mobileStickyBar) {
+            // Mostrar botón de pago SOLO si estamos en el paso 5 (Pago) Y todos los pasos anteriores son válidos
+            const showPayButton = (activeStepNum === 5 && allValid);
+
+            if (showPayButton) {
+                mobileStickyBar.classList.add('paymentReady');
+                if (stickyChecklist) stickyChecklist.classList.add('hidden');
+                if (stickyPayment) stickyPayment.classList.remove('hidden');
+            } else {
+                mobileStickyBar.classList.remove('paymentReady');
+                if (stickyChecklist) stickyChecklist.classList.remove('hidden');
+                if (stickyPayment) stickyPayment.classList.add('hidden');
+
+                // Actualizar círculos del progreso móvil inferior
+                for (let i = 1; i <= stepsCount; i++) {
+                    const dot = document.getElementById(`stick-dot-${i}`);
+                    if (dot) {
+                        dot.className = "checklistDot";
+                        if (i === activeStepNum) {
+                            dot.classList.add('active');
+                        }
+                        if (isStepValid(i)) {
+                            dot.classList.add('done');
+                            dot.innerHTML = '<i class="bi bi-check-lg"></i>';
+                        } else {
+                            dot.innerHTML = i;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Actualizar botón de confirmación de compra
+        const submitBtn = document.getElementById('btnSubmitCheckout');
+        const selectedMethodEl = document.querySelector('.paymentCard.active:not(.hidden)');
+        let methodText = 'Pago';
+        if (selectedMethodEl) {
+            const method = selectedMethodEl.dataset.method;
+            if (method === 'webpay') methodText = 'Webpay Plus';
+            else if (method === 'mercadopago') methodText = 'Mercado Pago';
+            else if (method === 'tienda') methodText = 'Pago en Tienda';
+        }
+
+        if (allValid) {
+            submitBtn.classList.remove('disabled');
+            submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pagar Seguro con ${methodText}</span>`;
+        } else {
+            submitBtn.classList.add('disabled');
+            submitBtn.innerHTML = `<i class="bi bi-credit-card-2-back-fill"></i> <span>Ingresa los datos requeridos</span>`;
+        }
+    }
+
+    // Cambia el paso activo del acordeón
+    function setActiveStep(stepNumber) {
+        // Al seleccionar un paso activo, establecemos el progreso alcanzado
+        maxConfirmedStep = Math.max(maxConfirmedStep, stepNumber - 1);
+
+        // Si estamos entrando al Paso 5 y es retiro en tienda, se auto-confirma ya que el único método de pago ya está seleccionado por defecto
+        if (stepNumber === 5 && shippingMethod === 'preferente') {
+            maxConfirmedStep = Math.max(maxConfirmedStep, 5);
+        }
+
+        // Guardar el estado de resúmenes de los pasos antes de cambiar
+        updateStepSummaries();
+
+        // Desactivar todas las tarjetas y activar la correspondiente
+        document.querySelectorAll('.checkoutCard').forEach(card => {
+            card.classList.remove('active');
+        });
+
+        const targetCard = document.getElementById(`card-step-${stepNumber}`);
+        if (targetCard) {
+            targetCard.classList.add('active');
+
+            // Scroll suave usando el motor físico (tanto móvil como desktop si es necesario enfocar)
+            setTimeout(() => {
+                const navBar = document.querySelector('.navBar');
+                const navOffset = navBar ? navBar.offsetHeight : 80;
+                const cardTop = targetCard.offsetTop - navOffset;
+                window.dispatchEvent(new CustomEvent('scrollPhysicsTo', { detail: { y: cardTop } }));
+            }, 150);
+        }
+
+        // Actualizar barra de progreso superior
+        document.querySelectorAll('.progressStep').forEach(step => {
+            step.classList.remove('active');
+        });
+        const currentProgStep = document.getElementById(`prog-step-${stepNumber}`);
+        if (currentProgStep) {
+            currentProgStep.classList.add('active');
+        }
+
+        recalculateValues();
+
+        // Indicar al motor físico que recalcule la altura del track
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    // Actualiza los textos descriptivos en las franjas verdes cuando las tarjetas se colapsan
+    function updateStepSummaries() {
+        // Paso 1: Ahorro se actualiza en recalculateValues()
+
+        // Paso 2: Dirección y despacho
+        const summaryDetails2 = document.getElementById('summary-details-2');
+        if (summaryDetails2) {
+            if (shippingMethod === 'express') {
+                const activeAddr = document.querySelector('#addressSection .addressCard.active');
+                if (activeAddr) {
+                    const text = activeAddr.querySelector('.addressText').textContent.replace('Mi Casa:', '').replace('Trabajo:', '').trim();
+                    summaryDetails2.textContent = `Envío Express a: ${text}`;
+                    localStorage.setItem('checkoutAddressText', text);
+                } else {
+                    summaryDetails2.textContent = 'Falta seleccionar dirección de envío';
+                }
+            } else {
+                const activeStore = document.querySelector('#storePickupSection .addressCard.active');
+                if (activeStore) {
+                    const text = activeStore.querySelector('.addressText').textContent.replace('Belen Centro:', '').replace('Belen Providencia:', '').trim();
+                    summaryDetails2.textContent = `Retiro en tienda: ${text}`;
+                    localStorage.setItem('checkoutAddressText', text);
+                } else {
+                    summaryDetails2.textContent = 'Falta seleccionar local de retiro';
+                }
+            }
+            localStorage.setItem('checkoutDespachoType', shippingMethod);
+        }
+
+        // Paso 3: Productos se actualiza en recalculateValues()
+
+        // Paso 4: Resumen
+        const summaryDetails4 = document.getElementById('summary-details-4');
+        const finalTotalEl = document.getElementById('summary-total');
+        if (summaryDetails4 && finalTotalEl) {
+            summaryDetails4.textContent = `Total: ${finalTotalEl.textContent} confirmado`;
+        }
+
+        // Paso 5: Pago
+        const summaryDetails5 = document.getElementById('summary-details-5');
+        if (summaryDetails5) {
+            const activePaymentCard = document.querySelector('.paymentCard.active:not(.hidden)');
+            if (activePaymentCard) {
+                const method = activePaymentCard.dataset.method;
+                if (method === 'webpay') summaryDetails5.textContent = 'Webpay Plus seleccionado';
+                else if (method === 'mercadopago') summaryDetails5.textContent = 'Mercado Pago seleccionado';
+                else if (method === 'tienda') summaryDetails5.textContent = 'Pago en tienda física';
+            } else {
+                summaryDetails5.textContent = 'Falta seleccionar método de pago';
+            }
+        }
+    }
+
+    // Delegación de eventos para botones "Continuar" y "Volver" dentro de las tarjetas
+    document.addEventListener('click', (e) => {
+        const btnContinue = e.target.closest('.btnContinueStep');
+        if (btnContinue) {
+            const nextStep = parseInt(btnContinue.dataset.next, 10);
+            maxConfirmedStep = Math.max(maxConfirmedStep, nextStep - 1);
+            setActiveStep(nextStep);
+            return;
+        }
+
+        const btnBack = e.target.closest('.btnBackStep');
+        if (btnBack) {
+            const prevStep = parseInt(btnBack.dataset.prev, 10);
+            setActiveStep(prevStep);
+            return;
+        }
+
+        // Clic en botón "Modificar ✎" del resumen colapsado
+        const btnEdit = e.target.closest('.btnEditStep');
+        if (btnEdit) {
+            const targetStep = parseInt(btnEdit.dataset.target, 10);
+            setActiveStep(targetStep);
+            return;
+        }
+
+        // Clic directo en un paso de la barra superior, del ticket lateral, o de la barra móvil inferior
+        const progressStep = e.target.closest('.progressStep');
+        if (progressStep) {
+            const stepNum = parseInt(progressStep.dataset.step, 10);
+            if (stepNum <= maxConfirmedStep + 1) {
+                setActiveStep(stepNum);
+            }
+            return;
+        }
+
+        const ticketItem = e.target.closest('.ticketStepItem');
+        if (ticketItem) {
+            const stepNum = parseInt(ticketItem.dataset.target, 10);
+            if (stepNum <= maxConfirmedStep + 1) {
+                setActiveStep(stepNum);
+            }
+            return;
+        }
+
+        const checklistDot = e.target.closest('.checklistDot');
+        if (checklistDot) {
+            const stepNum = parseInt(checklistDot.dataset.step, 10);
+            if (stepNum <= maxConfirmedStep + 1) {
+                setActiveStep(stepNum);
+            }
+            return;
+        }
+    });
+
+    // ==========================================================================
+    // 4. MÓDULO A: CONTROLADORES DE DIRECCIÓN Y ENVÍO
+    // ==========================================================================
+    const shipExpressCard = document.getElementById('ship-express');
+    const shipPreferenteCard = document.getElementById('ship-preferente');
+    const addressSection = document.getElementById('addressSection');
+    const storePickupSection = document.getElementById('storePickupSection');
+
+    // Cambiar a despacho Express
+    shipExpressCard.addEventListener('click', () => {
+        shippingMethod = 'express';
+        shipExpressCard.classList.add('active');
+        shipPreferenteCard.classList.remove('active');
+        addressSection.classList.remove('hidden');
+        storePickupSection.classList.add('hidden');
+        recalculateValues();
+    });
+
+    // Cambiar a retiro Preferente
+    shipPreferenteCard.addEventListener('click', () => {
+        shippingMethod = 'preferente';
+        shipPreferenteCard.classList.add('active');
+        shipExpressCard.classList.remove('active');
+        addressSection.classList.add('hidden');
+        storePickupSection.classList.remove('hidden');
+        recalculateValues();
+    });
+
+    // Seleccionar dirección o local
+    document.addEventListener('click', (e) => {
+        const addrCard = e.target.closest('.addressCard');
+        if (addrCard) {
+            const container = addrCard.closest('.addressesList, .storesList');
+            if (container) {
+                container.querySelectorAll('.addressCard').forEach(c => {
+                    c.classList.remove('active');
+                    const indicator = c.querySelector('.selectionIndicator');
+                    if (indicator) indicator.innerHTML = '<i class="bi bi-circle"></i>';
+                });
+                addrCard.classList.add('active');
+                const indicator = addrCard.querySelector('.selectionIndicator');
+                if (indicator) indicator.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
+                recalculateValues();
+            }
+        }
+    });
+
+    // Formulario de Agregar Dirección
+    const btnAddNewAddress = document.getElementById('btnAddNewAddress');
+    const newAddressForm = document.getElementById('newAddressForm');
+    const btnCancelAddress = document.getElementById('btnCancelAddress');
+    const btnSaveAddress = document.getElementById('btnSaveAddress');
+
+    btnAddNewAddress.addEventListener('click', () => {
+        newAddressForm.classList.add('active');
+        btnAddNewAddress.style.display = 'none';
+        window.dispatchEvent(new Event('resize'));
+    });
+
+    btnCancelAddress.addEventListener('click', () => {
+        newAddressForm.classList.remove('active');
+        btnAddNewAddress.style.display = 'flex';
+        // Limpiar inputs
+        document.getElementById('addrAlias').value = '';
+        document.getElementById('addrStreet').value = '';
+        document.getElementById('addrCommune').value = '';
+        window.dispatchEvent(new Event('resize'));
+    });
+
+    btnSaveAddress.addEventListener('click', () => {
+        const alias = document.getElementById('addrAlias').value.trim();
+        const street = document.getElementById('addrStreet').value.trim();
+        const commune = document.getElementById('addrCommune').value.trim();
+
+        if (!street || !commune) {
+            alert('Por favor ingresa la calle y la comuna.');
+            return;
+        }
+
+        const cleanAlias = alias || 'Nueva Dirección';
+
+        // Crear dinámicamente la nueva tarjeta de dirección
+        const newCard = document.createElement('div');
+        newCard.className = 'addressCard active';
+        newCard.dataset.id = `addr-${Date.now()}`;
+        newCard.innerHTML = `
+            <div class="addressCardContent">
+                <i class="bi bi-geo-alt-fill"></i>
+                <div class="addressDetails">
+                    <p class="addressText"><strong>${cleanAlias}:</strong> ${street}</p>
+                    <p class="addressCity">${commune}, Región Metropolitana</p>
+                </div>
+            </div>
+            <span class="selectionIndicator"><i class="bi bi-check-circle-fill"></i></span>
+        `;
+
+        // Desactivar direcciones previas
+        const list = document.querySelector('.addressesList');
+        list.querySelectorAll('.addressCard').forEach(c => {
+            c.classList.remove('active');
+            const indicator = c.querySelector('.selectionIndicator');
+            if (indicator) indicator.innerHTML = '<i class="bi bi-circle"></i>';
+        });
+
+        // Insertar en la lista y activar
+        list.appendChild(newCard);
+
+        // Ocultar formulario
+        newAddressForm.classList.remove('active');
+        btnAddNewAddress.style.display = 'flex';
+
+        // Limpiar inputs
+        document.getElementById('addrAlias').value = '';
+        document.getElementById('addrStreet').value = '';
+        document.getElementById('addrCommune').value = '';
+
+        recalculateValues();
+        window.dispatchEvent(new Event('resize'));
+    });
+
+    // ==========================================================================
+    // 5. MÓDULO B: CONTROLADORES DE CUPONES
+    // ==========================================================================
+    const btnApplyCoupon = document.getElementById('btnApplyCoupon');
+    const couponInput = document.getElementById('couponCode');
+    const couponMessage = document.getElementById('couponMessage');
+
+    btnApplyCoupon.addEventListener('click', () => {
+        const code = couponInput.value.trim().toUpperCase();
+
+        if (!code) {
+            couponMessage.textContent = 'Por favor ingresa un código.';
+            couponMessage.className = 'feedbackMessage error';
+            return;
+        }
+
+        // Simular cupones válidos
+        if (code === 'BELEN26') {
+            activeCoupon = { code: 'BELEN26', type: 'percent', value: 0.10 }; // 10% dcto
+            couponMessage.textContent = '😎 ¡Cupón BELEN26 aplicado! Descuento del 10% en tu compra.';
+            couponMessage.className = 'feedbackMessage success';
+        } else if (code === 'BELENVERDE') {
+            activeCoupon = { code: 'BELENVERDE', type: 'flat', value: 2000 }; // -$2.000 dcto plano
+            couponMessage.textContent = '😎 ¡Cupón BELENVERDE aplicado! Ahorras $2.000 adicionales en tu total.';
+            couponMessage.className = 'feedbackMessage success';
+        } else {
+            activeCoupon = null;
+            couponMessage.textContent = '😕 Código no válido o vencido, revisa que esté bien escrito.';
+            couponMessage.className = 'feedbackMessage error';
+        }
+
+        recalculateValues();
+    });
+
+    // ==========================================================================
+    // 6. MÓDULO C: CANTIDADES Y ELIMINACIÓN DE PRODUCTOS
+    // ==========================================================================
+
+    // Controles de cantidad (+ y -)
+    document.addEventListener('click', (e) => {
+        const btnQty = e.target.closest('.btnQty');
+        if (btnQty) {
+            const targetId = btnQty.dataset.target;
+            const qtySpan = document.getElementById(`qty-${targetId}`);
+            let currentQty = parseInt(qtySpan.textContent, 10);
+
+            if (btnQty.classList.contains('btnQtyMinus')) {
+                if (currentQty > 1) {
+                    qtySpan.textContent = currentQty - 1;
+                }
+            } else if (btnQty.classList.contains('btnQtyPlus')) {
+                qtySpan.textContent = currentQty + 1;
+            }
+
+            recalculateValues();
+        }
+    });
+
+    // Mostrar confirmación de eliminación segura
+    document.addEventListener('click', (e) => {
+        const btnDel = e.target.closest('.btnDeleteProduct');
+        if (btnDel) {
+            const targetId = btnDel.dataset.delete;
+            document.getElementById(`confirm-${targetId}`).classList.add('active');
+            return;
+        }
+
+        const btnCancelConfirm = e.target.closest('.btnConfirmNo');
+        if (btnCancelConfirm) {
+            const targetId = btnCancelConfirm.dataset.target;
+            document.getElementById(`confirm-${targetId}`).classList.remove('active');
+            return;
+        }
+
+        const btnYesConfirm = e.target.closest('.btnConfirmYes');
+        if (btnYesConfirm) {
+            const targetId = btnYesConfirm.dataset.target;
+            const row = document.querySelector(`.checkoutProductRow[data-prod-id="${targetId}"]`);
+
+            // Animación elástica de salida
+            row.style.transform = 'scale(0.85)';
+            row.style.opacity = '0';
+            row.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease';
+
+            setTimeout(() => {
+                row.remove();
+
+                // Si el carro queda vacío, mostrar aviso
+                const remainingRows = document.querySelectorAll('.checkoutProductRow');
+                if (remainingRows.length === 0) {
+                    const container = document.getElementById('checkoutProductsContainer');
+                    container.innerHTML = `
+                        <div class="emptyCartState">
+                            <i class="bi bi-cart-x-fill"></i>
+                            <h3>Tu canasta de medicamentos está vacía</h3>
+                            <p>Vuelve al catálogo para agregar remedios y continuar tu compra.</p>
+                            <a href="index.html" class="btnPrimary">Volver a la Tienda</a>
+                        </div>
+                    `;
+                }
+
+                recalculateValues();
+                window.dispatchEvent(new Event('resize'));
+            }, 350);
+        }
+    });
+
+    // ==========================================================================
+    // 7. MÓDULO D: SELECCIÓN DE MÉTODO DE PAGO
+    // ==========================================================================
+    document.addEventListener('click', (e) => {
+        const payCard = e.target.closest('.paymentCard:not(.hidden)');
+        if (payCard) {
+            document.querySelectorAll('.paymentCard').forEach(c => {
+                c.classList.remove('active');
+                const indicator = c.querySelector('.paymentSelectionIndicator');
+                if (indicator) indicator.innerHTML = '<i class="bi bi-circle"></i>';
+            });
+            payCard.classList.add('active');
+            const indicator = payCard.querySelector('.paymentSelectionIndicator');
+            if (indicator) indicator.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
+
+            // Al seleccionar método de pago en el paso 5, marcamos el paso 5 como confirmado
+            maxConfirmedStep = Math.max(maxConfirmedStep, 5);
+
+            recalculateValues();
+        }
+    });
+
+    // ==========================================================================
+    // 8. ACCIÓN FINAL DE ENVÍO Y REDIRECCIÓN
+    // ==========================================================================
+    const submitBtn = document.getElementById('btnSubmitCheckout');
+    const mobileStickyBtn = document.getElementById('btnMobileStickySubmit');
+
+    function performCheckoutSubmit(e) {
+        e.preventDefault();
+
+        if (submitBtn.classList.contains('disabled')) {
+            // Si falta información, expandir el primer módulo que tenga error
+            for (let i = 1; i <= stepsCount; i++) {
+                if (!isStepValid(i)) {
+                    setActiveStep(i);
+                    return;
+                }
+            }
+            return;
+        }
+
+        // Desactivar el botón y mostrar loader animado de pago seguro
+        submitBtn.classList.add('disabled');
+        submitBtn.innerHTML = `<i class="bi bi-arrow-repeat spin"></i> Conectando al portal seguro...`;
+
+        if (mobileStickyBtn) {
+            mobileStickyBtn.innerHTML = `<span>Procesando pago...</span> <i class="bi bi-arrow-repeat spin"></i>`;
+        }
+
+        // Redirigir al banco simulado
+        setTimeout(() => {
+            window.location.href = 'exito.html';
+        }, 1500);
+    }
+
+    submitBtn.addEventListener('click', performCheckoutSubmit);
+    if (mobileStickyBtn) {
+        mobileStickyBtn.addEventListener('click', performCheckoutSubmit);
+    }
+
+    // Inicializar valores de la compra al arrancar la pantalla
+    setActiveStep(1);
+});

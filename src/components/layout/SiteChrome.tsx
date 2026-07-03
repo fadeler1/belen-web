@@ -6,12 +6,15 @@ import NavUserGreeting from "./NavUserGreeting";
 interface SiteChromeProps {
   homeHref?: string;
   cartMode?: "home" | "inner";
+  variant?: "default" | "checkout";
 }
 
 export default function SiteChrome({
   homeHref = "/",
   cartMode = "home",
+  variant = "default",
 }: SiteChromeProps) {
+  const isCheckout = variant === "checkout";
   const isHome = cartMode === "home";
   const qty = isHome ? 88 : 1;
   const prices = isHome
@@ -22,12 +25,13 @@ export default function SiteChrome({
   const total = isHome ? "$125.512" : "$317.214";
   return (
     <>
-      <nav className="navBar">
-        <div className="navContainer">
+      <nav className={`navBar${isCheckout ? " navbarCheckout" : ""}`}>
+        <div className={`navContainer${isCheckout ? " navcontCheckout" : ""}`}>
           <Link href={homeHref} className="navLogo">
             <img src="/static/icons/logoFb.svg" alt="Farmacia Belén" />
           </Link>
           <NavUserGreeting />
+          {!isCheckout && (
           <div className="navSearch">
             <form action="/search" className="searchForm">
               <input
@@ -43,6 +47,7 @@ export default function SiteChrome({
               </div>
             </form>
           </div>
+          )}
           <div className="navActions">
             <AccessClientButton />
             <button className="cartBottom" type="button">

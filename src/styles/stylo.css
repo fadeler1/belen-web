@@ -7209,3 +7209,2264 @@ span.toastText {
     line-height: 1.45;
     color: rgba(25, 23, 28, 0.62);
 }
+
+.navbarCheckout {
+    height: 100px;
+    background: linear-gradient(180deg, var(--color-nav-footer) 60%, transparent 99%);
+}
+
+.navcontCheckout {
+    grid-template-rows: 60px !important;
+}
+/* ==========================================================
+   21.0 CHECKOUT SEGURO & ACCESIBLE
+   ========================================================== */
+
+.checkoutContentWrapper {
+    /* display: block !important;
+    max-width: 1200px !important;
+    margin: 0 auto;
+    height: auto !important;
+    min-height: calc(100vh - var(--navHeight)) !important; */
+}
+
+.checkoutProgressHeader {
+    display: none !important;
+    position: relative;
+    background-color: var(--color-nav-footer);
+    padding: 1rem 0.8rem;
+    border-radius: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.progressStepsContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.progressStep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    gap: 0.5rem;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.stepIndicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e0;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #718096;
+    font-size: 0.95rem;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stepLabel {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #a0aec0;
+    font-family: var(--fontPrimary);
+}
+
+.progressStep.active .stepIndicator {
+    border-color: #04b1a1;
+    color: #04b1a1;
+    box-shadow: 0 0 0 4px rgba(4, 177, 161, 0.15);
+    transform: scale(1.1);
+}
+
+.progressStep.active .stepLabel {
+    color: #04b1a1;
+}
+
+.progressStep.done .stepIndicator {
+    border-color: #04b1a1;
+    background-color: #04b1a1;
+    color: white;
+}
+
+.progressStep.done .stepLabel {
+    color: #04b1a1;
+}
+
+.progressLine {
+    flex-grow: 1;
+    height: 3px;
+    background-color: #cbd5e0;
+    margin-top: -1.6rem;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    z-index: 1;
+    transition: background-color 0.35s ease;
+}
+
+.progressStep.done+.progressLine {
+    background-color: #04b1a1;
+}
+
+/* Bento checkout layout */
+.checkoutMain {
+    padding: 0;
+    font-family: var(--fontPrimary);
+}
+
+.checkoutGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    width: 100%;
+    height: fit-content;
+}
+
+.checkoutStepsColumn {
+    width: 100%;
+    height: 100%;
+}
+
+.checkoutCard {
+    width: 100%;
+    height: fit-content;
+    background-color: whitesmoke;
+    border-radius: 0.96rem;
+    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.16);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    padding: 0rem 0rem;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.checkoutCard.active {
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.36);
+    border: 4px solid white;
+}
+
+.checkoutCardHeader {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    justify-items: start;
+    padding: 1.2rem 0.65rem;
+    border-bottom: 1px solid #edf2f7;
+    cursor: pointer;
+    background: white;
+    transition: background-color 0.2s;
+}
+
+.checkoutCardHeader:hover {
+    background-color: #f7fafc;
+}
+
+.checkoutCardTitle {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 0rem 1rem;
+}
+
+.cardStepBadge {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #06b1a147;
+    color: #06b1a1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.checkoutCard.active .cardStepBadge {
+    background-color: #09baa9;
+    color: white;
+    border: 2px solid white;
+    box-shadow: 0 0 3px 4px rgb(19 198 182 / 46%);
+}
+
+.checkoutCard.valid .cardStepBadge {
+    background-color: #06b1a1;
+    border: 1px solid #b3e8e2;
+    color: #ffffff;
+}
+
+.checkoutCardHeader h2 {
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+    font-size: 1.36rem;
+    font-weight: bold;
+    letter-spacing: -0.6px;
+    margin: 0;
+    color: #2d3748;
+}
+
+.labelSteps {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--color-atention);
+}
+
+.cardStatusCheck {
+    display: none;
+    color: #21d073;
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.checkoutCard.valid .cardStatusCheck {
+    display: block;
+}
+
+.checkoutCard.active .cardStatusCheck {
+    display: none;
+}
+
+.checkoutCardBody {
+    padding: 1.16rem 0.65rem 0rem 0.65rem;
+    border-top: 2px solid var(--color-atention);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.checkoutCard:not(.active) .checkoutCardBody {
+    display: none;
+}
+
+.checkoutCardSummary {
+    position: relative;
+    background: linear-gradient(180deg, #cfdeda 2%, #f0fdfa 8%);
+    padding: 1rem 1rem 0rem 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 0 0 1rem 1rem;
+}
+
+.checkoutCard.active .checkoutCardSummary {
+    display: none;
+}
+
+.checkoutCard:not(.active).valid .checkoutCardSummary {
+    display: grid;
+}
+
+.checkoutCard:not(.active):not(.valid) .checkoutCardSummary {
+    display: none;
+}
+
+.summaryTitle {
+    font-size: 1.16rem;
+    font-weight: bold;
+    color: #06b1a1;
+    margin: 0;
+    letter-spacing: -0.4px;
+}
+
+.summaryDetails {
+    font-size: 1.16rem;
+    color: #282e3a;
+    line-height: 1.1;
+    font-weight: 350;
+}
+
+.btnEditStep {
+    border-top: 1px dashed #00000030 !important;
+    background: none;
+    border: none;
+    color: #04b1a1;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0rem;
+    transition: all 0.2s;
+}
+
+.btnEditStep:hover {
+    background-color: rgba(4, 177, 161, 0.08);
+}
+
+.sectionInstructions {
+    width: 94%;
+    font-size: 1rem;
+    color: #282e3a;
+    margin: 0 0 1.2rem 0;
+    line-height: 1.1;
+    font-weight: 350;
+}
+
+.shippingOptionsGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+}
+
+.shippingCard {
+    border: 1.5px solid #ffffff;
+    border-radius: 1.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: 0.5rem;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color: white;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.036);
+}
+
+.shippingCard:hover {
+    transform: translateY(-1px);
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.072);
+}
+
+.shippingCard.active {
+    background-color: white;
+    transform: translateY(-2px);
+    border: 1.5px solid #46b9ac;
+    box-shadow: rgb(1 27 25 / 53%) 0px 2px 4px, rgb(75 135 127) 0px 7px 13px -3px;
+}
+
+.shippingCardHeader {
+    display: flex;
+    align-items: center;
+    align-content: center;
+}
+
+.shippingIcon {
+    width: 50px;
+    height: 50px;
+    border-radius: 0.65rem;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    box-shadow: 0px 2px 4px #8bc63f00;
+}
+
+.shippingIcon img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+}
+
+.shippingCard.active .shippingIcon {
+    box-shadow: 0px 2px 4px #8cc63f;
+}
+
+.shippingCardInfo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    align-content: center;
+    gap: 0.65rem 0rem;
+}
+
+.shippingCardInfo h4 {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    font-size: 1.25rem;
+    line-height: 1;
+    font-weight: bold;
+    color: #2d3748;
+}
+
+.shippingCardInfo p {
+    grid-column: 1 / 3;
+    grid-row: 2 / 3;
+    font-size: 0.96rem;
+    color: #5f6c7f;
+    margin: 0;
+    line-height: 1;
+}
+
+.shippingPrice {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #35b972;
+    text-align: right;
+    letter-spacing: -0.4px;
+}
+
+.shippingPrice.free {
+    color: #35b972;
+}
+
+.subSection {
+    background: white;
+    padding: 1.16rem 0.65rem;
+    border-radius: 1rem;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.076);
+}
+
+.subSectionTitle {
+    font-size: 1.25rem;
+    font-weight: bold;
+    letter-spacing: -0.4px;
+    line-height: 1;
+    color: #2d3748;
+    margin: 0.3rem 0 1rem 0;
+    text-align: center;
+    border-bottom: 1px solid #00000029;
+    padding-bottom: 0.5rem;
+}
+
+.addressesList,
+.storesList {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin-bottom: 0rem;
+}
+
+.addressCard {
+    border-radius: 1.5rem;
+    padding: 1.1rem 1rem;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.8rem;
+    background-color: white;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.076);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.addressCard:hover {
+    transform: translateY(-1px);
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.addressCard.active {
+    background-color: white;
+    transform: translateY(-2px);
+    border: 1.5px solid #06b1a1bf;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.1);
+}
+
+.addressCardContent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.2rem;
+    align-items: start;
+}
+
+.addressCardContent i {
+    font-size: 1.6rem;
+    color: #a0aec0;
+}
+
+.addressCard.active .addressCardContent i {
+    color: #04b1a1;
+}
+
+.addressDetails {
+    line-height: 1.35;
+}
+
+.addressText {
+    font-size: 1.05rem;
+    color: #2d3748;
+    margin: 0;
+}
+
+.addressCity {
+    font-size: 0.9rem;
+    color: #718096;
+    margin: 0.2rem 0 0 0;
+}
+
+.selectionIndicator {
+    font-size: 1.5rem;
+    color: #cbd5e0;
+    display: flex;
+    align-items: center;
+}
+
+.addressCard.active .selectionIndicator {
+    color: #04b1a1;
+}
+
+.hiddenForm {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: all 0.15s ease-in-out;
+}
+
+.hiddenForm.active {
+    max-height: 500px;
+    opacity: 1;
+    border: 1px solid #06b1a055;
+    padding: 0.8rem 0.65rem;
+    margin-top: 1rem;
+    border-radius: 1rem;
+    background-color: rgb(0 229 208 / 8%);
+}
+
+.newAddressGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+}
+
+.newAddressGrid .inputGroup {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: 0.4rem;
+}
+
+.newAddressGrid input {
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 1rem !important;
+    padding: 0.9rem 1.2rem !important;
+    background-color: #ffffff !important;
+    font-size: 1.1rem !important;
+    color: #2d3748 !important;
+    width: 100% !important;
+    outline: none !important;
+    transition: all 0.3s !important;
+}
+
+.newAddressGrid input:focus {
+    border-color: #04b1a1 !important;
+    box-shadow: 0px 0px 0px 3px rgba(4, 177, 161, 0.15) !important;
+}
+
+.formButtons {
+    display: grid;
+    grid-template-columns: 1.5fr 2fr;
+    gap: 0.5rem;
+    justify-content: right;
+    margin-top: 1.8rem;
+}
+
+.btnAddNewAddress {
+    width: 100%;
+    height: 55px;
+    background-color: #00d9c742;
+    border: 1px solid #02bfae;
+    color: #029b8e;
+    font-weight: 800;
+    border-radius: 1rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    transition: all 0.2s;
+}
+
+.btnSecondary {
+    width: 100%;
+    background-color: #ff8082;
+    border: 1.5px solid #cbd5e0;
+    color: white;
+    font-weight: 800;
+    border-radius: 1rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all 0.2s;
+}
+
+.btnSecondary:hover {
+    background-color: rgb(4, 139, 126)1;
+    border-color: #a0aec0;
+}
+
+.btnPrimary {
+    background-color: #04b1a1;
+    border: none;
+    color: white;
+    font-weight: 800;
+    padding: 1rem 2rem;
+    border-radius: 1rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btnPrimary:hover {
+    background-color: #049a8b;
+}
+
+.checkoutStepActions {
+    position: relative;
+    width: calc(100% + 1.3rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding: 50px 1rem 1.2rem 1rem;
+    background: white;
+}
+
+.checkoutStepActions::after {
+    position: absolute;
+    content: '';
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background-color: #f5f5f5;
+    border-radius: 0rem 0rem 1.6rem 1.6rem;
+    box-shadow: inset 0px -6px 8px #0000001a;
+    z-index: 0;
+}
+
+.stepIcon {
+    margin-left: 0;
+    font-size: 1.56rem;
+}
+
+.btnContinueStep {
+    /* background-color: #04bfae; */
+    width: 100%;
+    background: linear-gradient(120deg, #03a194 1%, #04bfae 12%, #04bfae 88%, #03a194 99%);
+    border: none;
+    color: white;
+    font-weight: 800;
+    padding: 1.1rem;
+    border-radius: 1rem;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    gap: 0.5rem;
+    box-shadow: 0px 4px 8px 0px #048579;
+    z-index: 99;
+    transition: background-color 0.2s;
+}
+
+.btnContinueStep:hover {
+    background-color: #049a8b;
+}
+
+.btnBackStep {
+    background-color: #f8f8f8;
+    border: 1.5px solid #ffffff;
+    color: #475368;
+    font-weight: 800;
+    padding: 1.1rem !important;
+    border-radius: 1rem;
+    font-size: 1.15rem !important;
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0px 0px 3px #0000005e;
+    transition: all 0.2s;
+}
+
+.btnBackStep:hover {
+    background-color: #edf2f7;
+}
+
+.benefitsList {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.benefitItem {
+    border: none !important;
+    border-radius: 1.5rem;
+    padding: 1.2rem 1rem;
+    display: grid;
+    grid-template-columns: 1fr !important;
+    align-items: center;
+    gap: 1rem;
+    background-color: white;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.036);
+}
+
+.benefitInfo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: flex-start;
+    align-content: center;
+    gap: 0.35rem;
+}
+
+.benefitBadge {
+    grid-column: 2/3;
+    grid-row: 1/2;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.5rem;
+    background-color: #cad4ff;
+    color: #105beb;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.benefitBadge.conveny {
+    background-color: #ffd3bb;
+    color: #d4510f;
+}
+
+.benefitInfo h4 {
+    grid-column: 1/2;
+    grid-row: 1/2;
+    font-size: 1.25rem;
+    line-height: 1;
+    font-weight: bold;
+    color: #2d3748;
+    margin: 0 0 0.3rem 0;
+}
+
+.benefitInfo p {
+    grid-column: 1/3;
+    grid-row: 2/3;
+    font-size: 0.96rem;
+    color: #5f6c7f;
+    margin: 0;
+    line-height: 1;
+}
+
+.benefitAction {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: center;
+    border-top: 1px dashed #edf2f7;
+    padding-top: 0.8rem;
+    gap: 1rem;
+}
+
+.benefitSavings {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #38a169;
+    text-align: left;
+}
+
+.toggleSwitch {
+    position: relative;
+    display: inline-block;
+    width: 64px;
+    height: 36px;
+}
+
+.toggleSwitch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggleSlider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e0;
+    transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 36px;
+}
+
+.toggleSlider:before {
+    position: absolute;
+    content: "";
+    height: 28px;
+    width: 28px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toggleSwitch input:checked+.toggleSlider {
+    background-color: #04b1a1;
+}
+
+.toggleSwitch input:checked+.toggleSlider:before {
+    transform: translateX(28px);
+}
+
+.couponInputRow {
+    width: 100%;
+}
+
+.couponSection {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #ffffff;
+    border-radius: 1.5rem;
+    padding: 1.2rem 1rem;
+    border: none;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.036);
+}
+
+.couponInputRow {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    align-items: center;
+}
+
+.couponField {
+    grid-column: 1/3;
+    grid-row: 2 / 3;
+}
+
+.couponButtom {
+    grid-column: 1/3;
+    grid-row: 3 / 4;
+}
+
+.feedbackMessage {
+    width: 98%;
+    height: fit-content;
+    border-radius: 0.86rem;
+    height: fit-content;
+    padding: 0.65rem 1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.feedbackMessage.error {
+    margin-top: 0.6rem;
+    color: #d70000;
+    border: 1px solid rgba(255, 0, 0, 0.1);
+    background-color: rgba(255, 0, 0, 0.12);
+}
+
+.feedbackMessage.success {
+    margin-top: 0.6rem;
+    color: rgb(18, 99, 11);
+    border: 1px solid rgba(0, 236, 99, 0.6);
+    background-color: rgba(0, 236, 99, 0.12);
+}
+
+.loginCouponGroup {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0.5rem 0.6rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 1rem;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.2rem;
+    background-color: #fff;
+    transition: border-color 0.3s;
+}
+
+.couponInputRow input {
+    margin: 0 !important;
+    border: 0px solid #edf2f7 !important;
+    border-radius: 0.86rem !important;
+    padding: 0.9rem 1.2rem !important;
+    background-color: #f5f5f5 !important;
+    font-size: 1.1rem !important;
+    color: black !important;
+    outline: none !important;
+    transition: all 0.3s !important;
+}
+
+.couponInputRow input:focus {
+    border-color: #04b1a1 !important;
+    box-shadow: 0px 0px 0px 3px rgba(4, 177, 161, 0.15) !important;
+}
+
+.couponInputRow button {
+    width: 100%;
+    padding: 1.1rem;
+}
+
+/* Modulo C: Productos */
+.checkoutProductsList {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+}
+
+.checkoutProductRow {
+    border: none;
+    border-radius: 1.5rem;
+    padding: 1rem 1rem 0.5rem 1rem;
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    gap: 1rem;
+    position: relative;
+    background-color: white;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.086);
+}
+
+.checkoutProductImg {
+    width: 70px;
+    height: 70px;
+    border-radius: 0.8rem;
+    object-fit: contain;
+    background-color: #f7fafc;
+}
+
+.checkoutProductDetails {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    gap: 0.6rem;
+}
+
+.checkoutProductMain h4 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #2d3748;
+    margin: 0 0 0.2rem 0;
+}
+
+.productPack {
+    font-size: 0.96rem;
+    color: #5f6c7f;
+    margin: 0;
+    line-height: 1;
+}
+
+.checkoutProductPriceRow {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.qtyControls {
+    display: grid;
+    grid-template-columns: 30px 30px 30px;
+    align-items: center;
+    border: 1px solid #cbd5e0;
+    border-radius: 0.8rem;
+    background-color: white;
+    overflow: hidden;
+    width: fit-content;
+    height: 100%;
+    gap: 0.5rem;
+}
+
+.btnQty {
+    background: none;
+    border: none;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--color-atention);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.btnQty:hover {
+    color: #009881;
+}
+
+.qtyValue {
+    text-align: center;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #2d3748;
+}
+
+.priceContainer {
+    text-align: right;
+}
+
+.priceSubtotal {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #06b1a1;
+}
+
+.priceUnit {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #485260;
+    margin-left: 0.4rem;
+}
+
+.btnDeleteProduct {
+    background: none;
+    border: none;
+    color: #e53e3e;
+    font-size: 0.95rem;
+    font-weight: 800;
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    width: fit-content;
+    padding: 0.4rem 0;
+    margin-top: 0.2rem;
+}
+
+.btnDeleteProduct:hover {
+    opacity: 0.8;
+}
+
+.deleteConfirmAlert {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #920000e0;
+    border: 2px solid #ff8c8c;
+    border-radius: 1.2rem;
+    transform: scale(0);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.deleteConfirmAlert.active {
+    transform: scale(1);
+    opacity: 1;
+    z-index: 20;
+}
+
+.deleteConfirmAlert p {
+    width: 96%;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #ffffff;
+    margin: 0 0 1rem 0;
+}
+
+.confirmActions {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 1rem;
+}
+
+.btnConfirmNo {
+    background-color: white;
+    border: 1.5px solid #cbd5e0;
+    color: #4a5568;
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 0.7rem 1.4rem;
+    border-radius: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btnConfirmNo:hover {
+    background-color: #edf2f7;
+}
+
+.btnConfirmYes {
+    background-color: #ff4b4b;
+    border: none;
+    color: white;
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 0.7rem 1.4rem;
+    border-radius: 0.8rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btnConfirmYes:hover {
+    background-color: #c53030;
+}
+
+.emptyCartState {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.emptyCartState i {
+    font-size: 4.5rem;
+    color: #cbd5e0;
+    display: block;
+    margin-bottom: 1.2rem;
+}
+
+.emptyCartState h3 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #4a5568;
+    margin: 0 0 0.6rem 0;
+}
+
+.emptyCartState p {
+    font-size: 1.15rem;
+    color: #718096;
+    margin: 0 0 2rem 0;
+}
+
+.paymentMethodsGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    margin-bottom: 0rem;
+}
+
+.paymentCard {
+    border: none;
+    border-radius: 1.5rem;
+    padding: 1.2rem 1rem;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.8rem;
+    background-color: white;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.076);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bgWebpay {
+    background-color: #6c207a;
+}
+
+.bgMercado {
+    background-color: #009fe1;
+}
+
+.paymentCard:hover {
+    transform: translateY(-1px);
+    box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.04);
+}
+
+.paymentCard.active {
+    background-color: white;
+    transform: translateY(-2px);
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.paymentLogo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.paymentLogoImg {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
+.paymentLogoImg.fallback {
+    border: 1px solid #edf2f7;
+    padding: 2px;
+}
+
+.paymentCardTitle {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #2d3748;
+    line-height: 1.2;
+}
+
+.paymentSelectionIndicator {
+    font-size: 1.5rem;
+    color: #cbd5e0;
+    display: flex;
+    align-items: center;
+}
+
+.paymentCard.active .paymentSelectionIndicator {
+    color: #04b1a1;
+}
+
+.securedMessage {
+    width: 90%;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #4b5564;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    justify-items: center;
+    gap: 0.4rem;
+    margin: 1rem 0 0 0;
+}
+
+.securedMessage i {
+    color: #4ba9e0;
+    font-size: 1.45rem;
+    padding-right: 0.4rem;
+    border-right: 1px solid #00000075;
+}
+
+.checkoutSummaryColumn {
+    display: none;
+}
+
+@media screen and (min-width: 600px) {
+
+    .checkoutSummaryColumn {
+        width: 100%;
+        height: fit-content;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+.checkoutBentoBox {
+    background-color: white;
+    border-radius: 2rem;
+    padding: 0.65rem;
+    box-shadow: 0px 10px 40px rgba(0, 0, 0, 0.04);
+    border: none !important;
+}
+
+.ticketBox {
+    border-top: 5px solid #3182ce !important;
+}
+
+.ticketHeader {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.8rem;
+    border-bottom: 2px dashed #edf2f7;
+    padding-bottom: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.ticketIcon {
+    font-size: 2rem;
+    color: #3182ce;
+}
+
+.ticketHeader h3 {
+    font-size: 1.35rem;
+    font-weight: bold;
+    margin: 0;
+    color: #2d3748;
+}
+
+.ticketStepsList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+}
+
+.ticketStepItem {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.15rem;
+    color: #4a5568;
+    cursor: pointer;
+    padding: 0.7rem 1rem;
+    border-radius: 1rem;
+    transition: all 0.2s;
+}
+
+.ticketStepItem:hover {
+    background-color: #f7fafc;
+}
+
+.ticketStatusIcon {
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+}
+
+.ticketLabel {
+    font-weight: 500;
+}
+
+.ticketStepItem.done .ticketLabel {
+    color: #2d3748;
+    font-weight: bold;
+}
+
+.ticketActionLink {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.5rem;
+    letter-spacing: 0.5px;
+}
+
+.ticketActionLink.edit {
+    background-color: #e6fffa;
+    color: #008080;
+}
+
+.ticketActionLink.error {
+    background-color: #fffaf0;
+    color: #dd6b20;
+}
+
+.summaryValuesBox {
+    border-top: 5px solid #04b1a1 !important;
+}
+
+.summaryValuesBox h3 {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin: 0 0 1.5rem 0;
+    color: #2d3748;
+    border-bottom: 1px solid #edf2f7;
+    padding-bottom: 1.2rem;
+}
+
+.summaryBreakdown {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+}
+
+.breakdownRow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    font-size: 1.15rem;
+    color: #4a5568;
+}
+
+.breakdownRow.discount {
+    color: #38a169;
+    font-weight: bold;
+}
+
+.summaryDivider {
+    border: none;
+    border-top: 1px solid #edf2f7;
+    margin: 1.5rem 0;
+}
+
+.breakdownRow.total {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: #2d3748;
+}
+
+.btnCheckoutSubmit {
+    background-color: #04b1a1;
+    border: none;
+    color: white;
+    font-weight: 900;
+    padding: 1.3rem;
+    border-radius: 1rem;
+    font-size: 1.3rem;
+    width: 100%;
+    margin-top: 1.8rem;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.6rem;
+    box-shadow: 0 6px 20px rgba(4, 177, 161, 0.2);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btnCheckoutSubmit:not(.disabled):hover {
+    background-color: #049a8b;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(4, 177, 161, 0.3);
+}
+
+.btnCheckoutSubmit:not(.disabled):active {
+    transform: translateY(0);
+}
+
+.btnCheckoutSubmit.disabled {
+    background-color: #cbd5e0;
+    color: #718096;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.checkoutSecurityNotice {
+    font-size: 1rem;
+    color: #718096;
+    text-align: center;
+    margin: 1.5rem 0 0 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.checkoutSecurityNotice i {
+    color: #38a169;
+}
+
+/* Spinner de carga */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+.successMainContainer {
+    padding: 0.5rem 1rem;
+    max-width: 620px;
+    height: fit-content;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    font-family: var(--fontPrimary);
+}
+
+.successCardContainer {
+    position: relative;
+    background-color: white;
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    width: 100%;
+    animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.belenLogo {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: url(/static/icons/logoFb.svg);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-color: rgba(255, 0, 0, 0.705);
+}
+
+.successCardContainer .successIconContainer {
+    width: 80px;
+    height: 80px;
+    background-color: rgb(4 177 161 / 23%);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.36rem;
+}
+
+.successCardContainer .successIconContainer i {
+    font-size: 3.5rem;
+    color: #04b1a1;
+    line-height: 1;
+}
+
+.successMainTitle {
+    font-family: var(--fontTitle);
+    font-size: 2.2rem;
+    letter-spacing: -0.4px;
+    font-weight: 900;
+    color: #242c39;
+    margin: 0 0 0.6rem 0;
+    line-height: 1;
+}
+
+.successMainSubtitle {
+    font-size: 1.2rem;
+    color: #4a5568;
+    margin: 0;
+    line-height: 1.1;
+    padding-bottom: 1rem;
+    border-bottom: 1.5px dashed #2d37487d;
+}
+
+.successOrderInfoBox {
+    background-color: whitesmoke;
+    border-radius: 1.2rem;
+    padding: 1.6rem 1.6rem;
+    border-top: 4px solid #04b1a1;
+    text-align: left;
+    margin-bottom: 1rem;
+    margin-top: 1rem;
+}
+
+.orderNumberLabel {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+.orderNumberValue {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #04b1a1;
+    margin: 0.2rem 0 1.2rem 0;
+    line-height: 1;
+}
+
+.orderSummaryDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.infoDetailRow {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.infoDetailRow i {
+    font-size: 1.4rem;
+    color: #718096;
+    margin-top: 0.15rem;
+    line-height: 1;
+}
+
+.infoDetailRow div {
+    font-size: 1.1rem;
+    color: #2d3748;
+    line-height: 1.3;
+}
+
+.infoDetailRow strong {
+    display: block;
+    font-size: 0.85rem;
+    color: #718096;
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+    letter-spacing: 0.5px;
+}
+
+.detailSubText {
+    font-size: 0.95rem;
+    color: #718096;
+    margin: 0.2rem 0 0 0;
+}
+
+.timeValueHighlight {
+    font-size: 1.15rem;
+    line-height: 1;
+    font-weight: bold;
+    color: #dd6b20;
+    margin: 0;
+}
+
+.timeValueHighlight.pickup {
+    color: #38a169;
+}
+
+.successNoticeBox {
+    background-color: #dfeeff;
+    border-radius: 1rem;
+    border: 1px solid #007cfe1f;
+    padding: 1.2rem 1.5rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: start;
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+.successNoticeBox i {
+    font-size: 2.2rem;
+    color: #007cfe;
+    line-height: 1;
+}
+
+.successNoticeBox p {
+    font-size: 1.05rem;
+    color: #2d3748;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.btnSuccessHome {
+    width: 100%;
+    background-color: #06b1a1;
+    color: white;
+    font-weight: 800;
+    padding: 1.2rem 1.6rem;
+    border-radius: 0.8rem;
+    text-decoration: none;
+    font-size: 1rem;
+    line-height: 0.9;
+    text-align: left;
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: start;
+    gap: 1.1rem;
+    transition: background-color 0.2s, transform 0.2s;
+    box-shadow: 0 4px 8px rgb(6 111 101);
+}
+
+.bi-house-door-fill {
+    font-size: 2rem;
+}
+
+.btnSuccessHome:hover {
+    background-color: #048f81;
+    transform: translateY(-2px);
+}
+
+.btnSuccessHome:active {
+    transform: translateY(0);
+}
+
+/* Nav bar / Footer simplificados */
+.exitCheckoutBtn {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    color: white;
+    font-weight: 800;
+    font-size: 1.1rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.6rem;
+    background-color: rgba(255, 255, 255, 0.15);
+    transition: background-color 0.2s;
+}
+
+.exitCheckoutBtn:hover {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.exitCheckoutBtn i {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.footerMaster.simplified {
+    padding: 2rem 1rem;
+    margin-top: 4rem;
+    border-top: 1px solid #edf2f7;
+    background-color: #fafbfb;
+}
+
+.footerMaster.simplified .footerCopyright {
+    font-size: 0.95rem;
+    color: #a0aec0;
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.mobileStickyBar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #ffffffd9;
+    backdrop-filter: blur(1.5px);
+    box-shadow: 0px 0px 12px 2px rgb(0 0 0 / 50%);
+    border-radius: 1.6rem 1.6rem 0rem 0rem;
+    padding: 1.65rem 1.2rem 1rem 1.2rem;
+    font-weight: 800;
+    z-index: 1000;
+    display: block;
+    border-top: 3px solid #06b1a1;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, border-color 0.3s;
+}
+
+.mobileStickyBar.paymentReady {
+    background-color: #ffffff;
+    border-top: 2px solid #04b1a1;
+}
+
+.stickyChecklist {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.checklistTitle {
+    position: absolute;
+    top: -15px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: white;
+    padding: 0.3rem 0.86rem;
+    background-color: #07bead;
+    border: 2px solid #06b1a1;
+    border-radius: 3rem;
+}
+
+.checklistSteps {
+    display: grid;
+    grid-template-columns: 40px auto 40px auto 40px auto 40px auto 40px;
+    align-items: center;
+    justify-items: center;
+    gap: 0rem;
+    width: 100%;
+}
+
+.checklistDot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: whitesmoke;
+    color: #9a9a9a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 800;
+    border: 2px solid #e2e2e2;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.checklistDot.active {
+    background-color: #04baa7;
+    color: #ffffff;
+    border-color: white;
+    box-shadow: 0 0 6px 3px #2bcbbb;
+}
+
+.checklistDot.done {
+    background-color: #21d073;
+    color: #ffffff;
+    border-color: #e2e2e2;
+}
+
+.checklistLine {
+    width: 100%;
+    height: 2px;
+    z-index: -1;
+    background-color: #e2e2e2;
+}
+
+.stickyPayContainer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    gap: 1rem;
+    width: 100%;
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(15px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.stickyBarContent {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.stickyBarTotal {
+    display: grid;
+    grid-template-rows: auto auto;
+    line-height: 1.2;
+}
+
+.stickyTotalLabel {
+    font-size: 0.9rem;
+    color: #718096;
+    font-weight: bold;
+}
+
+.stickyTotalValue {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #2d3748;
+}
+
+.btnMobileSubmit {
+    background-color: #04b1a1;
+    border: none;
+    color: white;
+    font-weight: 900;
+    padding: 0.9rem 1.6rem;
+    border-radius: 0.8rem;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.65rem;
+    transition: background-color 0.2s;
+    box-shadow: 0 4px 10px rgba(3, 139, 125, 0.9);
+}
+
+.btnMobileSubmit:hover {
+    background-color: #049a8b;
+}
+
+/* Benefit explicitly styled status toggles */
+.benefitToggleWrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.benefitStatusText {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #a0aec0;
+    transition: color 0.2s ease;
+}
+
+.benefitStatusText.active-status {
+    color: #04b1a1;
+}
+
+/* Excel summary styles */
+.excelSummaryContainer {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.8rem;
+    overflow: hidden;
+    margin-top: 0rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.excelSummaryTable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.95rem;
+    background-color: #ffffff;
+}
+
+.excelSummaryTable th,
+.excelSummaryTable td {
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.excelSummaryTable th {
+    background-color: #f7fafc;
+    font-weight: 800;
+    color: #4a5568;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.excelSummaryTable tbody tr:nth-child(even) {
+    background-color: #fcfdfe;
+}
+
+.excelSummaryTable tr.excelDiscountRow td {
+    background-color: #f0fff4;
+    color: #2f855a;
+    font-weight: 400;
+}
+
+.excelSummaryTable tr.excelTotalRow {
+    background-color: #f7fafc;
+    border-top: 2px solid #04b1a1;
+}
+
+.excelSummaryTable tr.excelTotalRow td {
+    font-size: 1.1rem;
+    color: #2d3748;
+    padding: 1rem;
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* ==========================================================
+   21.1 CHECKOUT PAGE (> 600px) (Tablet & Desktop overrides)
+   ========================================================== */
+@media screen and (min-width: 600px) {
+    body {
+        padding-bottom: 110px;
+    }
+
+    .checkoutProgressHeader {
+        display: block !important;
+        padding: 1.8rem 1.5rem;
+        border-radius: 2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stepIndicator {
+        width: 44px;
+        height: 44px;
+        font-size: 1.2rem;
+        border-width: 3px;
+    }
+
+    .stepLabel {
+        font-size: 1rem;
+    }
+
+    .progressLine {
+        margin-top: -1.6rem;
+        margin-left: 0.5rem;
+        margin-right: 0.5rem;
+    }
+
+    .checkoutContentWrapper {
+        padding: 2.5rem 1.5rem 9.5rem 1.5rem !important;
+    }
+
+    .checkoutCard {
+        border-radius: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .checkoutCardHeader {
+        padding: 2rem 2.5rem;
+    }
+
+    .checkoutCardHeader h2 {
+        font-size: 1.45rem;
+    }
+
+    .cardStepBadge {
+        width: 34px;
+        height: 34px;
+        font-size: 1.15rem;
+    }
+
+    .checkoutCardBody {
+        padding: 2.5rem;
+    }
+
+    .sectionInstructions {
+        font-size: 1.2rem;
+        margin-bottom: 1.8rem;
+    }
+
+    .couponSection {
+        padding: 1.8rem;
+    }
+
+    .checkoutStepActions {
+        grid-template-columns: auto auto !important;
+        justify-content: start;
+        gap: 1.2rem;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+    }
+
+    .btnContinueStep,
+    .btnBackStep {
+        padding: 1.2rem 2.2rem !important;
+        font-size: 1.25rem !important;
+        width: auto;
+    }
+
+    .btnBackStep {
+        padding: 1.2rem 1.8rem !important;
+        font-size: 1.2rem !important;
+    }
+
+    /* Opciones de Despacho */
+    .shippingOptionsGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .shippingCard {
+        padding: 1.8rem;
+        gap: 1.5rem;
+    }
+
+    .shippingCardInfo h3 {
+        font-size: 1.25rem;
+    }
+
+    .shippingCardInfo p {
+        font-size: 1rem;
+    }
+
+    .shippingPrice {
+        font-size: 1.4rem;
+    }
+
+    /* Direcciones y locales */
+    .addressCard {
+        padding: 1.4rem 1.6rem;
+        gap: 1.2rem;
+    }
+
+    .addressText {
+        font-size: 1.15rem;
+    }
+
+    .addressCity {
+        font-size: 1rem;
+    }
+
+    .paymentMethodsGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .paymentCard {
+        padding: 1.6rem;
+        gap: 1rem;
+    }
+
+    .paymentCardTitle {
+        font-size: 1.2rem;
+    }
+
+    .checkoutProductRow {
+        padding: 1.5rem;
+        gap: 1.5rem;
+        grid-template-columns: 80px 1fr;
+    }
+
+    .checkoutProductImg {
+        width: 80px;
+        height: 80px;
+    }
+
+    .checkoutProductMain h4 {
+        font-size: 1.25rem;
+    }
+
+    .productPack {
+        font-size: 1rem;
+    }
+
+    .priceSubtotal {
+        font-size: 1.35rem;
+    }
+
+    .priceUnit {
+        font-size: 0.95rem;
+    }
+
+    .btnDeleteProduct {
+        font-size: 1.05rem;
+    }
+
+    /* Controles de cantidad */
+    .qtyControls {
+        grid-template-columns: 34px 34px 34px;
+    }
+
+    .btnQty {
+        width: 34px;
+        height: 34px;
+        font-size: 1.3rem;
+    }
+
+    .qtyValue {
+        font-size: 1.15rem;
+    }
+
+    /* Beneficio en fila en tablet */
+    .benefitItem {
+        grid-template-columns: 1fr auto !important;
+        gap: 1.5rem;
+        padding: 1.6rem;
+    }
+
+    .benefitInfo h4 {
+        font-size: 1.2rem;
+    }
+
+    .benefitInfo p {
+        font-size: 1rem;
+    }
+
+    .benefitAction {
+        display: grid;
+        grid-template-rows: auto auto;
+        justify-items: right;
+        gap: 0.6rem;
+        border-top: none;
+        padding-top: 0;
+        width: auto;
+    }
+
+    .benefitSavings {
+        font-size: 1.35rem;
+        text-align: right;
+    }
+
+    .couponInputRow {
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+    }
+
+    .couponInputRow button {
+        width: auto;
+        padding: 1rem 2rem;
+    }
+}
+
+/* ==========================================================
+   21.2 CHECKOUT PAGE (> 992px) (Desktop specific overrides)
+   ========================================================== */
+@media screen and (min-width: 992px) {
+    body {
+        padding-bottom: 0px;
+    }
+
+    .checkoutContentWrapper {
+        padding: 2.5rem 1.5rem 6rem 1.5rem !important;
+    }
+
+    .checkoutGrid {
+        grid-template-columns: 1fr 380px;
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    .checkoutStepsColumn {
+        grid-column: 1 / 2;
+    }
+
+    .checkoutSummaryColumn {
+        grid-column: 2 / 3;
+        position: sticky;
+        top: 100px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .mobileStickyBar {
+        display: none !important;
+    }
+}
+
+/* Reglas responsivas específicas para móvil estrecho */
+@media screen and (max-width: 480px) {
+
+    /* Módulo de cupones apilado en pantallas muy angostas */
+    .couponInputRow {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    .couponInputRow button {
+        width: 100%;
+        padding: 1.1rem;
+    }
+
+    /* Apilado vertical del ítem de beneficio para evitar desbordes */
+    .benefitItem {
+        grid-template-columns: 1fr !important;
+        gap: 1rem;
+        padding: 1.2rem 1rem;
+    }
+
+    /* .benefitInfo {
+        gap: 0.8rem;
+    } */
+
+    /* .benefitInfo h4 {
+        font-size: 1.1rem;
+    } */
+
+    /* .benefitInfo p {
+        font-size: 0.9rem;
+    } */
+
+    /* El precio y el switch de toggle se alinean horizontalmente abajo */
+    /* .benefitAction {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+        border-top: 1px dashed #edf2f7;
+        padding-top: 0.8rem;
+        gap: 1rem;
+    } */
+
+    .benefitSavings {
+        font-size: 1.25rem;
+        text-align: left;
+    }
+}
