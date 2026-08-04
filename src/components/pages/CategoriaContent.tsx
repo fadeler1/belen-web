@@ -187,7 +187,7 @@ export default function CategoriaContent() {
                             <div className="productButtom">
                                 <div className="productbuttomIcon"></div>
                             </div>
-                            <a href="/producto"
+                            <a href="/producto/800355/kaph-1-ung-oft-5g-800355"
                                 style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}>
                                 <div className="cardproductinfoMaster">
 

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import AccessClientButton from "./AccessClientButton";
 import LoginModule from "./LoginModule";
+import NavSearchBox from "./NavSearchBox";
 import NavUserGreeting from "./NavUserGreeting";
 
 interface SiteChromeProps {
@@ -33,19 +35,23 @@ export default function SiteChrome({
           <NavUserGreeting />
           {!isCheckout && (
           <div className="navSearch">
-            <form action="/search" className="searchForm">
-              <input
-                type="text"
-                name="q"
-                placeholder="Busca por nombre o compuesto del medicamento"
-                className="searchInput"
-              />
-              <div className="containerButtomSearch">
-                <button type="submit" className="buttomSearch">
-                  <div className="buttomSearchIcon"></div>
-                </button>
-              </div>
-            </form>
+            <Suspense fallback={
+              <form action="/search" className="searchForm">
+                <input
+                  type="text"
+                  name="q"
+                  placeholder="Busca por nombre o compuesto del medicamento"
+                  className="searchInput"
+                />
+                <div className="containerButtomSearch">
+                  <button type="submit" className="buttomSearch" aria-label="Buscar">
+                    <div className="buttomSearchIcon"></div>
+                  </button>
+                </div>
+              </form>
+            }>
+              <NavSearchBox />
+            </Suspense>
           </div>
           )}
           <div className="navActions">

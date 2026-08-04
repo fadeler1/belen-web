@@ -31,8 +31,11 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   if (loginControllerInitialized) return;
   loginControllerInitialized = true;
 
-  const loginModule = document.querySelector(".loginModule");
   let isOpening = false;
+
+  function getLoginModule(): Element | null {
+    return document.querySelector(".loginModule");
+  }
 
   function setLoginSlide(slideIndex: number) {
     const track = document.querySelector(".loginSliderTrack");
@@ -205,6 +208,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   }
 
   async function openLogin() {
+    const loginModule = getLoginModule();
     if (!loginModule || isOpening) return;
 
     isOpening = true;
@@ -241,6 +245,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   }
 
   function closeLogin() {
+    const loginModule = getLoginModule();
     if (loginModule) {
       loginModule.classList.remove("active");
       document.body.style.overflow = "";
@@ -321,6 +326,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   }
 
   window.addEventListener(AUTH_EVENTS.openProfile, () => {
+    const loginModule = getLoginModule();
     if (!loginModule?.classList.contains("active")) {
       loginModule?.classList.add("active");
       document.body.style.overflow = "hidden";
@@ -577,7 +583,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
       return;
     }
 
-    if (loginModule && e.target === loginModule) {
+    if (getLoginModule() && e.target === getLoginModule()) {
       closeLogin();
     }
 
@@ -587,7 +593,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && loginModule?.classList.contains("active")) {
+    if (e.key === "Escape" && getLoginModule()?.classList.contains("active")) {
       closeLogin();
     }
   });

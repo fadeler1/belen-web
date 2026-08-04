@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
       { source: "/search.html", destination: "/search", permanent: true },
       { source: "/categoria.html", destination: "/categoria", permanent: true },
       { source: "/producto.html", destination: "/producto", permanent: true },
+      {
+        source: "/producto/:sku",
+        destination: "/producto/:sku/:sku",
+        permanent: false,
+      },
     ];
   },
 };

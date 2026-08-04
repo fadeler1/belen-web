@@ -2,11 +2,18 @@
 
 import PhysicsLayout from "@/components/layout/PhysicsLayout";
 import HomeContent from "@/components/pages/HomeContent";
+import type { ProductCollectionItem } from "@/lib/catalog";
 
-export default function HomePageView() {
+interface HomePageViewProps {
+  popularesItems?: ProductCollectionItem[];
+}
+
+export default function HomePageView({
+  popularesItems = [],
+}: HomePageViewProps) {
   return (
     <PhysicsLayout homeHref="/">
-      <HomeContent />
+      <HomeContent popularesItems={popularesItems} />
     </PhysicsLayout>
   );
 }

@@ -1,0 +1,202 @@
+"use client";
+
+import type { CatalogProduct } from "@/lib/catalog";
+import {
+  formatClp,
+  resolveActiveSubstance,
+  resolveProductDescription,
+  resolveProductPresentation,
+  resolveProductPrices,
+} from "@/lib/catalog";
+
+interface ProductPrimarySectionProps {
+  product: CatalogProduct;
+}
+
+export default function ProductPrimarySection({
+  product,
+}: ProductPrimarySectionProps) {
+  const images =
+    product.images?.length > 0
+      ? product.images
+      : [{ url: "/static/catalog/lirex.jpg", alt: product.name }];
+
+  const prices = resolveProductPrices(product);
+  const currentPrice = formatClp(prices.current);
+  const previousPrice = formatClp(prices.previous);
+  const presentation = resolveProductPresentation(product);
+  const activeSubstance = resolveActiveSubstance(product);
+  const concentration = product.concentration?.trim() || "—";
+  const description = resolveProductDescription(product);
+  const laboratory = product.laboratoryName?.trim() || "Farmacia Belén";
+
+  return (
+    <>
+      <div className="snapModule productPrimary">
+        <div className="contentWrapper productWrapper">
+          <div className="productGallery">
+            <div className="productFilter"></div>
+            <div className="prodImageContainer">
+              <div className="gallerySliderTrack">
+                {images.map((image, index) => (
+                  <div className="gallerySliderSlide" key={image._id ?? image.url}>
+                    <img
+                      className="productHeroImage"
+                      src={image.url}
+                      alt={image.alt || product.name}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="gallerySliderBtn prevBtn"
+                    aria-label="Anterior imagen"
+                  >
+                    <i className="bi bi-chevron-left"></i>
+                  </button>
+                  <button
+                    type="button"
+                    className="gallerySliderBtn nextBtn"
+                    aria-label="Siguiente imagen"
+                  >
+                    <i className="bi bi-chevron-right"></i>
+                  </button>
+                  <div className="gallerySliderIndicators">
+                    {images.map((image, index) => (
+                      <span
+                        key={image._id ?? `${image.url}-dot`}
+                        className={`indicator${index === 0 ? " active" : ""}`}
+                      ></span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="productDetailsMain">
+            <div className="productinfoContain">
+              <h1 className="prodTitle">{product.name}</h1>
+              {prices.discountPercent != null && (
+                <p className="prodDiscount">-{prices.discountPercent}%</p>
+              )}
+            </div>
+
+            <p className="prodLaboratory">{laboratory}</p>
+
+            <div className="productpriceContain">
+              <p className="prodNewprice">
+                {currentPrice ?? "Precio por confirmar"}
+              </p>
+              {previousPrice && <p className="prodOldprice">{previousPrice}</p>}
+              <div className="spacer"></div>
+              <div className="contProdCant">
+                <div className="cantcontrolProduct">
+                  <button type="button" className="btn-menos product">
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    className="cantidadinputProduct"
+                    defaultValue={1}
+                    min={1}
+                    readOnly
+                  />
+                  <button type="button" className="btn-mas product">
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="contProductDetailmaster">
+              <div className="contProductDetail">
+                <p className="princActivo">Principio Activo</p>
+                <p className="princActivoValue">{activeSubstance}</p>
+              </div>
+
+              <div className="contProductDetail">
+                <p className="capsulas">Presentación</p>
+                <p className="capsulasValue">{presentation}</p>
+              </div>
+
+              <div className="contProductDetail">
+                <p className="miligramos">Concentración</p>
+                <p className="miligramosValue">{concentration}</p>
+              </div>
+            </div>
+
+            {product.requiresPrescription && (
+              <p className="prodPrescriptionNotice">
+                <i className="bi bi-file-earmark-medical" aria-hidden="true" />{" "}
+                Requiere receta médica
+              </p>
+            )}
+
+            <div className="infoPrincipal">
+              <button type="button" className="botonAddcart">
+                Añadir a tu Compra
+              </button>
+            </div>
+
+            <div className="servdeliveryCont ">
+              <div className="deliveryOption deliveryHighlight">
+                <p className="deliveryAvailable">
+                  <i className="bi bi-check-circle-fill"></i>Disponible
+                </p>
+                <div className="deliveryIcon belenPreferente"></div>
+                <div className="deliveryServiceTitle">
+                  <p className="titleDelivery">Belén Preferente</p>
+                  <p className="leadDelivery">
+                    Retira gratis en tu farmacia Belén sin hacer filas
+                  </p>
+                </div>
+                <div className="deliveryServicePrice">
+                  <p className="priceDelivery">$0 GRATIS</p>
+                </div>
+              </div>
+              <div className="deliveryOption">
+                <p className="deliveryAvailable">
+                  <i className="bi bi-check-circle-fill"></i>Disponible - En tu
+                  Comuna
+                </p>
+                <div className="deliveryIcon belenExpress"></div>
+                <div className="deliveryServiceTitle">
+                  <p className="titleDelivery">Belén Express</p>
+                  <p className="leadDelivery">
+                    Servicio entrega rapida en la puerta de tu casa
+                  </p>
+                </div>
+                <div className="deliveryServicePrice">
+                  <p className="priceDelivery">$1.320 Aprox.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="snapModule productSecondary">
+        <div className="contentWrapper">
+          <div className="productoDescription">
+            <div className="titleContDescription">
+              <div className="iconDescription"></div>
+              <p className="titleDescription">
+                Te contamos <strong>para qué sirve</strong>
+              </p>
+            </div>
+            <div className="beneficiosTextContainer">
+              <input type="checkbox" id="toggle" />
+              <div className="beneficiosText">{description}</div>
+              <label htmlFor="toggle" className="boton"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

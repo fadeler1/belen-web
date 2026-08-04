@@ -2,11 +2,16 @@
 
 import PhysicsLayout from "@/components/layout/PhysicsLayout";
 import ProductoContent from "@/components/pages/ProductoContent";
+import type { CatalogProduct } from "@/lib/catalog";
 
-export default function ProductoPageView() {
+interface ProductoPageViewProps {
+  product: CatalogProduct;
+}
+
+export default function ProductoPageView({ product }: ProductoPageViewProps) {
   return (
     <PhysicsLayout homeHref="/" withGallery cartMode="inner">
-      <ProductoContent />
+      <ProductoContent product={product} />
     </PhysicsLayout>
   );
 }

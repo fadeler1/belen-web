@@ -1,0 +1,34 @@
+export {
+  getCatalogService,
+  createCatalogService,
+} from "./factories/createCatalogService";
+export { CatalogService } from "./services/CatalogService";
+export { CatalogApiError } from "./errors";
+export {
+  getCatalogApiUrl,
+  CATALOG_API_PREFIX,
+  DEFAULT_PRODUCT_SKU,
+  DEMO_PRODUCT_PATH,
+  HOME_POPULARES_COLLECTION_SLUG,
+} from "./config";
+export type {
+  CatalogProduct,
+  CatalogProductImage,
+  ProductCollection,
+  ProductCollectionItem,
+  ProductSearchHit,
+  ProductSearchMeta,
+  ProductSearchParams,
+  ProductSearchResponse,
+  ProductSearchMode,
+  ProductSearchMatchMode,
+} from "./types";
+export {
+  formatClp,
+  resolveProductPrices,
+  resolveProductPresentation,
+  resolveActiveSubstance,
+  resolveProductDescription,
+} from "./formatProduct";
+export { buildProductPath } from "./buildProductPath";
+export { mapSearchHitToCardItem } from "./mapSearchHitToCardItem";

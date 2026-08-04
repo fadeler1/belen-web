@@ -1,142 +1,16 @@
 'use client';
 
-export default function ProductoContent() {
+import type { CatalogProduct } from "@/lib/catalog";
+import ProductPrimarySection from "@/components/pages/ProductPrimarySection";
+
+interface ProductoContentProps {
+  product: CatalogProduct;
+}
+
+export default function ProductoContent({ product }: ProductoContentProps) {
   return (
     <>
-<div className="snapModule productPrimary">
-                <div className="contentWrapper productWrapper">
-
-                    <div className="productGallery">
-                        <div className="productFilter"></div>
-                        <div className="prodImageContainer">
-                            <div className="gallerySliderTrack">
-                                <div className="gallerySliderSlide">
-                                    <img className="productHeroImage" style={{ viewTransitionName: 'product-lirex' }}
-                                        src="/static/catalog/lirex.jpg" alt="Lirex Tibolona 2,5 mg 30 Comprimidos" />
-                                </div>
-                                <div className="gallerySliderSlide">
-                                    <img className="productHeroImage" src="/static/catalog/lirex_02.jpg"
-                                        alt="Lirex Tibolona 2,5 mg 30 Comprimidos Vista 2" />
-                                </div>
-                                <div className="gallerySliderSlide">
-                                    <img className="productHeroImage" src="/static/catalog/lirex_03.jpg"
-                                        alt="Lirex Tibolona 2,5 mg 30 Comprimidos Vista 3" />
-                                </div>
-                            </div>
-
-                            <button type="button" className="gallerySliderBtn prevBtn" aria-label="Anterior imagen">
-                                <i className="bi bi-chevron-left"></i>
-                            </button>
-                            <button type="button" className="gallerySliderBtn nextBtn" aria-label="Siguiente imagen">
-                                <i className="bi bi-chevron-right"></i>
-                            </button>
-
-                            <div className="gallerySliderIndicators">
-                                <span className="indicator active"></span>
-                                <span className="indicator"></span>
-                                <span className="indicator"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="productDetailsMain">
-
-                        <div className="productinfoContain">
-                            <h1 className="prodTitle">Lirex Tibolona 2,5 mg 30 Comprimidos</h1>
-                            <p className="prodDiscount">-20%</p>
-                        </div>
-
-                        <div className="productpriceContain">
-                            <p className="prodNewprice">$25.272</p>
-                            <p className="prodOldprice">$31.590</p>
-                            <div className="spacer"></div>
-                            <div className="contProdCant">
-                                <div className="cantcontrolProduct">
-                                    <button type="button" className="btn-menos product">−</button>
-                                    <input type="number" className="cantidadinputProduct" value="1" min="1" readOnly />
-                                    <button type="button" className="btn-mas product">+</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="contProductDetailmaster">
-
-                            <div className="contProductDetail">
-                                <p className="princActivo">Principio Activo</p>
-                                <p className="princActivoValue">Tibolona</p>
-                            </div>
-
-                            <div className="contProductDetail">
-                                <p className="capsulas">Capsulas por Producto</p>
-                                <p className="capsulasValue">30 Comprimidos</p>
-                            </div>
-
-                            <div className="contProductDetail">
-                                <p className="miligramos">Milígramos por Cápsula</p>
-                                <p className="miligramosValue">2.5 mg</p>
-                            </div>
-
-                        </div>
-
-                        <div className="infoPrincipal">
-                            <button className="botonAddcart">Añadir a tu Compra</button>
-                        </div>
-
-                        <div className="servdeliveryCont ">
-
-                            <div className="deliveryOption deliveryHighlight">
-                                <p className="deliveryAvailable"><i className="bi bi-check-circle-fill"></i>Disponible</p>
-                                <div className="deliveryIcon belenPreferente"></div>
-                                <div className="deliveryServiceTitle">
-                                    <p className="titleDelivery">Belén Preferente</p>
-                                    <p className="leadDelivery">Retira gratis en tu farmacia Belén sin hacer filas</p>
-                                </div>
-                                <div className="deliveryServicePrice">
-                                    <p className="priceDelivery">$0 GRATIS</p>
-                                </div>
-                            </div>
-                            <div className="deliveryOption">
-                                <p className="deliveryAvailable"><i className="bi bi-check-circle-fill"></i>Disponible - En tu
-                                    Comuna</p>
-                                <div className="deliveryIcon belenExpress"></div>
-                                <div className="deliveryServiceTitle">
-                                    <p className="titleDelivery">Belén Express</p>
-                                    <p className="leadDelivery">Servicio entrega rapida en la puerta de tu casa</p>
-                                </div>
-                                <div className="deliveryServicePrice">
-                                    <p className="priceDelivery">$1.320 Aprox.</p>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <div className="snapModule productSecondary">
-                <div className="contentWrapper">
-                    <div className="productoDescription">
-                        <div className="titleContDescription">
-                            <div className="iconDescription"></div>
-                            <p className="titleDescription">Te contamos <strong>para qué sirve</strong></p>
-                        </div>
-                        <div className="beneficiosTextContainer">
-                            <input type="checkbox" id="toggle" />
-                            <div className="beneficiosText">
-                                La tibolona ayuda a mejorar los síntomas de la menopausia, como sofocos, bajo estado de
-                                ánimo y sequedad o irritación vaginal. La menopausia es la interrupción natural del
-                                ciclo menstrual que suele ocurrir entre los 45 y 55 años. Durante esta etapa pueden
-                                presentarse diversos cambios hormonales que afectan la calidad de vida de muchas
-                                mujeres. La tibolona ayuda a mejorar los síntomas de la menopausia, como sofocos, bajo
-                                estado de ánimo y sequedad o irritación vaginal. La menopausia es la interrupción
-                                natural del ciclo menstrual que suele ocurrir entre los 45 y 55 años.
-                            </div>
-                            <label htmlFor="toggle" className="boton"></label>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <ProductPrimarySection product={product} />
 
             <div className="snapModule beautyOfferTitle">
                 <div className="contentWrapper titleWrapper">

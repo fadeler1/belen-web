@@ -248,6 +248,15 @@ strong {
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 40;
+}
+
+.navSearchBox {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .searchForm {
@@ -264,6 +273,7 @@ strong {
     border-radius: 3rem;
     box-shadow: 0px 0px 10px 1px var(--color-nav-footer);
     background-color: #fff;
+    z-index: 2;
 }
 
 .searchForm:focus-within {
@@ -5064,6 +5074,41 @@ span.toastText {
     margin: 0;
 }
 
+.prodPrescriptionNotice {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.35rem 0 0.85rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.85rem;
+    background: #fff8e8;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #9a3412;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.productStatusMessage {
+    width: 100%;
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.productStatusMessage--error {
+    color: #b42318;
+}
+
+.productStatusHint {
+    text-align: center;
+    color: rgba(25, 23, 28, 0.55);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
 .princActivo,
 .capsulas,
 .miligramos {
@@ -5640,6 +5685,9 @@ span.toastText {
    15. TRANSICIONES DE VISTAS (VIEW TRANSITIONS API)
    ========================================================== */
 
+/* Desactivado: con App Router + motor físico, navigation:auto genera
+   AbortError ("Transition was skipped") y puede dejar la UI sin scroll/clicks. */
+/*
 @view-transition {
     navigation: auto;
 }
@@ -5655,6 +5703,7 @@ span.toastText {
 ::view-transition-new(root) {
     animation: slide-in-from-right 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+*/
 
 @keyframes slide-out-to-left {
     from {
@@ -5883,6 +5932,221 @@ span.toastText {
     color: white;
     border-color: transparent;
     box-shadow: 0px 4px 12px rgba(3, 165, 141, 0.35);
+}
+
+.searchPagination {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem 0 0.5rem;
+}
+
+.searchPaginationMeta {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(25, 23, 28, 0.55);
+    font-weight: 500;
+}
+
+.searchPaginationControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.searchPageBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    background: #f6f6fc;
+    color: var(--color-titulo);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.searchPageBtn--active {
+    background: linear-gradient(180deg, #21d4ad, #03a58d);
+    color: #fff;
+}
+
+.searchPageBtn--disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.searchSuggestDropdown {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(96%, 720px);
+    max-height: min(70vh, 420px);
+    overflow: auto;
+    background: #fff;
+    border-radius: 1.1rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    z-index: 50;
+}
+
+.searchSuggestHeader {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(25, 23, 28, 0.55);
+}
+
+.searchSuggestStatus {
+    font-weight: 500;
+    color: #03a58d;
+}
+
+.searchSuggestEmpty {
+    margin: 0;
+    padding: 1rem;
+    font-size: 0.95rem;
+    color: rgba(25, 23, 28, 0.55);
+}
+
+.searchSuggestList {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.4rem;
+}
+
+.searchSuggestItem {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.65rem 0.6rem;
+    border-radius: 0.85rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.searchSuggestItem:hover {
+    background: #f4faf8;
+}
+
+.searchSuggestThumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.7rem;
+    overflow: hidden;
+    background: #f6f6fc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.searchSuggestThumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.searchSuggestThumbFallback {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #d9efe9;
+}
+
+.searchSuggestText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.searchSuggestName {
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: var(--color-titulo);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.searchSuggestBrand {
+    font-size: 0.8rem;
+    color: rgba(25, 23, 28, 0.5);
+}
+
+.searchSuggestPricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1rem;
+    min-width: 5.5rem;
+}
+
+.searchSuggestOldPrice {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: rgba(25, 23, 28, 0.45);
+    text-decoration: line-through;
+    line-height: 1.1;
+}
+
+.searchSuggestOfferRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.searchSuggestPrice {
+    font-size: 1.05rem;
+    font-weight: 750;
+    color: #0b6b4f;
+    white-space: nowrap;
+    line-height: 1.1;
+}
+
+.searchSuggestDiscount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.18rem 0.45rem;
+    border-radius: 999px;
+    background: #e52d27;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.searchSuggestFooter {
+    display: block;
+    padding: 0.9rem 1rem 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #03a58d;
+    text-decoration: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.searchSuggestFooter:hover {
+    background: #f8fffc;
+}
+
+@media (max-width: 847px) {
+    .searchSuggestDropdown {
+        width: min(96%, 560px);
+    }
 }
 
 /* --- Grilla de Productos de Resultados --- */
@@ -6409,11 +6673,12 @@ span.toastText {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 150px 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     justify-items: center;
-    align-items: center;
+    align-items: stretch;
     height: 100%;
     width: 100%;
+    min-height: 0;
 }
 
 .loginHeader {
@@ -6493,6 +6758,9 @@ span.toastText {
     padding: 1.5rem 1.5rem;
     width: 100%;
     min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 0px -10px 30px rgba(0, 0, 0, 0.3);
     transform: translateY(100%);
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -6769,7 +7037,7 @@ span.toastText {
         max-width: 480px;
         height: auto;
         max-height: 90dvh;
-        grid-template-rows: 170px 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
         background-color: var(--color-nav-footer);
         border-radius: 2rem;
         border-bottom: 4px solid white;
@@ -6807,10 +7075,13 @@ span.toastText {
     .loginSheet {
         border-top-left-radius: 2rem;
         border-top-right-radius: 2rem;
-        padding: 2.5rem 2rem;
+        padding: 2.5rem 2rem 1.5rem;
         transform: translateY(0);
         transition: none;
-        height: auto;
+        height: 100%;
+        max-height: 100%;
+        overflow-y: auto;
+        min-height: 0;
     }
 
     .loginTitle {
@@ -6838,7 +7109,8 @@ span.toastText {
 ========================================================== */
 .loginSliderContainer {
     width: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: visible;
     position: relative;
 }
 
@@ -7071,7 +7343,8 @@ span.toastText {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 0.5rem 0.2rem 0.25rem;
+    padding: 0.5rem 0.2rem 1rem;
+    width: 100%;
 }
 
 .accountSubmenu {

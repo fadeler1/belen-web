@@ -1,615 +1,246 @@
 // @ts-nocheck
 import { getAuthService } from '@/lib/auth';
 import { initLoginController } from '@/lib/auth/controllers/loginController';
+import { DEMO_PRODUCT_PATH } from '@/lib/catalog';
 // ==========================================================================
 // CONFIGURACIÓN AVANZADA DEL MOTOR FÍSICO (Spring Physics & Dinámica Senior)
 // ==========================================================================
 const engineConfig = {
-    maxVelocity: 4,              // Freno de velocidad terminal (px/ms) para evitar latigazos
-    flightFriction: 0.86,        // 0.86 Mayor fricción en el aire (frena los rebotes de forma inmediata y madura)
-    dragFriction: 0.35,          // 0.25 Fricción de arrastre táctil ultra-suave
-    renderSmoothing: 0.12,       // Interpolación visual altamente fluida (butter smooth)
-    mouseWheelTimeout: 80,       // ms - Ventana de estabilización de rueda del ratón
-
-    // Parámetros de Swipe & Resorte Magnético (Spring Physics)
-    swipeSoftThreshold: 0.15,    // px/ms - Velocidad mínima para interpretar un deslizamiento de sección
-    swipeVelocityThreshold: 0.6, // px/ms - Velocidad para permitir inercia libre (coasting prolongado)
-    springStiffness: 0.0002,     // 0.0022 Constante de rigidez de resorte más suave y relajada (snap sobrio)
-    freeScrollTolerance: 100     // 180px - Tolerancia central en módulos altos para desactivar el snap
+    maxVelocity: 4,
+    flightFriction: 0.86,
+    dragFriction: 0.35,
+    renderSmoothing: 0.12,
+    mouseWheelTimeout: 80,
+    swipeSoftThreshold: 0.15,
+    swipeVelocityThreshold: 0.6,
+    springStiffness: 0.0002,
+    freeScrollTolerance: 100
 };
 
 // ==========================================================================
 // MOTOR FÍSICO HÍBRIDO CON SPRING PHYSICS
 // ==========================================================================
-let motorInitialized = false;
+let physicsReady = false;
+let uiReady = false;
+let rootAbort = null;
+let heroAbort = null;
+let heroAutoplayTimer = null;
+let rafId = 0;
+
+const ctx = {
+    root: null,
+    track: null,
+    currentY: 0,
+    targetY: 0,
+    velocityY: 0,
+    isDragging: false,
+    activeSpringTarget: null,
+    startY: 0,
+    startX: 0,
+    lastY: 0,
+    lastTimestamp: 0,
+    dragStartY: 0,
+    maxScroll: 0,
+    navOffset: 0,
+    gravityWells: [],
+    isMouseDragging: false,
+    isWheeling: false,
+    wheelTimeout: null,
+    isCoasting: false,
+};
+
+function resetScrollState() {
+    ctx.currentY = 0;
+    ctx.targetY = 0;
+    ctx.velocityY = 0;
+    ctx.isDragging = false;
+    ctx.activeSpringTarget = null;
+    ctx.isMouseDragging = false;
+    ctx.isWheeling = false;
+    ctx.isCoasting = false;
+    if (ctx.wheelTimeout) {
+        clearTimeout(ctx.wheelTimeout);
+        ctx.wheelTimeout = null;
+    }
+    if (ctx.track) {
+        ctx.track.style.transform = 'translateY(0px)';
+    }
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+    }
+}
+
+function destroyHeroSlider() {
+    if (heroAbort) {
+        heroAbort.abort();
+        heroAbort = null;
+    }
+    if (heroAutoplayTimer) {
+        clearInterval(heroAutoplayTimer);
+        heroAutoplayTimer = null;
+    }
+}
+
+export function destroyMotor() {
+    // Soft reset del scroll: no abortar listeners del root aquí.
+    // En SPA el cleanup de React puede correr cuando el nuevo #physicsRoot
+    // ya está en el DOM; abortar mataría el scroll de la página nueva.
+    // El hero sí se destruye: sus intervalos no deben sobrevivir al unmount.
+    destroyHeroSlider();
+    resetScrollState();
+}
 
 export function initMotor() {
-    if (motorInitialized) return;
-    motorInitialized = true;
+    const nextRoot = document.getElementById('physicsRoot');
+    const nextTrack = document.getElementById('physicsTrack');
+    if (!nextRoot || !nextTrack) return;
 
-    const root = document.getElementById('physicsRoot');
-    const track = document.getElementById('physicsTrack');
-
-    let currentY = 0;                  // Posición visual suavizada en pantalla
-    let targetY = 0;                   // Posición física de destino
-    let velocityY = 0;                 // Velocidad instantánea actual (px/ms)
-    let isDragging = false;            // ¿Usuario arrastrando activamente?
-    let activeSpringTarget = null;     // Destino forzado por atracción magnética de resorte
-
-    let startY = 0;                    // Y inicial al hacer touch/mouse down
-    let startX = 0;                    // X inicial al hacer touch down (tolerancia horizontal)
-    let lastY = 0;                     // Último Y registrado en movimiento
-    let lastTimestamp = 0;             // Última marca de tiempo en ms
-    let dragStartY = 0;                // Y inicial del track al iniciar arrastre
-
-    let maxScroll = 0;                 // Límite físico inferior de desplazamiento
-    let navOffset = 0;                 // Alto del navbar para encuadres perfectos
-    let gravityWells = [];             // Puntos óptimos de atracción magnética calculados
-
-    let isMouseDragging = false;       // ¿Arrastrando con el ratón?
-    let isWheeling = false;            // ¿Usuario usando la rueda del ratón?
-    let wheelTimeout = null;           // Control de inercia de rueda
-    let isCoasting = false;            // ¿En estado de vuelo libre inercial?
-
-    // ----------------------------------------------------------------------
-    // CÁLCULO DINÁMICO DE MÉTRICAS Y POZOS DE GRAVEDAD (CON FUSIÓN LÓGICA)
-    // ----------------------------------------------------------------------
-    function calculateMetrics() {
-        const navBar = document.querySelector('.navBar');
-        navOffset = navBar ? navBar.offsetHeight : 0;
-        maxScroll = track.offsetHeight - window.innerHeight;
-
-        const modules = Array.from(document.querySelectorAll('.snapModule'));
-        const windowHeight = window.innerHeight - navOffset;
-        const logicalModules = [];
-
-        // Fusión dinámica de módulos de Título + Contenido consecutivos
-        for (let i = 0; i < modules.length; i++) {
-            const current = modules[i];
-            const next = modules[i + 1];
-
-            // Comprobar si la clase actual corresponde a un título
-            const isTitle = Array.from(current.classList).some(cls => cls.endsWith('Title') || cls.includes('Title'));
-
-            if (isTitle && next) {
-                // Fusionar el Título y su Contenido inmediato en un único bloque lógico
-                const combinedHeight = (next.offsetTop + next.offsetHeight) - current.offsetTop;
-                logicalModules.push({
-                    offsetTop: current.offsetTop,
-                    offsetHeight: combinedHeight,
-                    isLong: combinedHeight > windowHeight * 1.2
-                });
-                i++; // Saltar la sección de contenido ya integrada
-            } else {
-                // Módulo independiente estándar
-                logicalModules.push({
-                    offsetTop: current.offsetTop,
-                    offsetHeight: current.offsetHeight,
-                    isLong: current.offsetHeight > windowHeight * 1.2
-                });
-            }
-        }
-
-        const newWells = [];
-        logicalModules.forEach(mod => {
-            const yStart = mod.offsetTop - navOffset;
-            const h = mod.offsetHeight;
-            const yEnd = yStart + h - windowHeight;
-
-            if (mod.isLong) {
-                // Módulo lógico largo: posee entrada superior y salida inferior
-                newWells.push(Math.max(0, Math.min(yStart, maxScroll)));
-                newWells.push(Math.max(0, Math.min(yEnd, maxScroll)));
-            } else {
-                // Módulo lógico corto: solo entrada superior
-                newWells.push(Math.max(0, Math.min(yStart, maxScroll)));
-            }
-        });
-
-        // Asegurar que el final absoluto (Footer completo) sea siempre un pozo magnético
-        newWells.push(maxScroll);
-
-        // Limpiar duplicados matemáticos cercanos (dentro de 2px de diferencia) y ordenar
-        newWells.sort((a, b) => a - b);
-        gravityWells = newWells.filter((well, idx, arr) => {
-            return idx === 0 || Math.abs(well - arr[idx - 1]) > 2;
-        });
-    }
-
+    ctx.root = nextRoot;
+    ctx.track = nextTrack;
+    resetScrollState();
+    bindRootListeners();
+    ensurePhysicsLoop();
+    ensureUiListeners();
     calculateMetrics();
-    window.addEventListener('resize', calculateMetrics);
-    window.addEventListener('load', calculateMetrics);
-    window.addEventListener('scrollPhysicsTo', (e: Event) => {
-        const customEvent = e as CustomEvent<{ y?: number }>;
-        if (customEvent.detail && typeof customEvent.detail.y === 'number') {
-            targetY = Math.max(0, Math.min(customEvent.detail.y, maxScroll));
-            activeSpringTarget = targetY;
-        }
+    // Recalcular tras layout (imágenes / contenido async)
+    requestAnimationFrame(() => {
+        calculateMetrics();
+        requestAnimationFrame(calculateMetrics);
     });
+    initHeroSlider();
+}
 
-    // ----------------------------------------------------------------------
-    // EVALUACIÓN DE ZONAS LIBRES (FREE-SCROLL ZONES CON FUSIÓN LÓGICA)
-    // ----------------------------------------------------------------------
-    function isInFreeScrollZone(y) {
-        const windowHeight = window.innerHeight - navOffset;
-        const modules = Array.from(document.querySelectorAll('.snapModule'));
-        const logicalModules = [];
+function bindRootListeners() {
+    if (rootAbort) rootAbort.abort();
+    rootAbort = new AbortController();
+    const { signal } = rootAbort;
+    const root = ctx.root;
 
-        // Mismo agrupamiento para consistencia matemática perfecta
-        for (let i = 0; i < modules.length; i++) {
-            const current = modules[i];
-            const next = modules[i + 1];
-            const isTitle = Array.from(current.classList).some(cls => cls.endsWith('Title') || cls.includes('Title'));
-
-            if (isTitle && next) {
-                const combinedHeight = (next.offsetTop + next.offsetHeight) - current.offsetTop;
-                logicalModules.push({
-                    offsetTop: current.offsetTop,
-                    offsetHeight: combinedHeight,
-                    isLong: combinedHeight > windowHeight * 1.2
-                });
-                i++;
-            } else {
-                logicalModules.push({
-                    offsetTop: current.offsetTop,
-                    offsetHeight: current.offsetHeight,
-                    isLong: current.offsetHeight > windowHeight * 1.2
-                });
-            }
-        }
-
-        for (const mod of logicalModules) {
-            if (mod.isLong) {
-                const yStart = mod.offsetTop - navOffset;
-                const h = mod.offsetHeight;
-                const yEnd = yStart + h - windowHeight;
-
-                // ==========================================================
-                // SISTEMA DE CONTROL DE SNAP Y ZONA LIBRE (INTERCAMBIABLE)
-                // ==========================================================
-                // [OPCIÓN 2] Alineación magnética sutil en extremos (60px)
-                const margin = Math.min(60, (yEnd - yStart) * 0.1);
-                const freeScrollStart = yStart + margin;
-                const freeScrollEnd = yEnd - margin;
-
-                // [OPCIÓN 1] Desconexión absoluta del snap interno (comentar Opción 2 arriba para usar esta)
-                // const freeScrollStart = yStart;
-                // const freeScrollEnd = yEnd;
-
-                if (y >= freeScrollStart && y <= freeScrollEnd) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    // ----------------------------------------------------------------------
-    // LOCALIZACIÓN DEL POZO DE GRAVEDAD MÁS CERCANO
-    // ----------------------------------------------------------------------
-    function getClosestWell(y) {
-        if (gravityWells.length === 0) return y;
-        let closest = gravityWells[0];
-        let minDist = Math.abs(y - closest);
-
-        for (let i = 1; i < gravityWells.length; i++) {
-            const dist = Math.abs(y - gravityWells[i]);
-            if (dist < minDist) {
-                minDist = dist;
-                closest = gravityWells[i];
-            }
-        }
-        return closest;
-    }
-
-    // ----------------------------------------------------------------------
-    // GESTIÓN DE FINALIZACIÓN DE ARRASTRE (Táctil / Ratón)
-    // ----------------------------------------------------------------------
-    function handleDragEnd() {
-        isDragging = false;
-        isMouseDragging = false;
-
-        const speed = Math.abs(velocityY);
-        const inFreeScroll = isInFreeScrollZone(targetY);
-
-        if (speed > engineConfig.swipeVelocityThreshold) {
-            // Coasting (Vuelo libre con inercia): dejamos volar al motor
-            activeSpringTarget = null;
-            isCoasting = true;
-        } else if (speed > engineConfig.swipeSoftThreshold) {
-            // Swipe Suave: Salto direccionado orgánico al siguiente/previo pozo
-            if (inFreeScroll) {
-                // Si el usuario hace un swipe suave estando dentro de las tarjetas, no lo forzamos a saltar de sección,
-                // sino que le permitimos un coasting (desplazamiento libre con inercia natural suave).
-                activeSpringTarget = null;
-                isCoasting = true;
-            } else {
-                let targetWell = null;
-                if (velocityY > 0) {
-                    // Desplazando hacia abajo (avanzar contenido)
-                    targetWell = gravityWells.find(w => w > dragStartY + 10);
-                } else {
-                    // Desplazando hacia arriba (retroceder contenido)
-                    for (let i = gravityWells.length - 1; i >= 0; i--) {
-                        if (gravityWells[i] < dragStartY - 10) {
-                            targetWell = gravityWells[i];
-                            break;
-                        }
-                    }
-                }
-
-                if (targetWell !== null && targetWell !== undefined) {
-                    activeSpringTarget = Math.max(0, Math.min(targetWell, maxScroll));
-                } else {
-                    activeSpringTarget = getClosestWell(targetY);
-                }
-            }
-        } else {
-            // Arrastre Lento (Settle down): Snap al más cercano si no estamos en Zona Libre
-            if (inFreeScroll) {
-                activeSpringTarget = null;
-            } else {
-                activeSpringTarget = getClosestWell(targetY);
-            }
-        }
-    }
-
-    // ----------------------------------------------------------------------
-    // MANEJADORES DE EVENTOS TÁCTILES
-    // ----------------------------------------------------------------------
     root.addEventListener('touchstart', (e) => {
-        isDragging = true;
-        isCoasting = false;
-        activeSpringTarget = null; // Detener cualquier snap activo
-
-        startY = e.touches[0].clientY;
-        startX = e.touches[0].clientX;
-        lastY = startY;
-        lastTimestamp = performance.now();
-        velocityY = 0;
-        dragStartY = currentY;
-    }, { passive: false });
+        ctx.isDragging = true;
+        ctx.isCoasting = false;
+        ctx.activeSpringTarget = null;
+        ctx.startY = e.touches[0].clientY;
+        ctx.startX = e.touches[0].clientX;
+        ctx.lastY = ctx.startY;
+        ctx.lastTimestamp = performance.now();
+        ctx.velocityY = 0;
+        ctx.dragStartY = ctx.currentY;
+    }, { passive: true, signal });
 
     root.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-
+        if (!ctx.isDragging) return;
         const currentTouchX = e.touches[0].clientX;
         const currentTouchY = e.touches[0].clientY;
-        const deltaX = currentTouchX - startX;
-        const deltaY = currentTouchY - lastY;
-        const totalDeltaY = currentTouchY - startY;
-
-        // Tolerancia horizontal para respetar gestos deslizantes del Hero Slider
+        const deltaX = currentTouchX - ctx.startX;
+        const deltaY = currentTouchY - ctx.lastY;
+        const totalDeltaY = currentTouchY - ctx.startY;
         if (Math.abs(deltaX) > Math.abs(totalDeltaY) && Math.abs(deltaX) > 10) {
-            isDragging = false;
+            ctx.isDragging = false;
             return;
         }
-
         e.preventDefault();
-
         const currentTimestamp = performance.now();
-        const deltaTime = currentTimestamp - lastTimestamp;
-
-        targetY -= deltaY;
-
-        // Efecto liga (rubber-banding) controlado en extremos superiores/inferiores
-        if (targetY < 0) targetY = targetY * 0.5;
-        if (targetY > maxScroll) targetY = maxScroll + ((targetY - maxScroll) * 0.5);
-
+        const deltaTime = currentTimestamp - ctx.lastTimestamp;
+        ctx.targetY -= deltaY;
+        if (ctx.targetY < 0) ctx.targetY = ctx.targetY * 0.5;
+        if (ctx.targetY > ctx.maxScroll) ctx.targetY = ctx.maxScroll + ((ctx.targetY - ctx.maxScroll) * 0.5);
         if (deltaTime > 0) {
-            velocityY = -deltaY / deltaTime;
-            if (velocityY > engineConfig.maxVelocity) velocityY = engineConfig.maxVelocity;
-            if (velocityY < -engineConfig.maxVelocity) velocityY = -engineConfig.maxVelocity;
+            ctx.velocityY = -deltaY / deltaTime;
+            if (ctx.velocityY > engineConfig.maxVelocity) ctx.velocityY = engineConfig.maxVelocity;
+            if (ctx.velocityY < -engineConfig.maxVelocity) ctx.velocityY = -engineConfig.maxVelocity;
         }
-
-        lastY = currentTouchY;
-        lastTimestamp = currentTimestamp;
-    }, { passive: false });
+        ctx.lastY = currentTouchY;
+        ctx.lastTimestamp = currentTimestamp;
+    }, { passive: false, signal });
 
     root.addEventListener('touchend', () => {
-        if (isDragging) handleDragEnd();
-    });
+        if (ctx.isDragging) handleDragEnd();
+    }, { signal });
 
-    // ----------------------------------------------------------------------
-    // MANEJADORES DE EVENTOS DE MOUSE
-    // ----------------------------------------------------------------------
     root.addEventListener('mousedown', (e) => {
-        isMouseDragging = true;
-        isDragging = true;
-        isCoasting = false;
-        activeSpringTarget = null;
+        ctx.isMouseDragging = true;
+        ctx.isDragging = true;
+        ctx.isCoasting = false;
+        ctx.activeSpringTarget = null;
+        ctx.startY = e.clientY;
+        ctx.lastY = ctx.startY;
+        ctx.lastTimestamp = performance.now();
+        ctx.velocityY = 0;
+        ctx.dragStartY = ctx.currentY;
+    }, { signal });
 
-        startY = e.clientY;
-        lastY = startY;
-        lastTimestamp = performance.now();
-        velocityY = 0;
-        dragStartY = currentY;
+    root.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        ctx.activeSpringTarget = null;
+        ctx.isCoasting = false;
+        ctx.isWheeling = true;
+        ctx.targetY += e.deltaY;
+        if (ctx.targetY < 0) ctx.targetY = 0;
+        if (ctx.targetY > ctx.maxScroll) ctx.targetY = ctx.maxScroll;
+        clearTimeout(ctx.wheelTimeout);
+        ctx.wheelTimeout = setTimeout(() => {
+            ctx.isWheeling = false;
+        }, engineConfig.mouseWheelTimeout);
+    }, { passive: false, signal });
+}
+
+function ensurePhysicsLoop() {
+    if (physicsReady) {
+        calculateMetrics();
+        return;
+    }
+    physicsReady = true;
+
+    window.addEventListener('resize', calculateMetrics);
+    window.addEventListener('load', calculateMetrics);
+    window.addEventListener('scrollPhysicsTo', (e) => {
+        if (e.detail && typeof e.detail.y === 'number') {
+            ctx.targetY = Math.max(0, Math.min(e.detail.y, ctx.maxScroll));
+            ctx.activeSpringTarget = ctx.targetY;
+        }
     });
 
     window.addEventListener('mousemove', (e) => {
-        if (!isMouseDragging) return;
+        if (!ctx.isMouseDragging) return;
         e.preventDefault();
-
         const currentMouseY = e.clientY;
         const currentTimestamp = performance.now();
-        const deltaY = currentMouseY - lastY;
-        const deltaTime = currentTimestamp - lastTimestamp;
-
-        targetY -= deltaY;
-
-        if (targetY < 0) targetY = targetY * 0.5;
-        if (targetY > maxScroll) targetY = maxScroll + ((targetY - maxScroll) * 0.5);
-
+        const deltaY = currentMouseY - ctx.lastY;
+        const deltaTime = currentTimestamp - ctx.lastTimestamp;
+        ctx.targetY -= deltaY;
+        if (ctx.targetY < 0) ctx.targetY = ctx.targetY * 0.5;
+        if (ctx.targetY > ctx.maxScroll) ctx.targetY = ctx.maxScroll + ((ctx.targetY - ctx.maxScroll) * 0.5);
         if (deltaTime > 0) {
-            velocityY = -deltaY / deltaTime;
-            if (velocityY > engineConfig.maxVelocity) velocityY = engineConfig.maxVelocity;
-            if (velocityY < -engineConfig.maxVelocity) velocityY = -engineConfig.maxVelocity;
+            ctx.velocityY = -deltaY / deltaTime;
+            if (ctx.velocityY > engineConfig.maxVelocity) ctx.velocityY = engineConfig.maxVelocity;
+            if (ctx.velocityY < -engineConfig.maxVelocity) ctx.velocityY = -engineConfig.maxVelocity;
         }
-
-        lastY = currentMouseY;
-        lastTimestamp = currentTimestamp;
+        ctx.lastY = currentMouseY;
+        ctx.lastTimestamp = currentTimestamp;
     });
 
     window.addEventListener('mouseup', () => {
-        if (isMouseDragging) handleDragEnd();
+        if (ctx.isMouseDragging) handleDragEnd();
     });
 
-    // ----------------------------------------------------------------------
-    // MANEJADOR DE RUEDA DE RATÓN (WHEEL GLIDE)
-    // ----------------------------------------------------------------------
-    root.addEventListener('wheel', (e) => {
-        e.preventDefault();
+    rafId = requestAnimationFrame(physicsLoop);
+}
 
-        activeSpringTarget = null;
-        isCoasting = false;
-        isWheeling = true;
+function ensureUiListeners() {
+    if (uiReady) return;
+    uiReady = true;
 
-        targetY += e.deltaY;
-
-        if (targetY < 0) targetY = 0;
-        if (targetY > maxScroll) targetY = maxScroll;
-
-        clearTimeout(wheelTimeout);
-        wheelTimeout = setTimeout(() => {
-            isWheeling = false;
-        }, engineConfig.mouseWheelTimeout);
-    }, { passive: false });
-
-    // ----------------------------------------------------------------------
-    // BUCLE DE INTEGRACIÓN FÍSICA CONSTANTE (SPRING PHYSICS LOOP)
-    // ----------------------------------------------------------------------
-    function physicsLoop(currentTime) {
-        if (isDragging) {
-            // Modo interactivo: el renderizador visual sigue al dedo/cursor con fricción
-            currentY += (targetY - currentY) * engineConfig.dragFriction;
-        } else {
-            // Vuelo libre y fuerzas de Gravedad / Resorte magnético
-            targetY += velocityY * 16;
-            velocityY *= engineConfig.flightFriction;
-
-            // Clampeo absoluto fuera de límites
-            if (targetY < 0) {
-                targetY = 0;
-                velocityY = 0;
-                activeSpringTarget = null;
-            }
-            if (targetY > maxScroll) {
-                targetY = maxScroll;
-                velocityY = 0;
-                activeSpringTarget = null;
-            }
-
-            const speed = Math.abs(velocityY);
-            const inFreeScroll = isInFreeScrollZone(targetY);
-
-            // Determinación de destino para el resorte
-            let springTarget = null;
-
-            if (activeSpringTarget !== null) {
-                springTarget = activeSpringTarget;
-            } else if (!inFreeScroll && !isWheeling) {
-                // Atrapar solo si la inercia del scroll es baja
-                if (speed < 0.8) {
-                    springTarget = getClosestWell(targetY);
-                }
-            }
-
-            // Aplicación del sistema de amortiguación magnética (Spring System)
-            if (springTarget !== null) {
-                const springForce = (springTarget - targetY) * engineConfig.springStiffness;
-                velocityY += springForce;
-
-                // Anclaje milimétrico final al estabilizarse
-                if (Math.abs(targetY - springTarget) < 0.5 && speed < 0.01) {
-                    targetY = springTarget;
-                    velocityY = 0;
-                    activeSpringTarget = null;
-                }
-            }
-
-            // Suavizado visual butter-smooth
-            currentY += (targetY - currentY) * engineConfig.renderSmoothing;
-        }
-
-        track.style.transform = `translateY(${-currentY}px)`;
-        requestAnimationFrame(physicsLoop);
-    }
-
-    // ==========================================================================
-    // LÓGICA DEL HERO SLIDER (Fase 3)
-    // ==========================================================================
-    const heroSliderConfig = {
-        autoplayTime: 6000, //6000
-        swipeThreshold: 50 // px
-    };
-
-    const heroCards = Array.from(document.querySelectorAll('.modHeroCard'));
-    const heroPreviews = Array.from(document.querySelectorAll('.heroPreview'));
-    const progressBar = document.querySelector('.heroProgressBar');
-    const heroContainer = document.querySelector('.modHero');
-
-    if (heroCards.length > 0) {
-        let currentHeroIndex = 0;
-        let heroAutoplayTimer = null;
-        let isHeroSwiping = false;
-        let heroStartX = 0;
-        let heroStartY = 0;
-        let heroCurrentX = 0;
-        let heroIsHorizontal = null;
-
-        function updateHeroSlider(newIndex) {
-            currentHeroIndex = newIndex;
-            if (currentHeroIndex >= heroCards.length) currentHeroIndex = 0;
-            if (currentHeroIndex < 0) currentHeroIndex = heroCards.length - 1;
-
-            const nextIndex = (currentHeroIndex + 1) % heroCards.length;
-
-            heroCards.forEach((card, idx) => {
-                // Reset inline styles applied by swiping
-                card.style.transform = '';
-                card.style.transition = '';
-                card.style.opacity = '';
-
-                card.classList.remove('modHeroCard--active', 'modHeroCard--next');
-
-                if (idx === currentHeroIndex) {
-                    card.classList.add('modHeroCard--active');
-                } else if (idx === nextIndex) {
-                    card.classList.add('modHeroCard--next');
-                }
-            });
-
-            heroPreviews.forEach((preview, idx) => {
-                if (idx === currentHeroIndex) {
-                    preview.classList.add('heroPreview--active');
-                } else {
-                    preview.classList.remove('heroPreview--active');
-                }
-            });
-
-            resetProgressBar();
-            startHeroAutoplay();
-        }
-
-        function resetProgressBar() {
-            if (progressBar) {
-                progressBar.style.animation = 'none';
-                progressBar.offsetHeight; /* trigger reflow */
-                progressBar.style.animation = `progressFill ${heroSliderConfig.autoplayTime}ms linear infinite`;
-                progressBar.style.animationPlayState = 'running';
-            }
-        }
-
-        function startHeroAutoplay() {
-            clearInterval(heroAutoplayTimer);
-            heroAutoplayTimer = setInterval(() => {
-                updateHeroSlider(currentHeroIndex + 1);
-            }, heroSliderConfig.autoplayTime);
-        }
-
-        // Eventos Click en Previews (Desktop)
-        heroPreviews.forEach((preview, idx) => {
-            preview.addEventListener('click', () => {
-                updateHeroSlider(idx);
-            });
-        });
-
-        // Lógica Touch (Móvil - Tinder Swipe Híbrido)
-        if (heroContainer) {
-            heroContainer.addEventListener('touchstart', (e) => {
-                isHeroSwiping = true;
-                heroStartX = e.touches[0].clientX;
-                heroStartY = e.touches[0].clientY;
-                heroCurrentX = heroStartX;
-                heroIsHorizontal = null;
-
-                clearInterval(heroAutoplayTimer);
-                if (progressBar) progressBar.style.animationPlayState = 'paused';
-
-                const activeCard = heroCards[currentHeroIndex];
-                if (activeCard) activeCard.style.transition = 'none';
-            }, { passive: true });
-
-            heroContainer.addEventListener('touchmove', (e) => {
-                if (!isHeroSwiping) return;
-
-                heroCurrentX = e.touches[0].clientX;
-                const currentY = e.touches[0].clientY;
-                const deltaX = heroCurrentX - heroStartX;
-                const deltaY = currentY - heroStartY;
-
-                // Determinar dirección en los primeros 5 píxeles de movimiento
-                if (heroIsHorizontal === null && (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5)) {
-                    if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                        heroIsHorizontal = true;
-                    } else {
-                        heroIsHorizontal = false;
-                    }
-                }
-
-                if (heroIsHorizontal) {
-                    e.preventDefault(); // Prevenir scroll nativo o warnings
-                    e.stopPropagation(); // Ocultar el evento al root de físicas verticales
-
-                    const activeCard = heroCards[currentHeroIndex];
-                    if (activeCard) {
-                        const rotation = deltaX * 0.05;
-                        const op = Math.max(0.3, 1 - Math.abs(deltaX) / window.innerWidth);
-                        activeCard.style.transform = `translateX(${deltaX}px) rotate(${rotation}deg)`;
-                        activeCard.style.opacity = op;
-                    }
-                }
-            }, { passive: false });
-
-            heroContainer.addEventListener('touchend', (e) => {
-                if (!isHeroSwiping) return;
-                isHeroSwiping = false;
-
-                const deltaX = heroCurrentX - heroStartX;
-                const activeCard = heroCards[currentHeroIndex];
-
-                if (activeCard) {
-                    activeCard.style.transition = 'all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)';
-
-                    if (heroIsHorizontal && Math.abs(deltaX) > heroSliderConfig.swipeThreshold) {
-                        // Swipe Exitoso
-                        if (deltaX < 0) {
-                            updateHeroSlider(currentHeroIndex + 1); // Izquierda -> Siguiente
-                        } else {
-                            updateHeroSlider(currentHeroIndex - 1); // Derecha -> Anterior
-                        }
-                    } else {
-                        // Vuelve a su lugar (Swipe abortado o era movimiento vertical)
-                        activeCard.style.transform = '';
-                        activeCard.style.opacity = '';
-                        startHeroAutoplay();
-                        if (progressBar) progressBar.style.animationPlayState = 'running';
-                    }
-                }
-            });
-        }
-
-        // Iniciar
-        updateHeroSlider(0);
-    }
-
-    // ==========================================================================
-    // CONTROLADOR DE CANTIDADES GENÉRICO Y UNIVERSAL (PREPARADO PARA EL CHECKOUT)
-    // ==========================================================================
     document.addEventListener('click', (e) => {
         const btnMas = e.target.closest('.btn-mas');
         const btnMenos = e.target.closest('.btn-menos');
-
         if (btnMas) {
             const container = btnMas.closest('[class*="control"], .cantcontrolShopcart, .cantcontrolProduct, .cantidad-control');
             if (container) {
                 const input = container.querySelector('input[type="number"], input');
-                if (input) {
-                    input.value = parseInt(input.value || 0) + 1;
-                }
+                if (input) input.value = parseInt(input.value || 0) + 1;
             }
         }
-
         if (btnMenos) {
             const container = btnMenos.closest('[class*="control"], .cantcontrolShopcart, .cantcontrolProduct, .cantidad-control');
             if (container) {
@@ -617,37 +248,22 @@ export function initMotor() {
                 if (input) {
                     const min = parseInt(input.getAttribute('min') || 0);
                     const currentVal = parseInt(input.value || 0);
-                    if (currentVal > min) {
-                        input.value = currentVal - 1;
-                    }
+                    if (currentVal > min) input.value = currentVal - 1;
                 }
             }
         }
     });
 
-    // ==========================================================================
-    // CONTROLADOR DEL CARRITO DE COMPRAS (.shopCart) - DELEGACIÓN TÁCTIL
-    // ==========================================================================
-    const shopCart = document.querySelector('.shopCart');
-
-    // 1. Funciones de Control de Estado
-    function openCart() {
-        if (shopCart) {
-            shopCart.classList.add('active');
-            document.body.style.overflow = 'hidden'; // Bloquear el scroll de físicas del cuerpo si está abierto
-        }
-    }
-
-    function closeCart() {
-        if (shopCart) {
-            shopCart.classList.remove('active');
-            document.body.style.overflow = ''; // Restaurar scroll
-        }
-    }
-
-    // 2. Delegación de Eventos para Abrir el Carrito (Espacio para agregar infinitos botones)
     document.addEventListener('click', (e) => {
-        // Abre el carrito si se hace clic en .cartBottom o en cualquier botón/enlace configurado para abrirlo
+        const card = e.target.closest('.cardproductMaster');
+        if (!card) return;
+        if (e.target.closest('button, input, .productButtom')) return;
+        if (e.target.closest('a[href]')) return;
+        e.preventDefault();
+        window.location.assign(DEMO_PRODUCT_PATH);
+    });
+
+    document.addEventListener('click', (e) => {
         const trigger = e.target.closest('.cartBottom, .btn-open-cart, [data-open-cart]');
         if (trigger) {
             e.preventDefault();
@@ -663,32 +279,354 @@ export function initMotor() {
         }
     });
 
-    // 3. Delegación de Eventos para Cerrar el Carrito (Botón y Área Externa)
     document.addEventListener('click', (e) => {
-        // Cerrar al hacer clic en el botón de cierre (Cerrar X)
         if (e.target.closest('.shopcartClose')) {
             closeCart();
             return;
         }
-        // Cerrar al hacer clic en el fondo difuminado oscuro pero fuera del contenedor del carrito
-        if (shopCart && e.target === shopCart) {
-            closeCart();
-        }
+        const shopCart = document.querySelector('.shopCart');
+        if (shopCart && e.target === shopCart) closeCart();
     });
 
-    // 4. Soporte para Tecla Escape (UX Premium)
     document.addEventListener('keydown', (e) => {
+        const shopCart = document.querySelector('.shopCart');
         if (e.key === 'Escape' && shopCart && shopCart.classList.contains('active')) {
             closeCart();
         }
     });
 
-    // ==========================================================================
-    // CONTROLADOR DEL MODULO DE LOGIN (.loginModule)
-    // ==========================================================================
     initLoginController({ authService: getAuthService() });
-
-    requestAnimationFrame(physicsLoop);
 }
 
-export function destroyMotor() {}
+function openCart() {
+    const shopCart = document.querySelector('.shopCart');
+    if (shopCart) {
+        shopCart.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeCart() {
+    const shopCart = document.querySelector('.shopCart');
+    if (shopCart) {
+        shopCart.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+function calculateMetrics() {
+    if (!ctx.track) return;
+    const navBar = document.querySelector('.navBar');
+    ctx.navOffset = navBar ? navBar.offsetHeight : 0;
+    ctx.maxScroll = Math.max(0, ctx.track.offsetHeight - window.innerHeight);
+
+    const modules = Array.from(document.querySelectorAll('.snapModule'));
+    const windowHeight = window.innerHeight - ctx.navOffset;
+    const logicalModules = [];
+
+    for (let i = 0; i < modules.length; i++) {
+        const current = modules[i];
+        const next = modules[i + 1];
+        const isTitle = Array.from(current.classList).some(cls => cls.endsWith('Title') || cls.includes('Title'));
+        if (isTitle && next) {
+            const combinedHeight = (next.offsetTop + next.offsetHeight) - current.offsetTop;
+            logicalModules.push({
+                offsetTop: current.offsetTop,
+                offsetHeight: combinedHeight,
+                isLong: combinedHeight > windowHeight * 1.2
+            });
+            i++;
+        } else {
+            logicalModules.push({
+                offsetTop: current.offsetTop,
+                offsetHeight: current.offsetHeight,
+                isLong: current.offsetHeight > windowHeight * 1.2
+            });
+        }
+    }
+
+    const newWells = [];
+    logicalModules.forEach(mod => {
+        const yStart = mod.offsetTop - ctx.navOffset;
+        const h = mod.offsetHeight;
+        const yEnd = yStart + h - windowHeight;
+        if (mod.isLong) {
+            newWells.push(Math.max(0, Math.min(yStart, ctx.maxScroll)));
+            newWells.push(Math.max(0, Math.min(yEnd, ctx.maxScroll)));
+        } else {
+            newWells.push(Math.max(0, Math.min(yStart, ctx.maxScroll)));
+        }
+    });
+    newWells.push(ctx.maxScroll);
+    newWells.sort((a, b) => a - b);
+    ctx.gravityWells = newWells.filter((well, idx, arr) => idx === 0 || Math.abs(well - arr[idx - 1]) > 2);
+}
+
+function isInFreeScrollZone(y) {
+    const windowHeight = window.innerHeight - ctx.navOffset;
+    const modules = Array.from(document.querySelectorAll('.snapModule'));
+    const logicalModules = [];
+    for (let i = 0; i < modules.length; i++) {
+        const current = modules[i];
+        const next = modules[i + 1];
+        const isTitle = Array.from(current.classList).some(cls => cls.endsWith('Title') || cls.includes('Title'));
+        if (isTitle && next) {
+            const combinedHeight = (next.offsetTop + next.offsetHeight) - current.offsetTop;
+            logicalModules.push({
+                offsetTop: current.offsetTop,
+                offsetHeight: combinedHeight,
+                isLong: combinedHeight > windowHeight * 1.2
+            });
+            i++;
+        } else {
+            logicalModules.push({
+                offsetTop: current.offsetTop,
+                offsetHeight: current.offsetHeight,
+                isLong: current.offsetHeight > windowHeight * 1.2
+            });
+        }
+    }
+    for (const mod of logicalModules) {
+        if (mod.isLong) {
+            const yStart = mod.offsetTop - ctx.navOffset;
+            const h = mod.offsetHeight;
+            const yEnd = yStart + h - windowHeight;
+            const margin = Math.min(60, (yEnd - yStart) * 0.1);
+            const freeScrollStart = yStart + margin;
+            const freeScrollEnd = yEnd - margin;
+            if (y >= freeScrollStart && y <= freeScrollEnd) return true;
+        }
+    }
+    return false;
+}
+
+function getClosestWell(y) {
+    if (ctx.gravityWells.length === 0) return y;
+    let closest = ctx.gravityWells[0];
+    let minDist = Math.abs(y - closest);
+    for (let i = 1; i < ctx.gravityWells.length; i++) {
+        const dist = Math.abs(y - ctx.gravityWells[i]);
+        if (dist < minDist) {
+            minDist = dist;
+            closest = ctx.gravityWells[i];
+        }
+    }
+    return closest;
+}
+
+function handleDragEnd() {
+    ctx.isDragging = false;
+    ctx.isMouseDragging = false;
+    const speed = Math.abs(ctx.velocityY);
+    const inFreeScroll = isInFreeScrollZone(ctx.targetY);
+
+    if (speed > engineConfig.swipeVelocityThreshold) {
+        ctx.activeSpringTarget = null;
+        ctx.isCoasting = true;
+    } else if (speed > engineConfig.swipeSoftThreshold) {
+        if (inFreeScroll) {
+            ctx.activeSpringTarget = null;
+            ctx.isCoasting = true;
+        } else {
+            let targetWell = null;
+            if (ctx.velocityY > 0) {
+                targetWell = ctx.gravityWells.find(w => w > ctx.dragStartY + 10);
+            } else {
+                for (let i = ctx.gravityWells.length - 1; i >= 0; i--) {
+                    if (ctx.gravityWells[i] < ctx.dragStartY - 10) {
+                        targetWell = ctx.gravityWells[i];
+                        break;
+                    }
+                }
+            }
+            if (targetWell !== null && targetWell !== undefined) {
+                ctx.activeSpringTarget = Math.max(0, Math.min(targetWell, ctx.maxScroll));
+            } else {
+                ctx.activeSpringTarget = getClosestWell(ctx.targetY);
+            }
+        }
+    } else {
+        if (inFreeScroll) ctx.activeSpringTarget = null;
+        else ctx.activeSpringTarget = getClosestWell(ctx.targetY);
+    }
+}
+
+function physicsLoop() {
+    if (!ctx.track || !ctx.track.isConnected) {
+        rafId = requestAnimationFrame(physicsLoop);
+        return;
+    }
+
+    if (ctx.isDragging) {
+        ctx.currentY += (ctx.targetY - ctx.currentY) * engineConfig.dragFriction;
+    } else {
+        ctx.targetY += ctx.velocityY * 16;
+        ctx.velocityY *= engineConfig.flightFriction;
+        if (ctx.targetY < 0) {
+            ctx.targetY = 0;
+            ctx.velocityY = 0;
+            ctx.activeSpringTarget = null;
+        }
+        if (ctx.targetY > ctx.maxScroll) {
+            ctx.targetY = ctx.maxScroll;
+            ctx.velocityY = 0;
+            ctx.activeSpringTarget = null;
+        }
+        const speed = Math.abs(ctx.velocityY);
+        const inFreeScroll = isInFreeScrollZone(ctx.targetY);
+        let springTarget = null;
+        if (ctx.activeSpringTarget !== null) springTarget = ctx.activeSpringTarget;
+        else if (!inFreeScroll && !ctx.isWheeling && speed < 0.8) springTarget = getClosestWell(ctx.targetY);
+        if (springTarget !== null) {
+            const springForce = (springTarget - ctx.targetY) * engineConfig.springStiffness;
+            ctx.velocityY += springForce;
+            if (Math.abs(ctx.targetY - springTarget) < 0.5 && speed < 0.01) {
+                ctx.targetY = springTarget;
+                ctx.velocityY = 0;
+                ctx.activeSpringTarget = null;
+            }
+        }
+        ctx.currentY += (ctx.targetY - ctx.currentY) * engineConfig.renderSmoothing;
+    }
+
+    ctx.track.style.transform = `translateY(${-ctx.currentY}px)`;
+    rafId = requestAnimationFrame(physicsLoop);
+}
+
+function initHeroSlider() {
+    destroyHeroSlider();
+
+    const heroSliderConfig = { autoplayTime: 6000, swipeThreshold: 50 };
+    const heroContainer = document.querySelector('.modHero');
+    if (!heroContainer || !heroContainer.isConnected) return;
+
+    const getCards = () => Array.from(heroContainer.querySelectorAll('.modHeroCard'));
+    const getPreviews = () => Array.from(heroContainer.querySelectorAll('.heroPreview'));
+    const getProgressBar = () => heroContainer.querySelector('.heroProgressBar');
+
+    if (getCards().length === 0) return;
+
+    heroAbort = new AbortController();
+    const { signal } = heroAbort;
+
+    let currentHeroIndex = 0;
+    let isHeroSwiping = false;
+    let heroStartX = 0;
+    let heroStartY = 0;
+    let heroCurrentX = 0;
+    let heroIsHorizontal = null;
+
+    function startHeroAutoplay() {
+        clearInterval(heroAutoplayTimer);
+        heroAutoplayTimer = setInterval(() => {
+            if (!heroContainer.isConnected) {
+                destroyHeroSlider();
+                return;
+            }
+            updateHeroSlider(currentHeroIndex + 1);
+        }, heroSliderConfig.autoplayTime);
+    }
+
+    function updateHeroSlider(newIndex) {
+        if (!heroContainer.isConnected) {
+            destroyHeroSlider();
+            return;
+        }
+
+        const heroCards = getCards();
+        const heroPreviews = getPreviews();
+        const progressBar = getProgressBar();
+        if (heroCards.length === 0) return;
+
+        currentHeroIndex = newIndex;
+        if (currentHeroIndex >= heroCards.length) currentHeroIndex = 0;
+        if (currentHeroIndex < 0) currentHeroIndex = heroCards.length - 1;
+        const nextIndex = (currentHeroIndex + 1) % heroCards.length;
+
+        heroCards.forEach((card, idx) => {
+            card.style.transform = '';
+            card.style.transition = '';
+            card.style.opacity = '';
+            card.classList.remove('modHeroCard--active', 'modHeroCard--next');
+            if (idx === currentHeroIndex) card.classList.add('modHeroCard--active');
+            else if (idx === nextIndex) card.classList.add('modHeroCard--next');
+        });
+
+        heroPreviews.forEach((preview, idx) => {
+            preview.classList.toggle('heroPreview--active', idx === currentHeroIndex);
+        });
+
+        if (progressBar) {
+            progressBar.style.animation = 'none';
+            progressBar.offsetHeight;
+            progressBar.style.animation = `progressFill ${heroSliderConfig.autoplayTime}ms linear infinite`;
+            progressBar.style.animationPlayState = 'running';
+        }
+
+        startHeroAutoplay();
+    }
+
+    // Delegación: sobrevive a re-renders internos del banner
+    heroContainer.addEventListener('click', (e) => {
+        const preview = e.target.closest('.heroPreview');
+        if (!preview || !heroContainer.contains(preview)) return;
+        const idx = getPreviews().indexOf(preview);
+        if (idx >= 0) updateHeroSlider(idx);
+    }, { signal });
+
+    heroContainer.addEventListener('touchstart', (e) => {
+        isHeroSwiping = true;
+        heroStartX = e.touches[0].clientX;
+        heroStartY = e.touches[0].clientY;
+        heroCurrentX = heroStartX;
+        heroIsHorizontal = null;
+        clearInterval(heroAutoplayTimer);
+        const progressBar = getProgressBar();
+        if (progressBar) progressBar.style.animationPlayState = 'paused';
+        const activeCard = getCards()[currentHeroIndex];
+        if (activeCard) activeCard.style.transition = 'none';
+    }, { passive: true, signal });
+
+    heroContainer.addEventListener('touchmove', (e) => {
+        if (!isHeroSwiping) return;
+        heroCurrentX = e.touches[0].clientX;
+        const currentY = e.touches[0].clientY;
+        const deltaX = heroCurrentX - heroStartX;
+        const deltaY = currentY - heroStartY;
+        if (heroIsHorizontal === null && (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5)) {
+            heroIsHorizontal = Math.abs(deltaX) > Math.abs(deltaY);
+        }
+        if (heroIsHorizontal) {
+            e.preventDefault();
+            e.stopPropagation();
+            const activeCard = getCards()[currentHeroIndex];
+            if (activeCard) {
+                const rotation = deltaX * 0.05;
+                const op = Math.max(0.3, 1 - Math.abs(deltaX) / window.innerWidth);
+                activeCard.style.transform = `translateX(${deltaX}px) rotate(${rotation}deg)`;
+                activeCard.style.opacity = op;
+            }
+        }
+    }, { passive: false, signal });
+
+    heroContainer.addEventListener('touchend', () => {
+        if (!isHeroSwiping) return;
+        isHeroSwiping = false;
+        const deltaX = heroCurrentX - heroStartX;
+        const activeCard = getCards()[currentHeroIndex];
+        if (activeCard) {
+            activeCard.style.transition = 'all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)';
+            if (heroIsHorizontal && Math.abs(deltaX) > heroSliderConfig.swipeThreshold) {
+                updateHeroSlider(deltaX < 0 ? currentHeroIndex + 1 : currentHeroIndex - 1);
+            } else {
+                activeCard.style.transform = '';
+                activeCard.style.opacity = '';
+                startHeroAutoplay();
+                const progressBar = getProgressBar();
+                if (progressBar) progressBar.style.animationPlayState = 'running';
+            }
+        }
+    }, { signal });
+
+    updateHeroSlider(0);
+}
