@@ -1,5 +1,12 @@
 // @ts-nocheck
 import { CHECKOUT_STORAGE_KEYS } from "./checkout/storageKeys";
+import {
+  buildBuyOrder,
+  createWebpayTransaction,
+  parseClpAmount,
+  PAYMENT_STORAGE_KEYS,
+  redirectToWebpay,
+} from "./payment";
 
 interface CheckoutInitOptions {
   onSuccess?: () => void;
@@ -871,23 +878,88 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
             return;
         }
 
+        const selectedMethodEl = document.querySelector('.paymentCard.active:not(.hidden)');
+        const method = selectedMethodEl?.dataset?.method || 'webpay';
+
         // Desactivar el botón y mostrar loader animado de pago seguro
         submitBtn.classList.add('disabled');
         submitBtn.innerHTML = `<i class="bi bi-arrow-repeat spin"></i> Conectando al portal seguro...`;
 
         if (mobileStickyBtn) {
             mobileStickyBtn.innerHTML = `<span>Procesando pago...</span> <i class="bi bi-arrow-repeat spin"></i>`;
+            mobileStickyBtn.classList.add('disabled');
         }
 
-        // Redirigir al banco simulado
-        setTimeout(() => {
-            onSuccess?.();
-        }, 1500);
+        // Mercado Pago aún no integrado: flujo simulado
+        if (method === 'mercadopago') {
+            setTimeout(() => {
+                onSuccess?.();
+            }, 1500);
+            return;
+        }
+
+        // Webpay / Pago en tienda → Transbank vía payment-service
+        void (async () => {
+            try {
+                const amount = parseClpAmount(
+                    document.getElementById('summary-total')?.textContent
+                );
+                if (amount < 1) {
+                    throw new Error('El monto a pagar no es válido.');
+                }
+
+                const buyOrder = buildBuyOrder();
+                const sessionId = (
+                    localStorage.getItem('cartId') ||
+                    `sess-${Date.now().toString(36)}`
+                ).slice(0, 61);
+                const returnUrl = `${window.location.origin}/pago/retorno`;
+
+                sessionStorage.setItem(PAYMENT_STORAGE_KEYS.buyOrder, buyOrder);
+                sessionStorage.setItem(PAYMENT_STORAGE_KEYS.amount, String(amount));
+
+                const { token, url } = await createWebpayTransaction({
+                    buyOrder,
+                    sessionId,
+                    amount,
+                    returnUrl,
+                });
+
+                sessionStorage.setItem(PAYMENT_STORAGE_KEYS.token, token);
+                redirectToWebpay(url, token);
+            } catch (err) {
+                const message =
+                    err instanceof Error
+                        ? err.message
+                        : 'No se pudo iniciar el pago. Intenta nuevamente.';
+                submitBtn.classList.remove('disabled');
+                submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pagar Seguro</span>`;
+                if (mobileStickyBtn) {
+                    mobileStickyBtn.classList.remove('disabled');
+                    mobileStickyBtn.innerHTML = `Confirmar y Pagar <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>`;
+                }
+                window.alert(message);
+                recalculateValues();
+            }
+        })();
     }
 
     submitBtn.addEventListener('click', performCheckoutSubmit);
     if (mobileStickyBtn) {
         mobileStickyBtn.addEventListener('click', performCheckoutSubmit);
+    }
+
+    // Mensaje si Transbank rechazó / canceló el pago
+    const pagoStatus = new URLSearchParams(window.location.search).get('pago');
+    if (pagoStatus === 'rechazado' || pagoStatus === 'cancelado' || pagoStatus === 'error') {
+        const messages = {
+            rechazado: 'El pago fue rechazado. Puedes intentar nuevamente.',
+            cancelado: 'El pago fue cancelado o expiró. Puedes intentar nuevamente.',
+            error: 'Hubo un problema al confirmar el pago. Intenta nuevamente.',
+        };
+        window.alert(messages[pagoStatus] || messages.error);
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, '', cleanUrl);
     }
 
     // Inicializar valores de la compra al arrancar la pantalla

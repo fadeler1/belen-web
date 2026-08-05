@@ -26,4 +26,5 @@ export interface ICartApi {
     accessToken: string,
     guestSessionId: string
   ): Promise<CartResponse>;
+  completeCart(accessToken: string, cartId: string): Promise<CartResponse>;
 }

@@ -41,6 +41,7 @@ interface CartContextValue {
   addItem: (input: AddCartItemInput) => Promise<CartResponse>;
   updateQty: (productId: string, quantity: number) => Promise<void>;
   removeItem: (productId: string) => Promise<void>;
+  completeAfterCheckout: () => Promise<void>;
   openDrawer: () => void;
 }
 
@@ -183,6 +184,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [applyCart, cartService]
   );
 
+  const completeAfterCheckout = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const next = await cartService.completeAfterCheckout();
+      applyCart(next);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo reiniciar el carrito tras el pago"
+      );
+      applyCart({ cartId: "", items: [], total: 0 });
+    } finally {
+      setIsLoading(false);
+      setIsReady(true);
+    }
+  }, [applyCart, cartService]);
+
   const openDrawer = useCallback(() => {
     window.dispatchEvent(new CustomEvent(CART_EVENTS.open));
     const shopCart = document.querySelector(".shopCart");
@@ -211,11 +231,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addItem,
       updateQty,
       removeItem,
+      completeAfterCheckout,
       openDrawer,
     }),
     [
       addItem,
       cart,
+      completeAfterCheckout,
       error,
       isLoading,
       isReady,

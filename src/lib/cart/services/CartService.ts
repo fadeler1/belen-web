@@ -84,6 +84,32 @@ export class CartService {
   }
 
   /**
+   * Tras pago exitoso: marca el carrito como completed en el servidor
+   * y obtiene/crea uno nuevo vacío para seguir comprando.
+   */
+  async completeAfterCheckout(cartId?: string | null): Promise<CartResponse> {
+    const { token } = await resolveCartAccessToken();
+    const id = cartId || localStorage.getItem(CART_STORAGE_KEYS.cartId);
+
+    if (id) {
+      try {
+        const next = await this.api.completeCart(token, id);
+        localStorage.setItem(CART_STORAGE_KEYS.cartId, next.cartId);
+        localStorage.removeItem(CART_STORAGE_KEYS.itemMeta);
+        this.emitChanged(next);
+        return next;
+      } catch {
+        // Si falla (cart viejo / ya completed), rotar identidad local y pedir uno nuevo
+      }
+    }
+
+    localStorage.removeItem(CART_STORAGE_KEYS.cartId);
+    localStorage.removeItem(CART_STORAGE_KEYS.itemMeta);
+    this.emitChanged(EMPTY_CART);
+    return this.getCart();
+  }
+
+  /**
    * Tras login: fusiona carrito guest del cart-service con el del usuario.
    */
   async mergeAfterLogin(): Promise<CartResponse | null> {

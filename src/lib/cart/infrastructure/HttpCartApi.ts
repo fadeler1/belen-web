@@ -90,6 +90,14 @@ export class HttpCartApi implements ICartApi {
     });
   }
 
+  completeCart(accessToken: string, cartId: string): Promise<CartResponse> {
+    return this.request<CartResponse>(
+      `/cart/${encodeURIComponent(cartId)}/complete`,
+      accessToken,
+      { method: "POST" }
+    );
+  }
+
   private async request<T>(
     path: string,
     accessToken: string,

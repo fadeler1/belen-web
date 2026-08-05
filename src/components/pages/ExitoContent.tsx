@@ -1,13 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import { CHECKOUT_STORAGE_KEYS } from "@/lib/checkout/storageKeys";
+import { PAYMENT_STORAGE_KEYS } from "@/lib/payment";
 import { getDisplayName } from "@/lib/user/getDisplayName";
 
 export default function ExitoContent() {
   const { user } = useAuth();
+  const { completeAfterCheckout } = useCart();
+  const cartRotatedRef = useRef(false);
+
+  useEffect(() => {
+    if (cartRotatedRef.current) return;
+
+    const orderCode =
+      new URLSearchParams(window.location.search).get("orden") ||
+      sessionStorage.getItem(PAYMENT_STORAGE_KEYS.buyOrder) ||
+      "paid";
+
+    const rotatedKey = PAYMENT_STORAGE_KEYS.cartRotatedForOrder;
+    if (sessionStorage.getItem(rotatedKey) === orderCode) {
+      return;
+    }
+
+    cartRotatedRef.current = true;
+    sessionStorage.setItem(rotatedKey, orderCode);
+
+    void completeAfterCheckout().finally(() => {
+      sessionStorage.removeItem(PAYMENT_STORAGE_KEYS.token);
+      sessionStorage.removeItem(PAYMENT_STORAGE_KEYS.amount);
+    });
+  }, [completeAfterCheckout]);
 
   useEffect(() => {
     const savedName = user?.fullName ?? localStorage.getItem("userName");
@@ -18,8 +44,15 @@ export default function ExitoContent() {
 
     const orderEl = document.getElementById("successOrderNumber");
     if (orderEl) {
-      const randOrder = Math.floor(100000 + Math.random() * 900000);
-      orderEl.textContent = `#FB-${randOrder}`;
+      const fromQuery = new URLSearchParams(window.location.search).get("orden");
+      const fromSession = sessionStorage.getItem(PAYMENT_STORAGE_KEYS.buyOrder);
+      const orderCode = fromQuery || fromSession;
+      if (orderCode) {
+        orderEl.textContent = `#${orderCode}`;
+      } else {
+        const randOrder = Math.floor(100000 + Math.random() * 900000);
+        orderEl.textContent = `#FB-${randOrder}`;
+      }
     }
 
     const selectedDespacho = localStorage.getItem(CHECKOUT_STORAGE_KEYS.despachoType);
