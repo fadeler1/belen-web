@@ -1,3 +1,4 @@
+import { CART_STORAGE_KEYS } from "@/lib/cart/config";
 import { AUTH_EVENTS, AUTH_SESSION_VALIDATION_TTL_MS } from "../config";
 import { AuthApiError } from "../errors";
 import type { IAuthApi } from "../ports/IAuthApi";
@@ -141,6 +142,12 @@ export class AuthService {
 
     this.storage.clearSession();
     this.clearValidationCache();
+
+    // Evitar reutilizar cartId del usuario tras logout (el carrito remoto se conserva).
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(CART_STORAGE_KEYS.cartId);
+    }
+
     this.notifyAuthChanged();
 
     if (session?.accessToken) {

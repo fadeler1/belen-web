@@ -1,5 +1,7 @@
 "use client";
 
+import CheckoutCartProducts from "@/components/cart/CheckoutCartProducts";
+
 export default function CheckoutContent() {
   return (
     <>
@@ -322,123 +324,7 @@ export default function CheckoutContent() {
                                     <p className="sectionInstructions">Revisa detalladamente tu lista de medicamentos antes
                                         de proceder al pago:</p>
 
-                                    <div className="checkoutProductsList" id="checkoutProductsContainer">
-
-                                        
-                                        <div className="checkoutProductRow" data-prod-id="p1">
-                                            <img src="/static/catalog/losartan.jpg" alt="Losartán Potásico"
-                                                className="checkoutProductImg" />
-                                            <div className="checkoutProductDetails">
-                                                <div className="checkoutProductMain">
-                                                    <h4>Losartán Potásico 50mg</h4>
-                                                    <p className="productPack">Caja con 30 comprimidos recubiertos</p>
-                                                </div>
-                                                <div className="checkoutProductPriceRow">
-                                                    <div className="qtyControls">
-                                                        <button type="button" className="btnQty btnQtyMinus"
-                                                            data-target="p1">−</button>
-                                                        <span className="qtyValue" id="qty-p1">2</span>
-                                                        <button type="button" className="btnQty btnQtyPlus"
-                                                            data-target="p1">+</button>
-                                                    </div>
-                                                    <div className="priceContainer">
-                                                        <span className="priceSubtotal" id="subtotal-p1">$5.980</span>
-                                                        <span className="priceUnit">($2.990 c/u)</span>
-                                                    </div>
-                                                </div>
-                                                <button type="button" className="btnDeleteProduct" data-delete="p1">
-                                                    <i className="bi bi-trash3-fill"></i> Eliminar producto
-                                                </button>
-
-                                                <div className="deleteConfirmAlert" id="confirm-p1">
-                                                    <p>¿Estás seguro de que quieres quitar este medicamento?</p>
-                                                    <div className="confirmActions">
-                                                        <button type="button" className="btnConfirmNo" data-target="p1">No,
-                                                            mantener</button>
-                                                        <button type="button" className="btnConfirmYes" data-target="p1">Sí,
-                                                            quitar</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        
-                                        <div className="checkoutProductRow" data-prod-id="p2">
-                                            <img src="/static/catalog/neurobionta.jpg" alt="Neurobionta"
-                                                className="checkoutProductImg" />
-                                            <div className="checkoutProductDetails">
-                                                <div className="checkoutProductMain">
-                                                    <h4>Neurobionta Compuesto</h4>
-                                                    <p className="productPack">Caja con 20 comprimidos recubiertos</p>
-                                                </div>
-                                                <div className="checkoutProductPriceRow">
-                                                    <div className="qtyControls">
-                                                        <button type="button" className="btnQty btnQtyMinus"
-                                                            data-target="p2">−</button>
-                                                        <span className="qtyValue" id="qty-p2">1</span>
-                                                        <button type="button" className="btnQty btnQtyPlus"
-                                                            data-target="p2">+</button>
-                                                    </div>
-                                                    <div className="priceContainer">
-                                                        <span className="priceSubtotal" id="subtotal-p2">$12.490</span>
-                                                        <span className="priceUnit">($12.490 c/u)</span>
-                                                    </div>
-                                                </div>
-                                                <button type="button" className="btnDeleteProduct" data-delete="p2">
-                                                    <i className="bi bi-trash3-fill"></i> Eliminar producto
-                                                </button>
-
-                                                <div className="deleteConfirmAlert" id="confirm-p2">
-                                                    <p>¿Estás seguro de que quieres quitar este medicamento?</p>
-                                                    <div className="confirmActions">
-                                                        <button type="button" className="btnConfirmNo" data-target="p2">No,
-                                                            mantener</button>
-                                                        <button type="button" className="btnConfirmYes" data-target="p2">Sí,
-                                                            quitar</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        
-                                        <div className="checkoutProductRow" data-prod-id="p3">
-                                            <img src="/static/catalog/magesio.jpg" alt="Magnesio"
-                                                className="checkoutProductImg" />
-                                            <div className="checkoutProductDetails">
-                                                <div className="checkoutProductMain">
-                                                    <h4>Magnesio Quelado 150mg</h4>
-                                                    <p className="productPack">Frasco con 60 cápsulas blandas</p>
-                                                </div>
-                                                <div className="checkoutProductPriceRow">
-                                                    <div className="qtyControls">
-                                                        <button type="button" className="btnQty btnQtyMinus"
-                                                            data-target="p3">−</button>
-                                                        <span className="qtyValue" id="qty-p3">1</span>
-                                                        <button type="button" className="btnQty btnQtyPlus"
-                                                            data-target="p3">+</button>
-                                                    </div>
-                                                    <div className="priceContainer">
-                                                        <span className="priceSubtotal" id="subtotal-p3">$8.530</span>
-                                                        <span className="priceUnit">($8.530 c/u)</span>
-                                                    </div>
-                                                </div>
-                                                <button type="button" className="btnDeleteProduct" data-delete="p3">
-                                                    <i className="bi bi-trash3-fill"></i> Eliminar producto
-                                                </button>
-
-                                                <div className="deleteConfirmAlert" id="confirm-p3">
-                                                    <p>¿Estás seguro de que quieres quitar este medicamento?</p>
-                                                    <div className="confirmActions">
-                                                        <button type="button" className="btnConfirmNo" data-target="p3">No,
-                                                            mantener</button>
-                                                        <button type="button" className="btnConfirmYes" data-target="p3">Sí,
-                                                            quitar</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
+                                    <CheckoutCartProducts />
 
                                     <div className="checkoutStepActions">
                                         <button type="button" className="btnBackStep" data-prev="2">

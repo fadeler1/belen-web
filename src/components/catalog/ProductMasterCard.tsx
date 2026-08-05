@@ -1,6 +1,9 @@
+"use client";
+
 import { formatClp } from "@/lib/catalog/formatProduct";
 import { buildProductPath } from "@/lib/catalog/buildProductPath";
 import type { ProductCollectionItem } from "@/lib/catalog/types";
+import { useCart } from "@/context/CartContext";
 
 function resolveCategoryClass(item: ProductCollectionItem): string {
   if (item.bioequivalent) return "bioequivalenteColor";
@@ -46,8 +49,10 @@ export default function ProductMasterCard({
   item,
   className = "cardproductMaster animationGrid",
 }: ProductMasterCardProps) {
+  const { addItem, openDrawer } = useCart();
   const href =
     item.href?.trim() || buildProductPath(item.sku, item.slug);
+  const unitPrice = item.offerPrice ?? item.price ?? 0;
   const currentPrice = formatClp(item.offerPrice ?? item.price);
   const listPrice = formatClp(item.listPrice);
   const showOldPrice =
@@ -60,12 +65,42 @@ export default function ProductMasterCard({
       : null;
   const categoryClass = resolveCategoryClass(item);
   const imageUrl = item.imageUrl?.trim() || "/static/catalog/lirex.jpg";
+  const productId = item.productId || item.sku;
+
+  const handleAdd = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!productId || !unitPrice) return;
+    try {
+      await addItem({
+        productId,
+        quantity: 1,
+        price: unitPrice,
+        name: item.name,
+        imageUrl,
+        sku: item.sku,
+        slug: item.slug,
+      });
+      openDrawer();
+    } catch (err) {
+      window.alert(
+        err instanceof Error
+          ? err.message
+          : "No se pudo agregar el producto al carrito."
+      );
+    }
+  };
 
   return (
     <div className={className}>
-      <div className="productButtom">
+      <button
+        type="button"
+        className="productButtom"
+        aria-label={`Agregar ${item.name} al carrito`}
+        onClick={handleAdd}
+      >
         <div className="productbuttomIcon"></div>
-      </div>
+      </button>
       <a
         href={href}
         style={{

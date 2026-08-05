@@ -234,6 +234,10 @@ function ensureUiListeners() {
     document.addEventListener('click', (e) => {
         const btnMas = e.target.closest('.btn-mas');
         const btnMenos = e.target.closest('.btn-menos');
+        // Qty del carrito API se gestiona en React (ShopCartDrawer / CheckoutCartProducts)
+        if ((btnMas || btnMenos)?.closest('.shopCart, [data-cart-managed="true"]')) {
+            return;
+        }
         if (btnMas) {
             const container = btnMas.closest('[class*="control"], .cantcontrolShopcart, .cantcontrolProduct, .cantidad-control');
             if (container) {

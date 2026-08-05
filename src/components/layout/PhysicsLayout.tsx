@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import SiteChrome from "./SiteChrome";
 import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider } from "@/context/CartContext";
 import { useBelenScripts } from "@/hooks/useBelenScripts";
 
 interface PhysicsLayoutProps {
@@ -24,12 +25,14 @@ export default function PhysicsLayout({
 
   return (
     <AuthProvider>
-      <SiteChrome homeHref={homeHref} cartMode={cartMode} variant={variant} />
-      <main id="physicsRoot" className="physicsRoot">
-        <div id="physicsTrack" className="physicsTrack">
-          {children}
-        </div>
-      </main>
+      <CartProvider>
+        <SiteChrome homeHref={homeHref} cartMode={cartMode} variant={variant} />
+        <main id="physicsRoot" className="physicsRoot">
+          <div id="physicsTrack" className="physicsTrack">
+            {children}
+          </div>
+        </main>
+      </CartProvider>
     </AuthProvider>
   );
 }

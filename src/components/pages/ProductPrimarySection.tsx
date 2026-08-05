@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import type { CatalogProduct } from "@/lib/catalog";
 import {
   formatClp,
@@ -8,6 +9,7 @@ import {
   resolveProductPresentation,
   resolveProductPrices,
 } from "@/lib/catalog";
+import { useCart } from "@/context/CartContext";
 
 interface ProductPrimarySectionProps {
   product: CatalogProduct;
@@ -16,6 +18,10 @@ interface ProductPrimarySectionProps {
 export default function ProductPrimarySection({
   product,
 }: ProductPrimarySectionProps) {
+  const { addItem, openDrawer } = useCart();
+  const [adding, setAdding] = useState(false);
+  const qtyRef = useRef<HTMLInputElement>(null);
+
   const images =
     product.images?.length > 0
       ? product.images
@@ -29,6 +35,37 @@ export default function ProductPrimarySection({
   const concentration = product.concentration?.trim() || "—";
   const description = resolveProductDescription(product);
   const laboratory = product.laboratoryName?.trim() || "Farmacia Belén";
+  const unitPrice = prices.current ?? 0;
+  const productId = product._id || product.sku;
+
+  const handleAdd = async () => {
+    if (!productId || !unitPrice || adding) return;
+    const quantity = Math.max(
+      1,
+      Number.parseInt(qtyRef.current?.value || "1", 10) || 1
+    );
+    setAdding(true);
+    try {
+      await addItem({
+        productId,
+        quantity,
+        price: unitPrice,
+        name: product.name,
+        imageUrl: images[0]?.url,
+        sku: product.sku,
+        slug: product.slug,
+      });
+      openDrawer();
+    } catch (err) {
+      window.alert(
+        err instanceof Error
+          ? err.message
+          : "No se pudo agregar el producto al carrito."
+      );
+    } finally {
+      setAdding(false);
+    }
+  };
 
   return (
     <>
@@ -105,6 +142,7 @@ export default function ProductPrimarySection({
                     defaultValue={1}
                     min={1}
                     readOnly
+                    ref={qtyRef}
                   />
                   <button type="button" className="btn-mas product">
                     +
@@ -138,8 +176,13 @@ export default function ProductPrimarySection({
             )}
 
             <div className="infoPrincipal">
-              <button type="button" className="botonAddcart">
-                Añadir a tu Compra
+              <button
+                type="button"
+                className="botonAddcart"
+                onClick={() => void handleAdd()}
+                disabled={adding || !unitPrice}
+              >
+                {adding ? "Agregando…" : "Añadir a tu Compra"}
               </button>
             </div>
 

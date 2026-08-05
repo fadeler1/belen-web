@@ -16,14 +16,8 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
 
 
     // ==========================================================================
-    // 1. CONFIGURACIÓN INICIAL Y DATOS MOCK DE PRODUCTOS
+    // 1. CONFIGURACIÓN INICIAL
     // ==========================================================================
-    const productsData = {
-        p1: { price: 2990, name: "Losartán Potásico 50mg" },
-        p2: { price: 12490, name: "Neurobionta Compuesto" },
-        p3: { price: 8530, name: "Magnesio Quelado 150mg" }
-    };
-
     let activeCoupon = null;
     let shippingMethod = 'preferente';
     let maxConfirmedStep = 0; // Seguimiento secuencial para el wizard de checkout
@@ -58,11 +52,14 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
         const productRows = document.querySelectorAll('.checkoutProductRow');
         productRows.forEach(row => {
             const prodId = row.dataset.prodId;
-            const qtyVal = parseInt(document.getElementById(`qty-${prodId}`).textContent, 10);
-            const price = productsData[prodId].price;
+            const qtyEl = document.getElementById(`qty-${prodId}`);
+            if (!qtyEl) return;
+            const qtyVal = parseInt(qtyEl.textContent, 10) || 0;
+            const price = parseFloat(row.dataset.unitPrice || '0') || 0;
 
             const prodSubtotal = price * qtyVal;
-            document.getElementById(`subtotal-${prodId}`).textContent = formatCurrency(prodSubtotal);
+            const subtotalEl = document.getElementById(`subtotal-${prodId}`);
+            if (subtotalEl) subtotalEl.textContent = formatCurrency(prodSubtotal);
 
             subtotal += prodSubtotal;
             itemsCount += qtyVal;
@@ -759,8 +756,13 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
     document.addEventListener('click', (e) => {
         const btnQty = e.target.closest('.btnQty');
         if (btnQty) {
+            const row = btnQty.closest('.checkoutProductRow');
+            // Filas del cart-service se gestionan desde React (CheckoutCartProducts)
+            if (row?.dataset.cartManaged === 'true') return;
+
             const targetId = btnQty.dataset.target;
             const qtySpan = document.getElementById(`qty-${targetId}`);
+            if (!qtySpan) return;
             let currentQty = parseInt(qtySpan.textContent, 10);
 
             if (btnQty.classList.contains('btnQtyMinus')) {
@@ -779,8 +781,11 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
     document.addEventListener('click', (e) => {
         const btnDel = e.target.closest('.btnDeleteProduct');
         if (btnDel) {
+            const row = btnDel.closest('.checkoutProductRow');
+            if (row?.dataset.cartManaged === 'true') return;
+
             const targetId = btnDel.dataset.delete;
-            document.getElementById(`confirm-${targetId}`).classList.add('active');
+            document.getElementById(`confirm-${targetId}`)?.classList.add('active');
             return;
         }
 
@@ -888,4 +893,12 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
     // Inicializar valores de la compra al arrancar la pantalla
     setActiveStep(1);
 
+    window.addEventListener('belen:checkout-recalc', recalculateValues);
+    // Primera pasada por si el carrito React ya pintó filas
+    recalculateValues();
+
+}
+
+export function destroyCheckout(): void {
+  checkoutInitialized = false;
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import PhysicsLayout from "@/components/layout/PhysicsLayout";
 import CheckoutMobileStickyBar from "@/components/layout/CheckoutMobileStickyBar";
 import CheckoutContent from "@/components/pages/CheckoutContent";
-import { initCheckout } from "@/lib/checkout";
+import { destroyCheckout, initCheckout } from "@/lib/checkout";
 
 export default function CheckoutPageView() {
   const router = useRouter();
@@ -14,6 +14,9 @@ export default function CheckoutPageView() {
     initCheckout({
       onSuccess: () => router.push("/exito"),
     });
+    return () => {
+      destroyCheckout();
+    };
   }, [router]);
 
   return (
