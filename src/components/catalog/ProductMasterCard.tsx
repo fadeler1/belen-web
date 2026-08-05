@@ -82,12 +82,8 @@ export default function ProductMasterCard({
         slug: item.slug,
       });
       openDrawer();
-    } catch (err) {
-      window.alert(
-        err instanceof Error
-          ? err.message
-          : "No se pudo agregar el producto al carrito."
-      );
+    } catch {
+      // El error queda en CartContext; no mostrar alert bloqueante.
     }
   };
 

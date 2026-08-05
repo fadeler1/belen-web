@@ -9,29 +9,32 @@ export class CartApiError extends Error {
 }
 
 export function parseCartErrorMessage(payload: unknown, statusCode?: number): string {
-  if (isVercelProtectionPayload(payload) || statusCode === 401) {
-    if (isVercelProtectionPayload(payload) || looksLikeVercelProtection(payload)) {
-      return (
-        "El cart-service en Vercel está protegido (Deployment Protection / SSO). " +
-        "Desactívalo en el proyecto del cart o usa el servicio en local " +
-        "(NEXT_PUBLIC_CART_API_URL=http://localhost:3001)."
-      );
-    }
-  }
+  const fallback = statusCode
+    ? `Error en el servicio de carrito (${statusCode}).`
+    : "Error en el servicio de carrito.";
 
   if (!payload || typeof payload !== "object") {
-    return statusCode
-      ? `Error en el servicio de carrito (${statusCode}).`
-      : "Error en el servicio de carrito.";
+    return fallback;
   }
 
   const data = payload as {
     message?: string | string[];
     error?: string | { message?: string; code?: string };
+    protection?: { vercel_auth_enabled?: boolean };
   };
 
+  // No exponer mensajes técnicos de Deployment Protection de Vercel.
+  if (
+    data.protection?.vercel_auth_enabled ||
+    data.error === "Protected deployment" ||
+    (typeof data.error === "object" &&
+      data.error?.message === "Protected deployment")
+  ) {
+    return fallback;
+  }
+
   if (Array.isArray(data.message)) {
-    return data.message.join(" ");
+    return data.message.join(" ") || fallback;
   }
   if (typeof data.message === "string" && data.message.trim()) {
     return data.message;
@@ -47,23 +50,5 @@ export function parseCartErrorMessage(payload: unknown, statusCode?: number): st
   ) {
     return data.error.message;
   }
-  return statusCode
-    ? `Error en el servicio de carrito (${statusCode}).`
-    : "Error en el servicio de carrito.";
-}
-
-function isVercelProtectionPayload(payload: unknown): boolean {
-  if (!payload || typeof payload !== "object") return false;
-  const data = payload as {
-    protection?: { vercel_auth_enabled?: boolean };
-    error?: { message?: string; code?: string };
-  };
-  return Boolean(
-    data.protection?.vercel_auth_enabled ||
-      data.error?.message === "Protected deployment"
-  );
-}
-
-function looksLikeVercelProtection(payload: unknown): boolean {
-  return isVercelProtectionPayload(payload);
+  return fallback;
 }
