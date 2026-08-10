@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  buildBrandFacets,
+  filterPhraseSuggestions,
   formatClp,
   getCatalogService,
+  highlightPhraseMatch,
   mapSearchHitToCardItem,
   resolveProductPrices,
+  type BrandFacet,
   type ProductSearchHit,
 } from "@/lib/catalog";
 import { buildProductPath } from "@/lib/catalog/buildProductPath";
@@ -52,7 +56,18 @@ export default function NavSearchBox() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<SuggestItem[]>([]);
+  const [rawHits, setRawHits] = useState<ProductSearchHit[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const trimmedQuery = query.trim();
+  const phrases = useMemo(
+    () => filterPhraseSuggestions(trimmedQuery),
+    [trimmedQuery]
+  );
+  const brands: BrandFacet[] = useMemo(
+    () => buildBrandFacets(rawHits),
+    [rawHits]
+  );
 
   useEffect(() => {
     setQuery(urlQuery);
@@ -71,9 +86,20 @@ export default function NavSearchBox() {
   useEffect(() => {
     if (!open) return;
 
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
     const trimmed = query.trim();
     if (trimmed.length === 1) {
       setItems([]);
+      setRawHits([]);
       setError("Escribe al menos 2 caracteres");
       setLoading(false);
       return;
@@ -90,7 +116,9 @@ export default function NavSearchBox() {
           limit: SUGGEST_LIMIT,
         });
         if (controller.signal.aborted) return;
-        const mapped = (result.data ?? [])
+        const hits = result.data ?? [];
+        setRawHits(hits);
+        const mapped = hits
           .map(toSuggestItem)
           .filter((item): item is SuggestItem => Boolean(item));
         setItems(mapped);
@@ -100,6 +128,7 @@ export default function NavSearchBox() {
       } catch {
         if (controller.signal.aborted) return;
         setItems([]);
+        setRawHits([]);
         setError("No se pudo cargar el listado");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -111,6 +140,8 @@ export default function NavSearchBox() {
       window.clearTimeout(timer);
     };
   }, [query, open]);
+
+  const close = () => setOpen(false);
 
   return (
     <div className="navSearchBox" ref={rootRef}>
@@ -147,77 +178,163 @@ export default function NavSearchBox() {
         >
           <div className="searchSuggestHeader">
             <span>
-              {query.trim()
-                ? `Resultados para “${query.trim()}”`
-                : "Listado provisional"}
+              {trimmedQuery
+                ? `Resultados para “${trimmedQuery}”`
+                : "Búsquedas frecuentes"}
             </span>
             {loading ? (
               <span className="searchSuggestStatus">Buscando…</span>
             ) : null}
           </div>
 
-          {error && items.length === 0 ? (
-            <p className="searchSuggestEmpty">{error}</p>
-          ) : (
-            <ul className="searchSuggestList">
-              {items.map((item) => (
-                <li key={item.key} role="option">
+          <div className="searchSuggestListContainer">
+            <div className="searchCategoryList">
+              {phrases.length > 0 ? (
+                <div className="searchCategorySection">
+                  <span className="searchCategorySecTitle">Sugerencias</span>
+                  <ul className="searchCategoryListItems">
+                    {phrases.map((item) => {
+                      const highlight = highlightPhraseMatch(
+                        item.phrase,
+                        trimmedQuery
+                      );
+                      const phraseHref = `/search?q=${encodeURIComponent(item.phrase)}`;
+                      return (
+                        <li key={item.phrase}>
+                          <Link
+                            href={phraseHref}
+                            className="searchSuggestPhrase"
+                            onClick={close}
+                          >
+                            {highlight ? (
+                              <>
+                                {highlight.before}
+                                {highlight.match}
+                                <strong>{highlight.after}</strong>
+                              </>
+                            ) : (
+                              item.phrase
+                            )}
+                          </Link>
+                          {item.categories.map((cat) => (
+                            <div className="searchSuggestCatLink" key={cat}>
+                              en{" "}
+                              <Link href={phraseHref} onClick={close}>
+                                {cat}
+                              </Link>
+                            </div>
+                          ))}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
+
+              {brands.length > 0 ? (
+                <div className="searchCategorySection">
+                  <span className="searchCategorySecTitle">
+                    {trimmedQuery ? "Marcas" : "Marcas destacadas"}
+                  </span>
+                  <ul className="searchCategoryListItems">
+                    {brands.map((brand) => (
+                      <li key={brand.brand}>
+                        <Link
+                          href={brand.href}
+                          className="searchBrandItem"
+                          onClick={close}
+                        >
+                          + {brand.brand} ({brand.count})
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {trimmedQuery ? (
+                <div className="searchCategorySection">
                   <Link
-                    href={item.href}
-                    className="searchSuggestItem"
-                    onClick={() => setOpen(false)}
+                    className="searchSuggestFooterLink"
+                    href={`/search?q=${encodeURIComponent(trimmedQuery)}`}
+                    onClick={close}
                   >
-                    <span className="searchSuggestThumb">
-                      {item.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.imageUrl} alt="" />
-                      ) : (
-                        <span className="searchSuggestThumbFallback" />
-                      )}
-                    </span>
-                    <span className="searchSuggestText">
-                      <span className="searchSuggestName">{item.name}</span>
-                      {item.brand ? (
-                        <span className="searchSuggestBrand">{item.brand}</span>
-                      ) : null}
-                    </span>
-                    <span className="searchSuggestPricing">
-                      {item.previousPrice ? (
-                        <span className="searchSuggestOldPrice">
-                          {item.previousPrice}
-                        </span>
-                      ) : null}
-                      <span className="searchSuggestOfferRow">
-                        {item.currentPrice ? (
-                          <span className="searchSuggestPrice">
-                            {item.currentPrice}
-                          </span>
+                    Ver todo en &quot;{trimmedQuery}&quot;
+                  </Link>
+                </div>
+              ) : null}
+            </div>
+
+            {error && items.length === 0 ? (
+              <p className="searchSuggestEmpty">{error}</p>
+            ) : (
+              <ul className="searchSuggestList">
+                {items.map((item) => (
+                  <li key={item.key} role="option">
+                    <Link
+                      href={item.href}
+                      className="searchSuggestItem"
+                      onClick={close}
+                    >
+                      <span className="searchSuggestThumb">
+                        {item.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.imageUrl} alt="" />
                         ) : (
-                          <span className="searchSuggestPrice">Por confirmar</span>
+                          <span className="searchSuggestThumbFallback" />
                         )}
-                        {item.discountPercent != null && item.discountPercent > 0 ? (
-                          <span className="searchSuggestDiscount">
-                            -{item.discountPercent}%
+                      </span>
+                      <span className="searchSuggestText">
+                        <span className="searchSuggestName">{item.name}</span>
+                        {item.brand ? (
+                          <span className="searchSuggestBrand">
+                            {item.brand}
                           </span>
                         ) : null}
                       </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+                      <span className="searchSuggestPricing">
+                        {item.previousPrice ? (
+                          <span className="searchSuggestOldPrice">
+                            {item.previousPrice}
+                          </span>
+                        ) : null}
+                        <span className="searchSuggestOfferRow">
+                          {item.currentPrice ? (
+                            <span className="searchSuggestPrice">
+                              {item.currentPrice}
+                            </span>
+                          ) : (
+                            <span className="searchSuggestPrice">
+                              Por confirmar
+                            </span>
+                          )}
+                          {item.discountPercent != null &&
+                          item.discountPercent > 0 ? (
+                            <span className="searchSuggestDiscount">
+                              -{item.discountPercent}%
+                            </span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           <Link
             href={
-              query.trim()
-                ? `/search?q=${encodeURIComponent(query.trim())}`
+              trimmedQuery
+                ? `/search?q=${encodeURIComponent(trimmedQuery)}`
                 : "/search"
             }
             className="searchSuggestFooter"
-            onClick={() => setOpen(false)}
+            onClick={close}
           >
-            Ver todos los resultados
+            {trimmedQuery
+              ? `Ver todos los resultados de “${trimmedQuery}”`
+              : "Ver todos los resultados"}
           </Link>
         </div>
       ) : null}

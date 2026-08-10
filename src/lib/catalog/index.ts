@@ -32,3 +32,11 @@ export {
 } from "./formatProduct";
 export { buildProductPath } from "./buildProductPath";
 export { mapSearchHitToCardItem } from "./mapSearchHitToCardItem";
+export {
+  buildBrandFacets,
+  filterPhraseSuggestions,
+  highlightPhraseMatch,
+  CURATED_PHRASE_SUGGESTIONS,
+  type BrandFacet,
+  type PhraseSuggestion,
+} from "./searchSuggest";

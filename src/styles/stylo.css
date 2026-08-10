@@ -259,6 +259,15 @@ strong {
     align-items: center;
 }
 
+.navSearchBox {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .searchForm {
     position: relative;
     box-sizing: border-box;
@@ -10748,6 +10757,12 @@ span.toastText {
     font-size: .95rem;
     color: rgba(25, 23, 28, .55);
     text-align: center;
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .searchSuggestListContainer {
@@ -10772,6 +10787,7 @@ span.toastText {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr;
+    min-height: 0;
 }
 
 .searchSuggestList {
@@ -10823,6 +10839,12 @@ span.toastText {
     font-size: 0.95rem;
     color: #19171c;
     font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a.searchSuggestPhrase:hover {
+    color: #03a58d;
 }
 
 .searchSuggestPhrase strong {
@@ -10858,10 +10880,13 @@ span.toastText {
     font-weight: 550;
     padding: 0.1rem 0rem 0.1rem 0rem;
     cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
     transform: translateX(0rem);
     transition: all ease-out 0.16s;
 }
 
+a.searchBrandItem:hover,
 .searchBrandItem:hover {
     color: black;
     transform: translateX(0.5rem);
@@ -11011,22 +11036,27 @@ span.toastText {
     .searchSuggestListContainer {
         display: grid;
         grid-template-columns: 240px 1fr;
+        flex: 1;
+        min-height: 0;
         height: 100%;
     }
 
     .searchCategoryList {
         width: 100%;
-        height: fit-content;
-        order: 2;
-        background-color: transparent;
-        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        height: 100%;
+        min-height: 0;
+        order: 1;
+        background-color: #fafbfc;
+        border-top: none;
+        border-right: 1px solid rgba(0, 0, 0, 0.06);
         padding: 1rem;
         flex-shrink: 0;
         max-height: none;
         overflow-y: auto;
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr 1fr;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        align-content: start;
     }
 
     .searchSuggestList {
@@ -11034,8 +11064,13 @@ span.toastText {
         /* Desktop: productos a la derecha */
         padding: 0.8rem;
         height: 100%;
+        min-height: 0;
         overflow-y: auto;
         flex: none;
+    }
+
+    .searchSuggestEmpty {
+        order: 2;
     }
 
     .searchCategorySection {
