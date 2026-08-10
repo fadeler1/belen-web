@@ -1819,6 +1819,7 @@ span.toastText {
     grid-template-rows: 1fr auto;
     gap: 0.3rem;
     place-items: center;
+    cursor: pointer;
 }
 
 .categoriesContainer {

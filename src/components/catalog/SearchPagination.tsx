@@ -7,9 +7,11 @@ interface SearchPaginationProps {
   totalPages: number;
   q: string;
   total: number;
+  /** Si se omite, usa /search?q=&page= */
+  buildPageHref?: (page: number) => string;
 }
 
-function buildHref(q: string, page: number): string {
+function defaultHref(q: string, page: number): string {
   const sp = new URLSearchParams();
   if (q) sp.set("q", q);
   if (page > 1) sp.set("page", String(page));
@@ -22,8 +24,12 @@ export default function SearchPagination({
   totalPages,
   q,
   total,
+  buildPageHref,
 }: SearchPaginationProps) {
   if (totalPages <= 1) return null;
+
+  const hrefFor = (n: number) =>
+    buildPageHref ? buildPageHref(n) : defaultHref(q, n);
 
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1).slice(
     Math.max(0, page - 3),
@@ -37,7 +43,7 @@ export default function SearchPagination({
       </p>
       <div className="searchPaginationControls">
         {page > 1 ? (
-          <Link className="searchPageBtn" href={buildHref(q, page - 1)}>
+          <Link className="searchPageBtn" href={hrefFor(page - 1)}>
             Anterior
           </Link>
         ) : (
@@ -48,7 +54,7 @@ export default function SearchPagination({
           <Link
             key={n}
             className={`searchPageBtn${n === page ? " searchPageBtn--active" : ""}`}
-            href={buildHref(q, n)}
+            href={hrefFor(n)}
             aria-current={n === page ? "page" : undefined}
           >
             {n}
@@ -56,7 +62,7 @@ export default function SearchPagination({
         ))}
 
         {page < totalPages ? (
-          <Link className="searchPageBtn" href={buildHref(q, page + 1)}>
+          <Link className="searchPageBtn" href={hrefFor(page + 1)}>
             Siguiente
           </Link>
         ) : (

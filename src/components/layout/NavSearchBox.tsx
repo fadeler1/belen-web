@@ -10,6 +10,7 @@ import {
   getCatalogService,
   highlightPhraseMatch,
   mapSearchHitToCardItem,
+  resolveCategoryBrowseHref,
   resolveProductPrices,
   type BrandFacet,
   type ProductSearchHit,
@@ -219,7 +220,10 @@ export default function NavSearchBox() {
                           {item.categories.map((cat) => (
                             <div className="searchSuggestCatLink" key={cat}>
                               en{" "}
-                              <Link href={phraseHref} onClick={close}>
+                              <Link
+                                href={resolveCategoryBrowseHref(cat, item.phrase)}
+                                onClick={close}
+                              >
                                 {cat}
                               </Link>
                             </div>

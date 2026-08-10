@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Belén Express - Resultados de Búsqueda",
+  title: "Belén Express - Categoría",
 };
 
 export default function CategoriaLayout({

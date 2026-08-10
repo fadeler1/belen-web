@@ -40,3 +40,11 @@ export {
   type BrandFacet,
   type PhraseSuggestion,
 } from "./searchSuggest";
+export {
+  FEATURED_CATEGORIES,
+  getFeaturedCategoryBySlug,
+  buildCategoryHref,
+  normalizeCategorySlug,
+  resolveCategoryBrowseHref,
+  type FeaturedCategory,
+} from "./featuredCategories";

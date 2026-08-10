@@ -1,360 +1,439 @@
-'use client';
+"use client";
 
-export default function CategoriaContent() {
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import ProductMasterCard from "@/components/catalog/ProductMasterCard";
+import SearchPagination from "@/components/catalog/SearchPagination";
+import type {
+  FeaturedCategory,
+  ProductCollectionItem,
+  ProductSearchMeta,
+} from "@/lib/catalog";
+import { formatClp } from "@/lib/catalog";
+
+type SortType = "all" | "discount" | "price" | "promo";
+
+interface CategoryPromoSlide {
+  title: string;
+  lead: string;
+  priceLabel: string;
+  imageUrl: string;
+  href?: string;
+  dateLabel?: string;
+}
+
+interface CategoriaContentProps {
+  category: FeaturedCategory;
+  items: ProductCollectionItem[];
+  meta: ProductSearchMeta;
+  errorMessage?: string | null;
+  promoSlides?: CategoryPromoSlide[];
+}
+
+function sortItems(
+  items: ProductCollectionItem[],
+  sort: SortType
+): ProductCollectionItem[] {
+  const sorted = [...items];
+
+  if (sort === "price") {
+    sorted.sort(
+      (a, b) =>
+        (a.price ?? Number.POSITIVE_INFINITY) -
+        (b.price ?? Number.POSITIVE_INFINITY)
+    );
+  } else if (sort === "discount") {
+    sorted.sort(
+      (a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0)
+    );
+  } else if (sort === "promo") {
+    sorted.sort((a, b) => {
+      const hasA = (a.discountPercent ?? 0) > 0 ? 1 : 0;
+      const hasB = (b.discountPercent ?? 0) > 0 ? 1 : 0;
+      return hasB - hasA;
+    });
+  }
+
+  return sorted;
+}
+
+const DEFAULT_BEBES_PROMOS: CategoryPromoSlide[] = [
+  {
+    title: "$19.990",
+    lead: "Fórmula Infantil Sin Lactosa 400 gr.",
+    priceLabel: "$19.990",
+    imageUrl: "/static/promoProducts/nan.png",
+    dateLabel: "Hasta el 15 de Agosto",
+  },
+  {
+    title: "$35.990",
+    lead: "Pañal Premium Care Tamaño XXXG (+19 kg) 112 Un",
+    priceLabel: "$35.990",
+    imageUrl: "/static/promoProducts/pampers.png",
+    dateLabel: "Hasta el 30 de Agosto",
+  },
+  {
+    title: "$6.990",
+    lead: "Mamadera Anticólicos 260ml Traslucida SCY103/01",
+    priceLabel: "$6.990",
+    imageUrl: "/static/promoProducts/avent.png",
+    dateLabel: "Hasta el 30 de Agosto",
+  },
+  {
+    title: "$4.990",
+    lead: "Jabon Liquido 400 ml Rich Moisture",
+    priceLabel: "$4.990",
+    imageUrl: "/static/promoProducts/babydove.png",
+    dateLabel: "Hasta el 30 de Agosto",
+  },
+];
+
+function buildPromoSlides(
+  category: FeaturedCategory,
+  items: ProductCollectionItem[],
+  custom?: CategoryPromoSlide[]
+): CategoryPromoSlide[] {
+  if (custom?.length) return custom;
+  if (category.slug === "bebes") return DEFAULT_BEBES_PROMOS;
+
+  return items.slice(0, 4).map((item) => ({
+    title: formatClp(item.offerPrice ?? item.price) ?? "Ver producto",
+    lead: item.name,
+    priceLabel: formatClp(item.offerPrice ?? item.price) ?? "",
+    imageUrl: item.imageUrl || "/static/catalog/lirex.jpg",
+    href: item.href,
+    dateLabel: "Oferta Belén Express",
+  }));
+}
+
+export default function CategoriaContent({
+  category,
+  items,
+  meta,
+  errorMessage = null,
+  promoSlides,
+}: CategoriaContentProps) {
+  const [sort, setSort] = useState<SortType>("all");
+  const sortedItems = useMemo(() => sortItems(items, sort), [items, sort]);
+  const hasResults = sortedItems.length > 0;
+  const favorites = useMemo(
+    () =>
+      [...items]
+        .sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0))
+        .slice(0, 6),
+    [items]
+  );
+  const slides = useMemo(
+    () => buildPromoSlides(category, items, promoSlides),
+    [category, items, promoSlides]
+  );
+
+  const offerCount = items.filter((i) => (i.discountPercent ?? 0) > 0).length;
+  const productCount = meta.total || items.length;
+
   return (
     <>
-<div className="snapModule heroSlider">
-                <div className="contentWrapper sliderWrapper">
-                    <div className="modHero">
-
-                        <div className="modHeroCard modHeroCard--active colorSlideOne">
-
-
-                            <div className="heroInfo cardOne">
-                                <p className="heroDate">Hasta el 15 de Julio</p>
-                                <h2 className="heroTitle">Mes del cuidado<span className="break"></span> de la piel</h2>
-                                <h3 className="heroLead">Descuentos en todas las cremas y bloqueadores.</h3>
-                                <div className="buttomHero">
-                                    <p className="heroButtomtext">Ver Productos</p>
-                                </div>
-                            </div>
-
-                            <div className="bginfoHero bgOne"></div>
-
-                            <div className="heroImage">
-                                <img src="/static/images/hero_slide_01.png" alt="Cremas y bloqueadores con descuentos"
-                                    className="heroImageMove" />
-                            </div>
-
-                            <div className="heroGradientProtector"></div>
-
-                        </div>
-
-                        <div className="modHeroCard modHeroCard--next colorSlideTwo">
-
-                            <div className="heroInfo">
-                                <p className="heroDate">Hasta el 30 de Agosto</p>
-                                <h2 className="heroTitle">Bienvenidos a<span className="break"></span> nuestro sitio</h2>
-                                <h3 className="heroLead">Te regalamos un descuento en tu primera compra.</h3>
-                                <div className="buttomHero">
-                                    <p className="heroButtomtext">Ver Detalles</p>
-                                </div>
-                            </div>
-
-                            <div className="bginfoHero bgTwo"></div>
-
-                            <div className="heroImage">
-                                <img src="/static/images/hero_slide_02.png" alt="Descuento primera compra"
-                                    className="heroImageMove" />
-                            </div>
-
-                            <div className="heroGradientProtector"></div>
-
-                        </div>
-
-                        <div className="modHeroCard colorSlideFour">
-
-                            <div className="heroInfo cardFour">
-                                <p className="heroDate">Letus Labooratorio</p>
-                                <h2 className="heroTitle">Citrato de Magnesio<span className="break"></span> $12.990</h2>
-                                <h3 className="heroLead">Revitaliza tu cuerpo con Magnesio 400 mg.</h3>
-                                <div className="buttomHero">
-                                    <p className="heroButtomtext">Conoce más</p>
-                                </div>
-                            </div>
-
-                            <div className="bginfoHero bgFour"></div>
-
-                            <div className="heroImage">
-                                <img src="/static/images/hero_slide_04.png" alt="Descuento primera compra"
-                                    className="heroImageMove" />
-                            </div>
-
-                            <div className="heroGradientProtector"></div>
-
-                        </div>
-
-                        <div className="modHeroCard colorSlideThree">
-
-                            <div className="heroInfo cardThree">
-                                <p className="heroDate">Belen Express y Preferente</p>
-                                <h2 className="heroTitle">Recibe como<span className="break"></span> tú prefieras</h2>
-                                <h3 className="heroLead">Belén Express y Preferente, local o despacho.</h3>
-                                <div className="buttomHero">
-                                    <p className="heroButtomtext">Conoce más</p>
-                                </div>
-                            </div>
-
-                            <div className="bginfoHero bgThree"></div>
-
-                            <div className="heroImage">
-                                <img src="/static/images/hero_slide_03.png" alt="Descuento primera compra"
-                                    className="heroImageMove" />
-                            </div>
-
-                            <div className="heroGradientProtector"></div>
-
-                        </div>
-
-                        <div className="heroPreviews">
-                            <div className="heroPreview heroPreview--active previewColorOne">
-                                <img src="/static/images/hero_slide_01.png" alt="Preview 1" />
-                            </div>
-                            <div className="heroPreview previewColorTwo">
-                                <img src="/static/images/hero_slide_02.png" alt="Preview 2" />
-                            </div>
-                            <div className="heroPreview previewColorFour">
-                                <img src="/static/images/hero_slide_04.png" alt="Preview 4" />
-                            </div>
-                            <div className="heroPreview previewColorThree">
-                                <img src="/static/images/hero_slide_03.png" alt="Preview 3" />
-                            </div>
-                        </div>
-
-                        <div className="heroProgress">
-                            <div className="heroProgressBar"></div>
-                        </div>
-
-                    </div>
+      <div className="snapModule categoryheader">
+        <div className="contentWrapper catpadTop">
+          <div className="categoryHeaderContainer">
+            <div className="categoryContainer">
+              <div className="categoryDetailContainerContent">
+                <p className="detailCategoryTitle">
+                  <i className="bi bi-plus-circle" aria-hidden="true" /> Categoría
+                </p>
+                <p className="detailCategoryName">{category.name}</p>
+                <div className="imagecategorybg">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={category.headerIcon} alt="" />
                 </div>
+              </div>
+
+              <div className="categoryDetailContainerOffers">
+                <p className="detailCategoryTitle">
+                  <i className="bi bi-plus-circle" aria-hidden="true" /> Ofertas
+                </p>
+                <p className="detailCategoryNum">{offerCount}</p>
+              </div>
+
+              <div className="categoryDetailContainerNews">
+                <p className="detailCategoryTitle">
+                  <i className="bi bi-plus-circle" aria-hidden="true" /> Nuevos
+                </p>
+                <p className="detailCategoryNum">
+                  {Math.min(items.length, 12)}
+                </p>
+              </div>
+
+              <div className="categoryDetailContainerProducts">
+                <p className="detailCategoryTitle">
+                  <i className="bi bi-plus-circle" aria-hidden="true" /> Productos
+                </p>
+                <p className="detailCategoryNum">{productCount}</p>
+              </div>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <div className="snapModule catTitle">
-                <div className="contentWrapper titleWrapper">
-                    <div className="captionsMaster">
-                        <div className="captionDisplay">
-                            <div className="captionsIcon iconSearch"></div>
-                            <p className="captionTitle">Resultados para<span className="break"> Risperidona</span></p>
-                            <p className="captionLead">Estos son todos tus resultados, <strong>¿No está...?</strong> Vuelve
-                                a buscar en la barra de Busqueda.
+      {slides.length > 0 ? (
+        <div className="snapModule categorySlider">
+          <div className="contentWrapper">
+            <div className="modHero sliderCategoryproduct">
+              {slides.map((slide, index) => {
+                const cardClass = [
+                  "modHeroCard",
+                  "colorSlideCategory",
+                  index === 0 ? "modHeroCard--active" : "",
+                  index === 1 ? "modHeroCard--next" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
 
-                            </p>
+                const body = (
+                  <>
+                    <div
+                      className={`categoryheroInfo${
+                        index === 0
+                          ? " cardOne"
+                          : index === 2
+                            ? " cardFour"
+                            : index === 3
+                              ? " cardThree"
+                              : ""
+                      }`}
+                    >
+                      <p className="categoryDate">
+                        {slide.dateLabel || "Oferta Belén Express"}
+                      </p>
+                      <p className="categoryLead">{slide.lead}</p>
+                      <h2 className="categoryTitle">{slide.priceLabel}</h2>
+                      <div className="contbuttomSlideCategory">
+                        <div className="buttomSlideCategory">
+                          <p className="heroButtomtext">Ver Producto</p>
                         </div>
+                      </div>
                     </div>
-                </div>
-            </div>
-
-            <div className="snapModule searchFilter">
-                <div className="contentWrapper filterWrapper">
-                    <p className="filterTitle">Ordena tus productos por:</p>
-                    <div className="serachfilterCont">
-                        <button className="filterButton active" data-sort="all">
-                            <i className="bi bi-capsule"></i> Todos
-                        </button>
-                        <button className="filterButton" data-sort="discount">
-                            <i className="bi bi-stopwatch"></i> Descuento
-                        </button>
-                        <button className="filterButton" data-sort="price">
-                            <i className="bi bi-wallet2"></i> Precio
-                        </button>
-                        <button className="filterButton" data-sort="promo">
-                            <i className="bi bi-star"></i> Promoción
-                        </button>
+                    <div className="bginfoHero bgCategory catLayer" />
+                    <div className="categoryHeroImage">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={slide.imageUrl}
+                        alt={slide.lead}
+                        className="heroImageMove"
+                      />
                     </div>
-                </div>
+                    <div className="heroGradientProtector" />
+                  </>
+                );
+
+                return (
+                  <div className={cardClass} key={`${slide.lead}-${index}`}>
+                    {slide.href ? (
+                      <Link
+                        href={slide.href}
+                        style={{
+                          textDecoration: "none",
+                          color: "inherit",
+                          display: "contents",
+                        }}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      body
+                    )}
+                  </div>
+                );
+              })}
+
+              <div className="heroPreviews herocategory">
+                {slides.map((slide, index) => (
+                  <div
+                    key={`preview-${slide.lead}-${index}`}
+                    className={`heroPreview previewColorCategory herocategory${
+                      index === 0 ? " heroPreview--active" : ""
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={slide.imageUrl} alt="" />
+                  </div>
+                ))}
+              </div>
+
+              <div className="heroProgress">
+                <div className="heroProgressBar" />
+              </div>
             </div>
+          </div>
+        </div>
+      ) : null}
 
-            <div className="snapModule searchContent">
-                <div className="contentWrapper">
-                    <div className="searchProducts">
-
-                        <div className="cardproductMaster animationGrid">
-                            <div className="productButtom">
-                                <div className="productbuttomIcon"></div>
-                            </div>
-                            <div className="cardproductinfoMaster">
-
-                                <div className="productcardImage">
-                                    <div className="productFilter"></div>
-                                    <img className="imgcardMaster" src="/static/catalog/xumadol.jpg"
-                                        alt="Xumadol Paracetamol 1000 mg 20 Comprimidos" />
-                                </div>
-
-                                <div className="cardproductInfo">
-                                    <div className="cardproductInfogrid">
-                                        <p className="productLaboratoryXl">ITF Labomed</p>
-                                        <p className="productCategoriesXl bioequivalenteColor">Bioequivalente</p>
-                                        <h1 className="productcardTitle">Xumadol Paracetamol 1000 mg 20 Comprimidos</h1>
-                                        <p className="productDiscountXl">-18%</p>
-                                        <p className="productOldpriceXl">$11.090</p>
-                                        <p className="productNewpriceXl">$8.990</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="cardproductMaster animationGrid">
-                            <div className="productButtom">
-                                <div className="productbuttomIcon"></div>
-                            </div>
-                            <a href="/producto/800355/kaph-1-ung-oft-5g-800355"
-                                style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}>
-                                <div className="cardproductinfoMaster">
-
-                                    <div className="productcardImage">
-                                        <div className="productFilter"></div>
-                                        <img className="imgcardMaster" src="/static/catalog/lirex.jpg"
-                                            alt="Lirex Tibolona 2,5 mg 30 Comprimidos" />
-                                    </div>
-
-                                    <div className="cardproductInfo">
-                                        <div className="cardproductInfogrid">
-                                            <p className="productLaboratoryXl">Silesia</p>
-                                            <p className="productCategoriesXl babyColor">Bebes</p>
-                                            <div className="spacer"></div>
-                                            <h1 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos</h1>
-                                            <p className="productDiscountXl">-20%</p>
-                                            <p className="productOldpriceXl">$31.590</p>
-                                            <p className="productNewpriceXl">$25.272</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-
-                        <div className="cardproductMaster animationGrid">
-                            <div className="productButtom">
-                                <div className="productbuttomIcon"></div>
-                            </div>
-                            <div className="cardproductinfoMaster">
-
-                                <div className="productcardImage">
-                                    <div className="productFilter"></div>
-                                    <img className="imgcardMaster" src="/static/catalog/lipoten.jpg"
-                                        alt="Lipoten Atorvastatina 40 mg 28 Comprimidos Recubiertos" />
-                                </div>
-
-                                <div className="cardproductInfo">
-                                    <div className="cardproductInfogrid">
-                                        <p className="productLaboratoryXl">Exeltis</p>
-                                        <p className="productCategoriesXl bioequivalenteColor">Bioequivalente</p>
-                                        <h1 className="productcardTitle">Lipoten Atorvastatina 40 mg 28 Comprimidos
-                                            Recubiertos</h1>
-                                        <p className="productDiscountXl">-26%</p>
-                                        <p className="productOldpriceXl">$138.582</p>
-                                        <p className="productNewpriceXl">$110.866</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="cardproductMaster animationGrid">
-                            <div className="productButtom">
-                                <div className="productbuttomIcon"></div>
-                            </div>
-                            <div className="cardproductinfoMaster">
-
-                                <div className="productcardImage">
-                                    <div className="productFilter"></div>
-                                    <img className="imgcardMaster" src="/static/catalog/simonds.jpg"
-                                        alt="Pantalla Solar Hipoalergénico 750 mL" />
-                                </div>
-
-                                <div className="cardproductInfo">
-                                    <div className="cardproductInfogrid">
-                                        <p className="productLaboratoryXl">Simonds</p>
-                                        <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                        <h1 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL</h1>
-                                        <p className="productDiscountXl">-23%</p>
-                                        <p className="productOldpriceXl">$19.490</p>
-                                        <p className="productNewpriceXl">$17.490</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="cardproductMaster animationGrid">
-                            <div className="productButtom">
-                                <div className="productbuttomIcon"></div>
-                            </div>
-                            <div className="cardproductinfoMaster">
-
-                                <div className="productcardImage">
-                                    <div className="productFilter"></div>
-                                    <img className="imgcardMaster" src="/static/catalog/magesio.jpg"
-                                        alt="Gea Magnesio 400 Mg 60 Cápsulas" />
-                                </div>
-
-                                <div className="cardproductInfo">
-                                    <div className="cardproductInfogrid">
-                                        <p className="productLaboratoryXl">Labgea</p>
-                                        <p className="productCategoriesXl naturalColor">Natural</p>
-                                        <h1 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h1>
-                                        <p className="productDiscountXl">-30%</p>
-                                        <p className="productOldpriceXl">$14.290</p>
-                                        <p className="productNewpriceXl">$9.990</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
+      {favorites.length > 0 ? (
+        <>
+          <div className="snapModule babyfferTitle">
+            <div className="contentWrapper titleWrapper">
+              <div className="captionsMaster">
+                <div className="captionDisplaySmall">
+                  <i
+                    className="bi bi-star-fill topSeallerIcon"
+                    aria-hidden="true"
+                  />
+                  <p className="captionTitleSmall">
+                    Favoritos de<span className="break"> esta categoría</span>
+                  </p>
                 </div>
+              </div>
             </div>
+          </div>
 
-            <div className="snapModule promoAdTwo">
-                <div className="contentWrapper">
-                    <div className="publicityBottomMaster">
-                        <div className="contnoProduct">
-                            <div className="bannerNoproduct">
-                                <div className="textContNoProduct">
-                                    <p className="noproductTitle">Buscas un remedio y<br /> ... no está!!</p>
-                                    <p className="noproductLead">No te preocupes si no apareció, un llamado telefónico y
-                                        nosotros te lo conseguimos con el mismo cariño y rapidez de siempre.</p>
-                                </div>
-                                <div className="imageContNoProduct">
-                                    <img src="/static/images/Banner_sinProducto.png"
-                                        alt="No se encontraron tus productos" />
-                                </div>
-                                <div className="benefitsContNoProduct">
-                                    <p className="noproductBenefits"> Te lo traemos ✓</p>
-                                    <p className="noproductBenefits"> Al mejor precio ✓</p>
-                                    <p className="noproductBenefits"> Cuidamos de ti ✓</p>
-                                </div>
-                            </div>
-                            <div className="infoNoproduct">
-                                <div className="contbuttonCall">
-                                    <div className="button-7"><i className="bi bi-telephone-fill"></i></div>
-                                    <p className="noproductTel"> <a href="tel:+56951051609">Conversa con nosotros</a></p>
-                                </div>
-                            </div>
+          <div className="snapModule babyfferContent">
+            <div className="contentWrapper">
+              <div className="offerBabyMaster">
+                <div
+                  className="sliderProduct slidebgTransparent"
+                  id="slider-bebes"
+                  data-item-width-mobile="66"
+                  data-item-width-tablet="50"
+                  data-item-width-pc="25"
+                  data-show-items-pc="3"
+                >
+                  <button
+                    className="sliderBtn sliderPrev babiePrev"
+                    type="button"
+                    aria-label="Anterior slide"
+                  >
+                    <i className="bi bi-chevron-left" aria-hidden="true" />
+                  </button>
+                  <button
+                    className="sliderBtn sliderNext babieNext"
+                    type="button"
+                    aria-label="Siguiente slide"
+                  >
+                    <i className="bi bi-chevron-right" aria-hidden="true" />
+                  </button>
+
+                  <div className="sliderTrack">
+                    {favorites.map((item, index) => (
+                      <div className="sliderItem" key={item.productId || item.sku || index}>
+                        <div style={{ position: "relative" }}>
+                          <div className="toprankIcon">
+                            <p className="textnumberRank">#{index + 1}</p>
+                          </div>
+                          <ProductMasterCard
+                            item={item}
+                            className="cardproductMaster heightSlider"
+                          />
                         </div>
-                    </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+              </div>
             </div>
+          </div>
+        </>
+      ) : null}
 
-            <div className="snapModule mainFooter">
-                <div className="dataMinsal">
-                    <a href="tel:+566003607777">
-                        <p className="telefonoMinsal">
-                            <i className="bi bi-telephone-fill"></i>
-                            &nbsp; Minsal 600 360 7777
-                        </p>
-                    </a>
-                </div>
-
-                <div className="footerMaster">
-                    <div className="modFooter">
-                        <div className="infoFooter">
-                            <div className="footerLogo">
-                                <div className="footerIconlogo"></div>
-                            </div>
-                            <div className="footerLegal colOne">
-                                <p className="linkInfolegal">Despacho</p>
-                                <p className="linkInfolegal">Políticas de Privacidad</p>
-                                <p className="linkInfolegal">Términos y Condiciones</p>
-                            </div>
-                            <div className="footerLegal colTwo">
-                                <p className="linkInfolegal">Despacho</p>
-                                <p className="linkInfolegal">Políticas de Privacidad</p>
-                                <p className="linkInfolegal">Términos y Condiciones</p>
-                            </div>
-                        </div>
-                        <p className="footerLegaltext">Autorización expendido de Medicamentos ISP Res. Ex. 1796 del
-                            27.04.2026</p>
-                    </div>
-                </div>
+      <div className="snapModule babyfferTitle">
+        <div className="contentWrapper titleWrapper">
+          <div className="captionsMaster">
+            <div className="captionDisplaySmall">
+              <i
+                className="bi bi-suit-heart-fill topSeallerIcon"
+                aria-hidden="true"
+              />
+              <p className="captionTitleSmall">
+                Todos los <span className="break"> imprescindibles</span>
+              </p>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="snapModule searchFilter">
+        <div className="contentWrapper filterWrapper">
+          <p className="filterTitle">Ordena tus productos por:</p>
+          <div className="serachfilterCont">
+            {(
+              [
+                ["all", "Todos", "bi-capsule"],
+                ["discount", "Descuento", "bi-stopwatch"],
+                ["price", "Precio", "bi-wallet2"],
+                ["promo", "Promoción", "bi-star"],
+              ] as const
+            ).map(([value, label, icon]) => (
+              <button
+                key={value}
+                type="button"
+                className={`filterButton${sort === value ? " active" : ""}`}
+                data-sort={value}
+                onClick={() => setSort(value)}
+              >
+                <i className={`bi ${icon}`} aria-hidden="true" /> {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="snapModule searchContent">
+        <div className="contentWrapper">
+          {errorMessage ? (
+            <p className="captionLead" style={{ padding: "1rem 0" }}>
+              {errorMessage}
+            </p>
+          ) : null}
+
+          {!errorMessage && !hasResults ? (
+            <p className="captionLead" style={{ padding: "1rem 0" }}>
+              No encontramos productos para <strong>{category.name}</strong>.
+              Prueba otra categoría o busca en la barra superior.
+            </p>
+          ) : null}
+
+          {hasResults ? (
+            <div className="searchProducts">
+              {sortedItems.map((item) => (
+                <ProductMasterCard
+                  key={item.productId || item.sku || item.name}
+                  item={item}
+                />
+              ))}
+            </div>
+          ) : null}
+
+          {meta.totalPages > 1 ? (
+            <SearchPagination
+              q={category.searchQuery}
+              page={meta.page}
+              totalPages={meta.totalPages}
+              total={meta.total}
+              buildPageHref={(pageNum) => {
+                const sp = new URLSearchParams();
+                sp.set("cat", category.slug);
+                if (pageNum > 1) sp.set("page", String(pageNum));
+                return `/categoria?${sp.toString()}`;
+              }}
+            />
+          ) : null}
+        </div>
+      </div>
+
+      <div className="snapModule promoAdTwo">
+        <div className="contentWrapper">
+          <div className="promoAdTwoMaster">
+            <div className="promoAdTwoInfo">
+              <p className="promoAdTwoTitle">
+                ¿Buscas un remedio y no está?
+              </p>
+              <p className="promoAdTwoLead">
+                Escríbenos y te ayudamos a encontrarlo o te sugerimos una
+                alternativa.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

@@ -1,7 +1,12 @@
 'use client';
 
+import Link from "next/link";
 import ProductMasterCard from "@/components/catalog/ProductMasterCard";
 import type { ProductCollectionItem } from "@/lib/catalog";
+import {
+  FEATURED_CATEGORIES,
+  buildCategoryHref,
+} from "@/lib/catalog/featuredCategories";
 
 interface HomeContentProps {
   popularesItems?: ProductCollectionItem[];
@@ -137,9 +142,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconCategories"></div>
                             <p className="captionTitle">Categorías<span className="break"> destacadas</span></p>
                             <div className="moreButtomSmall">
-                                <div className="moreButtomTextcont">
+                                <Link href="/categoria" className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
-                                </div>
+                                </Link>
                                 <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Puedes selecciona una categoria, <strong>si necesitas buscar
@@ -156,65 +161,26 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                 <div className="contentWrapper">
                     <div className="categoriesContent">
                         <ul className="categoriesLayout">
-
-                            <li className="categoriesButton">
-                                <div className="categoriesContainer">
-                                    <div className="categoriesButtom categoriesbutton">
-                                        <img className="categoriesButtomImage" src="/static/images/CategoryImages_Baby.jpg"
-                                            alt="" />
+                            {FEATURED_CATEGORIES.map((cat) => (
+                            <li className="categoriesButton" key={cat.slug}>
+                                <Link
+                                    href={buildCategoryHref(cat.slug)}
+                                    style={{ textDecoration: "none", color: "inherit", display: "contents" }}
+                                >
+                                    <div className="categoriesContainer">
+                                        <div className={`categoriesButtom${cat.slug === "bebes" ? " categoriesbutton" : ""}`}>
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                className="categoriesButtomImage"
+                                                src={cat.homeImage}
+                                                alt={cat.name}
+                                            />
+                                        </div>
                                     </div>
-                                </div>
-                                <p className="categoriesTitleButton">Bebés</p>
+                                    <p className="categoriesTitleButton">{cat.name}</p>
+                                </Link>
                             </li>
-
-                            <li className="categoriesButton">
-                                <div className="categoriesContainer">
-                                    <div className="categoriesButtom">
-                                        <img className="categoriesButtomImage"
-                                            src="/static/images/CategoryImages_Natural.jpg" alt="" />
-                                    </div>
-                                </div>
-                                <p className="categoriesTitleButton">Natural</p>
-                            </li>
-
-                            <li className="categoriesButton">
-                                <div className="categoriesContainer">
-                                    <div className="categoriesButtom">
-                                        <img className="categoriesButtomImage"
-                                            src="/static/images/CategoryImages_Bioequivalente.jpg" alt="" />
-                                    </div>
-                                </div>
-                                <p className="categoriesTitleButton">Bioequivalente</p>
-                            </li>
-
-                            <li className="categoriesButton">
-                                <div className="categoriesContainer">
-                                    <div className="categoriesButtom">
-                                        <img className="categoriesButtomImage"
-                                            src="/static/images/CategoryImages_Belleza.jpg" alt="" />
-                                    </div>
-                                </div>
-                                <p className="categoriesTitleButton">Belleza</p>
-                            </li>
-                            <li className="categoriesButton">
-                                <div className="categoriesContainer">
-                                    <div className="categoriesButtom">
-                                        <img className="categoriesButtomImage"
-                                            src="/static/images/CategoryImages_Perfumeria.jpg" alt="" />
-                                    </div>
-                                </div>
-                                <p className="categoriesTitleButton">Perfumeria</p>
-                            </li>
-                            <li className="categoriesButton">
-                                <div className="categoriesContainer">
-                                    <div className="categoriesButtom">
-                                        <img className="categoriesButtomImage"
-                                            src="/static/images/CategoryImages_Veterinaria.jpg" alt="" />
-                                    </div>
-                                </div>
-                                <p className="categoriesTitleButton">Veterinaria</p>
-                            </li>
-
+                            ))}
                         </ul>
                     </div>
                 </div>
@@ -336,9 +302,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconBabies"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Bebés</span></p>
                             <div className="moreButtomSmall">
-                                <div className="moreButtomTextcont">
+                                <Link href={buildCategoryHref("bebes")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
-                                </div>
+                                </Link>
                                 <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos en bebés, con las
@@ -549,9 +515,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconNatural"></div>
                             <p className="captionTitle">Ofertas en <span className="break">Natural</span></p>
                             <div className="moreButtomSmall">
-                                <div className="moreButtomTextcont">
+                                <Link href={buildCategoryHref("natural")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
-                                </div>
+                                </Link>
                                 <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos naturales, con las
@@ -796,9 +762,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconBioequivalence"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Bioequivalentes</span></p>
                             <div className="moreButtomSmall">
-                                <div className="moreButtomTextcont">
+                                <Link href={buildCategoryHref("bioequivalente")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
-                                </div>
+                                </Link>
                                 <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos en bioquequivalentes,
@@ -1008,9 +974,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconBeauty"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Belleza</span></p>
                             <div className="moreButtomSmall">
-                                <div className="moreButtomTextcont">
+                                <Link href={buildCategoryHref("belleza")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
-                                </div>
+                                </Link>
                                 <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos en para el cuidado
