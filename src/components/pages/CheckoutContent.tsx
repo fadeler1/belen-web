@@ -8,35 +8,6 @@ export default function CheckoutContent() {
 <div className="snapModule checkoutStepSection">
                 <div className="contentWrapper checkoutContentWrapper">
 
-                    <div className="checkoutProgressHeader">
-                        <div className="progressStepsContainer">
-                            <div className="progressStep active" id="prog-step-1" data-step="1">
-                                <div className="stepIndicator">1</div>
-                                <span className="stepLabel">Ahorro</span>
-                            </div>
-                            <div className="progressLine"></div>
-                            <div className="progressStep" id="prog-step-2" data-step="2">
-                                <div className="stepIndicator">2</div>
-                                <span className="stepLabel">Despacho</span>
-                            </div>
-                            <div className="progressLine"></div>
-                            <div className="progressStep" id="prog-step-3" data-step="3">
-                                <div className="stepIndicator">3</div>
-                                <span className="stepLabel">Productos</span>
-                            </div>
-                            <div className="progressLine"></div>
-                            <div className="progressStep" id="prog-step-4" data-step="4">
-                                <div className="stepIndicator">4</div>
-                                <span className="stepLabel">Resumen</span>
-                            </div>
-                            <div className="progressLine"></div>
-                            <div className="progressStep" id="prog-step-5" data-step="5">
-                                <div className="stepIndicator">5</div>
-                                <span className="stepLabel">Pago</span>
-                            </div>
-                        </div>
-                    </div>
-
                     <div className="checkoutGrid">
 
                         <div className="checkoutStepsColumn">
@@ -224,7 +195,7 @@ export default function CheckoutContent() {
                                         
                                         <div id="newAddressForm" className="hiddenForm">
                                             <div className="newAddressGrid">
-                                                <div className="loginInputGroup">
+                                                <div className="loginInputGroupModule">
                                                     <i className="bi bi-tag-fill loginInputIcon"></i>
                                                     <label htmlFor="addrAlias" className="loginInputLabel">Nombre (ej: Casa
                                                         Playa)</label>
@@ -232,7 +203,7 @@ export default function CheckoutContent() {
                                                         placeholder="Ej: Casa Abuela" />
 
                                                 </div>
-                                                <div className="loginInputGroup">
+                                                <div className="loginInputGroupModule">
                                                     <i className="bi bi-geo-alt-fill loginInputIcon"></i>
 
                                                     <label htmlFor="addrStreet" className="loginInputLabel">Calle y
@@ -241,7 +212,7 @@ export default function CheckoutContent() {
                                                         placeholder="Ej: Av. Apoquindo 4500, Depto 102" />
 
                                                 </div>
-                                                <div className="loginInputGroup">
+                                                <div className="loginInputGroupModule">
                                                     <i className="bi bi-map-fill loginInputIcon"></i>
 
                                                     <label htmlFor="addrCommune" className="loginInputLabel">Comuna</label>
@@ -491,40 +462,40 @@ export default function CheckoutContent() {
 
                             <div className="checkoutBentoBox ticketBox">
                                 <div className="ticketHeader">
-                                    <i className="bi bi-file-earmark-check-fill ticketIcon"></i>
+                                    <i className="bi bi-bag-heart-fill ticketIcon"></i>
                                     <h3>Estado de tu Compra</h3>
                                 </div>
                                 <ul className="ticketStepsList">
                                     <li className="ticketStepItem done" id="ticket-step-1" data-target="1">
-                                        <span className="ticketStatusIcon"><i className="bi bi-check-circle-fill"></i></span>
                                         <span className="ticketLabel">1. Beneficios de Ahorro</span>
+                                        <span className="ticketStatusIcon"><i className="bi bi-check-square-fill okBox"></i></span>
                                         <span className="ticketActionLink">Ver</span>
                                     </li>
                                     <li className="ticketStepItem" id="ticket-step-2" data-target="2">
-                                        <span className="ticketStatusIcon"><i className="bi bi-circle"></i></span>
                                         <span className="ticketLabel">2. Dirección y Despacho</span>
+                                        <span className="ticketStatusIcon"><i className="bi bi-dash-square-fill emptyBox"></i></span>
                                         <span className="ticketActionLink">Completar</span>
                                     </li>
                                     <li className="ticketStepItem" id="ticket-step-3" data-target="3">
-                                        <span className="ticketStatusIcon"><i className="bi bi-circle"></i></span>
                                         <span className="ticketLabel">3. Revisión de Compra</span>
+                                        <span className="ticketStatusIcon"><i className="bi bi-dash-square-fill emptyBox"></i></span>
                                         <span className="ticketActionLink">Completar</span>
                                     </li>
                                     <li className="ticketStepItem" id="ticket-step-4" data-target="4">
-                                        <span className="ticketStatusIcon"><i className="bi bi-circle"></i></span>
                                         <span className="ticketLabel">4. Resumen de Valores</span>
+                                        <span className="ticketStatusIcon"><i className="bi bi-dash-square-fill emptyBox"></i></span>
                                         <span className="ticketActionLink">Completar</span>
                                     </li>
                                     <li className="ticketStepItem" id="ticket-step-5" data-target="5">
-                                        <span className="ticketStatusIcon"><i className="bi bi-circle"></i></span>
                                         <span className="ticketLabel">5. Método de Pago</span>
+                                        <span className="ticketStatusIcon"><i className="bi bi-dash-square-fill emptyBox"></i></span>
                                         <span className="ticketActionLink">Completar</span>
                                     </li>
                                 </ul>
                             </div>
 
                             <div className="checkoutBentoBox summaryValuesBox">
-                                <h3>Resumen de Valores</h3>
+                                <h3><i className="bi bi-wallet-fill summaryIcon"></i> Total de tu Compra</h3>
                                 <div className="summaryBreakdown">
                                     <div className="breakdownRow">
                                         <span>Subtotal Productos:</span>
@@ -546,9 +517,8 @@ export default function CheckoutContent() {
                                         <span>Costo de Despacho:</span>
                                         <span id="summary-shipping">$2.500</span>
                                     </div>
-                                    <hr className="summaryDivider" />
                                     <div className="breakdownRow total">
-                                        <span>Total Final:</span>
+                                        <span className="textTotal">Total Final:</span>
                                         <span id="summary-total">$26.530</span>
                                     </div>
                                 </div>

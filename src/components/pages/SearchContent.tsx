@@ -90,26 +90,39 @@ export default function SearchContent({
 
       <div className="snapModule searchFilter">
         <div className="contentWrapper filterWrapper">
-          <p className="filterTitle">Ordena tus productos por:</p>
-          <div className="serachfilterCont">
-            {(
-              [
-                ["all", "Todos", "bi-capsule"],
-                ["discount", "Descuento", "bi-stopwatch"],
-                ["price", "Precio", "bi-wallet2"],
-                ["promo", "Promoción", "bi-star"],
-              ] as const
-            ).map(([value, label, icon]) => (
-              <button
-                key={value}
-                type="button"
-                className={`filterButton${sort === value ? " active" : ""}`}
-                data-sort={value}
-                onClick={() => setSort(value)}
-              >
-                <i className={`bi ${icon}`}></i> {label}
-              </button>
-            ))}
+          <p className="filterTitleProducts">
+            <i className="bi bi-plus-circle-fill iconNumberSearch" aria-hidden="true" />
+            Encontramos{" "}
+            <span className="numberProductSearch">
+              {meta.total} producto{meta.total === 1 ? "" : "s"}
+            </span>{" "}
+            relacionados con tu busqueda.
+          </p>
+          <div className="searchFilterMaster">
+            <p className="filterTitle">
+              Filtra tus productos por{" "}
+              <i className="bi bi-arrow-down-circle-fill arrowSearch" aria-hidden="true" />
+            </p>
+            <div className="serachfilterCont">
+              {(
+                [
+                  ["all", "Todos", "bi-capsule"],
+                  ["discount", "Descuento", "bi-stopwatch"],
+                  ["price", "Precio", "bi-wallet2"],
+                  ["promo", "Promoción", "bi-star"],
+                ] as const
+              ).map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`filterButton${sort === value ? " active" : ""}`}
+                  data-sort={value}
+                  onClick={() => setSort(value)}
+                >
+                  <i className={`bi ${icon}`}></i> {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

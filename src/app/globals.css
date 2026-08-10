@@ -1,1 +1,63 @@
 @import "../styles/stylo.css";
+
+/* Skeleton página de éxito */
+@keyframes exitoSkeletonShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.exitoSkeletonLine,
+.exitoSkeletonBlock {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #eceff3 0%,
+    #f7f8fa 40%,
+    #eceff3 80%
+  );
+  background-size: 200% 100%;
+  animation: exitoSkeletonShimmer 1.2s ease-in-out infinite;
+}
+
+.exitoSkeletonLine {
+  height: 0.9rem;
+  margin: 0.35rem 0;
+}
+
+.exitoSkeletonBlock {
+  height: 2.1rem;
+  margin: 0.5rem auto 1rem;
+  max-width: 14rem;
+}
+
+.exitoSkeletonRow {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0.85rem 0;
+}
+
+.exitoSkeletonAvatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    #eceff3 0%,
+    #f7f8fa 40%,
+    #eceff3 80%
+  );
+  background-size: 200% 100%;
+  animation: exitoSkeletonShimmer 1.2s ease-in-out infinite;
+}
+
+.exitoSkeletonStack {
+  flex: 1;
+  min-width: 0;
+}

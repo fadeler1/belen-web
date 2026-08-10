@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { CHECKOUT_STORAGE_KEYS } from "./checkout/storageKeys";
+import { getCartItemMeta, getCartService } from "./cart";
 import {
   buildBuyOrder,
   createWebpayTransaction,
@@ -7,6 +8,7 @@ import {
   PAYMENT_STORAGE_KEYS,
   redirectToWebpay,
 } from "./payment";
+import { saveOrderDraft, type OrderDraft } from "./orders";
 
 interface CheckoutInitOptions {
   onSuccess?: () => void;
@@ -341,7 +343,6 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
             // Actualizar la interfaz de cada tarjeta
             const card = document.getElementById(`card-step-${i}`);
             const ticketItem = document.getElementById(`ticket-step-${i}`);
-            const progStep = document.getElementById(`prog-step-${i}`);
             const badge = card ? card.querySelector('.cardStepBadge') : null;
 
             if (isValid) {
@@ -351,38 +352,30 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
                 // Actualizar Ticket de Estado
                 if (ticketItem) {
                     ticketItem.classList.add('done');
-                    ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-check-circle-fill"></i>';
-                    ticketItem.querySelector('.ticketActionLink').textContent = 'Editar';
+                    ticketItem.classList.remove('active');
+                    ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-check-square-fill okBox"></i>';
+                    ticketItem.querySelector('.ticketActionLink').textContent = 'Modificar';
                     ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink edit';
-                }
-
-                // Actualizar barra de progreso superior
-                if (progStep) {
-                    progStep.classList.add('done');
-                    progStep.querySelector('.stepIndicator').innerHTML = '<i class="bi bi-check-lg"></i>';
                 }
             } else {
                 if (card) card.classList.remove('valid');
                 if (badge) badge.innerHTML = i;
                 allValid = false;
 
-                // Si la tarjeta está activa, marcar como editando, si no, pendiente
+                // Si la tarjeta está activa, marcar como en curso; si no, pendiente
                 if (ticketItem) {
                     ticketItem.classList.remove('done');
                     if (card && card.classList.contains('active')) {
-                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-circle-fill text-primary"></i>';
-                        ticketItem.querySelector('.ticketActionLink').textContent = 'Completando';
-                        ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink edit';
+                        ticketItem.classList.add('active');
+                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-arrow-left-square-fill"></i>';
+                        ticketItem.querySelector('.ticketActionLink').textContent = 'En Curso';
+                        ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink active';
                     } else {
-                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-exclamation-circle-fill text-warning"></i>';
-                        ticketItem.querySelector('.ticketActionLink').textContent = 'Falta';
+                        ticketItem.classList.remove('active');
+                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-dash-square-fill emptyBox"></i>';
+                        ticketItem.querySelector('.ticketActionLink').textContent = 'Pendiente';
                         ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink error';
                     }
-                }
-
-                if (progStep) {
-                    progStep.classList.remove('done');
-                    progStep.querySelector('.stepIndicator').innerHTML = i;
                 }
             }
         }
@@ -479,15 +472,6 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
             }, 150);
         }
 
-        // Actualizar barra de progreso superior
-        document.querySelectorAll('.progressStep').forEach(step => {
-            step.classList.remove('active');
-        });
-        const currentProgStep = document.getElementById(`prog-step-${stepNumber}`);
-        if (currentProgStep) {
-            currentProgStep.classList.add('active');
-        }
-
         recalculateValues();
 
         // Indicar al motor físico que recalcule la altura del track
@@ -569,16 +553,6 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
         if (btnEdit) {
             const targetStep = parseInt(btnEdit.dataset.target, 10);
             setActiveStep(targetStep);
-            return;
-        }
-
-        // Clic directo en un paso de la barra superior, del ticket lateral, o de la barra móvil inferior
-        const progressStep = e.target.closest('.progressStep');
-        if (progressStep) {
-            const stepNum = parseInt(progressStep.dataset.step, 10);
-            if (stepNum <= maxConfirmedStep + 1) {
-                setActiveStep(stepNum);
-            }
             return;
         }
 
@@ -915,8 +889,102 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
                 ).slice(0, 61);
                 const returnUrl = `${window.location.origin}/pago/retorno`;
 
+                // Snapshot del pedido para OMS (antes de salir a Transbank)
+                const cart = await getCartService().getCart();
+                if (!cart.items.length) {
+                    throw new Error('Tu carrito está vacío.');
+                }
+
+                const subtotal = parseClpAmount(
+                    document.getElementById('summary-subtotal')?.textContent
+                ) || Math.round(cart.total);
+                const shippingCost = parseClpAmount(
+                    document.getElementById('summary-shipping')?.textContent
+                );
+                const discountInaug = parseClpAmount(
+                    document.getElementById('val-discount-inauguration')?.textContent
+                );
+                const discountCaja = parseClpAmount(
+                    document.getElementById('val-discount-caja')?.textContent
+                );
+                const discountCoupon = parseClpAmount(
+                    document.getElementById('val-discount-coupon')?.textContent
+                );
+                const discount = discountInaug + discountCaja + discountCoupon;
+
+                let customerEmail: string | undefined;
+                let customerName =
+                    localStorage.getItem('userName')?.trim() || 'Cliente web';
+                try {
+                    const userRaw = localStorage.getItem('user');
+                    if (userRaw) {
+                        const user = JSON.parse(userRaw) as {
+                            fullName?: string;
+                            email?: string;
+                        };
+                        if (user.fullName?.trim()) customerName = user.fullName.trim();
+                        if (user.email?.trim()) customerEmail = user.email.trim();
+                    }
+                } catch {
+                    // ignore
+                }
+
+                const draft: OrderDraft = {
+                    buyOrder,
+                    cartId: cart.cartId,
+                    customerName,
+                    customerEmail,
+                    shippingMethod,
+                    addressText:
+                        localStorage.getItem(CHECKOUT_STORAGE_KEYS.addressText) ||
+                        '',
+                    paymentMethod: method,
+                    items: cart.items.map((item) => {
+                        const meta = getCartItemMeta(item.productId);
+                        return {
+                            productId: item.productId,
+                            sku: meta?.sku,
+                            name: item.name,
+                            quantity: item.quantity,
+                            unitPrice: item.price,
+                            imageUrl: meta?.imageUrl,
+                        };
+                    }),
+                    subtotal,
+                    discount,
+                    shippingCost,
+                    total: amount,
+                    createdAt: new Date().toISOString(),
+                };
+                saveOrderDraft(draft);
+
+                // Borrador en servidor + cookie para crear OMS en /pago/retorno
+                const prepareRes = await fetch("/api/orders/prepare", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ draft }),
+                    cache: "no-store",
+                });
+                if (!prepareRes.ok) {
+                    const prep = await prepareRes.json().catch(() => null);
+                    throw new Error(
+                        (prep as { message?: string })?.message ||
+                            "No se pudo preparar el pedido antes del pago"
+                    );
+                }
+                console.info("[checkout] order prepared", await prepareRes.json().catch(() => null));
+
                 sessionStorage.setItem(PAYMENT_STORAGE_KEYS.buyOrder, buyOrder);
                 sessionStorage.setItem(PAYMENT_STORAGE_KEYS.amount, String(amount));
+                try {
+                    localStorage.setItem(PAYMENT_STORAGE_KEYS.buyOrder, buyOrder);
+                } catch {
+                    // ignore
+                }
 
                 const { token, url } = await createWebpayTransaction({
                     buyOrder,

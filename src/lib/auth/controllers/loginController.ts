@@ -13,17 +13,39 @@ interface LoginControllerDeps {
   authService: AuthService;
 }
 
-const SLIDE_COUNT = 5;
+const SLIDE_COUNT = 6;
 const SLIDES = {
   LOGIN: 0,
   REGISTER: 1,
   SUCCESS: 2,
   ACCOUNT: 3,
-  PROFILE: 4,
+  ORDERS: 4,
+  PROFILE: 5,
 } as const;
 
-type HeaderMode = "default" | "profile" | "account";
+type HeaderMode = "default" | "profile" | "account" | "orders";
 type FormId = "loginForm" | "registerForm" | "profileForm";
+
+interface MyOrderSummary {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: number;
+  currency: string;
+  createdAt: string | null;
+  itemsSummary: string;
+  itemCount: number;
+}
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  new: "Nuevo",
+  confirmed: "Confirmado",
+  preparing: "En preparación",
+  dispatching: "En despacho",
+  shipped: "Enviado",
+  delivered: "Entregado",
+  cancelled: "Cancelado",
+};
 
 let loginControllerInitialized = false;
 
@@ -47,7 +69,8 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
     const hideTabs =
       slideIndex === SLIDES.SUCCESS ||
       slideIndex === SLIDES.ACCOUNT ||
-      slideIndex === SLIDES.PROFILE;
+      slideIndex === SLIDES.PROFILE ||
+      slideIndex === SLIDES.ORDERS;
 
     if (tabs instanceof HTMLElement) {
       if (hideTabs) {
@@ -99,6 +122,14 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
       return;
     }
 
+    if (mode === "orders") {
+      titleEl.innerHTML =
+        '<strong>Mis compras</strong> <span class="break">Belén Express</span>';
+      subtitleEl.textContent =
+        "Revisa el estado de tus pedidos realizados con tu cuenta.";
+      return;
+    }
+
     titleEl.innerHTML =
       '<strong>Ingresa o Activa</strong> <span class="break">tu cuenta Belén</span>';
     subtitleEl.textContent =
@@ -120,9 +151,146 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
     if (notice) notice.hidden = !visible;
   }
 
-  function setOrdersComingSoonNotice(visible: boolean) {
-    const notice = document.getElementById("accountOrdersNotice");
-    if (notice) notice.hidden = !visible;
+  function formatOrderDate(value: string | null): string {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleDateString("es-CL", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
+  function formatOrderTotal(total: number, currency = "CLP"): string {
+    try {
+      return new Intl.NumberFormat("es-CL", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 0,
+      }).format(total);
+    } catch {
+      return `$${Math.round(total).toLocaleString("es-CL")}`;
+    }
+  }
+
+  function setOrdersViewState(
+    state: "loading" | "empty" | "error" | "list",
+    errorMessage?: string
+  ) {
+    const loading = document.getElementById("accountOrdersLoading");
+    const empty = document.getElementById("accountOrdersEmpty");
+    const error = document.getElementById("accountOrdersError");
+    const list = document.getElementById("accountOrdersList");
+    const errorText = document.getElementById("accountOrdersErrorText");
+
+    if (loading) loading.hidden = state !== "loading";
+    if (empty) empty.hidden = state !== "empty";
+    if (error) error.hidden = state !== "error";
+    if (list) list.hidden = state !== "list";
+    if (errorText && errorMessage) {
+      errorText.textContent = errorMessage;
+    }
+  }
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderOrdersList(orders: MyOrderSummary[]) {
+    const list = document.getElementById("accountOrdersList");
+    if (!list) return;
+
+    list.innerHTML = "";
+    for (const order of orders) {
+      const card = document.createElement("article");
+      card.className = "accountOrderCard";
+
+      const statusLabel =
+        ORDER_STATUS_LABELS[order.status] ?? order.status ?? "Pedido";
+      const dateLabel = formatOrderDate(order.createdAt);
+      const itemsLabel =
+        order.itemsSummary ||
+        (order.itemCount > 0
+          ? `${order.itemCount} producto(s)`
+          : "Sin detalle de productos");
+
+      card.innerHTML = `
+        <div class="accountOrderCardHeader">
+          <div>
+            <p class="accountOrderNumber">${escapeHtml(order.orderNumber)}</p>
+            ${dateLabel ? `<p class="accountOrderDate">${escapeHtml(dateLabel)}</p>` : ""}
+          </div>
+          <p class="accountOrderTotal">${escapeHtml(formatOrderTotal(order.total, order.currency))}</p>
+        </div>
+        <div class="accountOrderMeta">
+          <span class="accountOrderStatus" data-status="${escapeHtml(order.status)}">${escapeHtml(statusLabel)}</span>
+        </div>
+        <p class="accountOrderItems">${escapeHtml(itemsLabel)}</p>
+      `;
+      list.appendChild(card);
+    }
+  }
+
+  async function openOrdersSlide() {
+    const session = authService.getSession();
+    if (!session?.accessToken) {
+      setLoginHeader("default");
+      setLoginSlide(SLIDES.LOGIN);
+      setSessionExpiredNotice(true);
+      return;
+    }
+
+    setLoginHeader("orders");
+    setLoginSlide(SLIDES.ORDERS);
+    setOrdersViewState("loading");
+
+    try {
+      const response = await fetch("/api/orders/mine", {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+        cache: "no-store",
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        data?: MyOrderSummary[];
+        message?: string;
+      } | null;
+
+      if (response.status === 401) {
+        setLoginHeader("default");
+        setLoginSlide(SLIDES.LOGIN);
+        setSessionExpiredNotice(true);
+        return;
+      }
+
+      if (!response.ok) {
+        setOrdersViewState(
+          "error",
+          payload?.message || "No se pudieron cargar tus compras."
+        );
+        return;
+      }
+
+      const orders = Array.isArray(payload?.data) ? payload.data : [];
+      if (!orders.length) {
+        setOrdersViewState("empty");
+        return;
+      }
+
+      renderOrdersList(orders);
+      setOrdersViewState("list");
+    } catch {
+      setOrdersViewState("error", "No se pudieron cargar tus compras.");
+    }
   }
 
   function populateProfileForm(profile: UserProfile) {
@@ -161,7 +329,6 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
     });
 
     setLoginHeader("account");
-    setOrdersComingSoonNotice(false);
     setLoginSlide(SLIDES.ACCOUNT);
   }
 
@@ -253,7 +420,6 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
         setLoginHeader("default");
         setLoginSlide(SLIDES.LOGIN);
         setSessionExpiredNotice(false);
-        setOrdersComingSoonNotice(false);
         clearFormErrors();
         (document.getElementById("loginForm") as HTMLFormElement | null)?.reset();
         (document.getElementById("registerForm") as HTMLFormElement | null)?.reset();
@@ -497,7 +663,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   document.addEventListener("click", (e) => {
     const toggleBtn = (e.target as Element).closest(".loginPasswordToggle");
     if (toggleBtn) {
-      const group = toggleBtn.closest(".loginInputGroup");
+      const group = toggleBtn.closest(".loginInputGroupModule, .loginInputGroup");
       const input = group?.querySelector(".loginInputField") as HTMLInputElement | null;
       const icon = toggleBtn.querySelector("i");
       if (input && icon) {
@@ -536,7 +702,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
   document.addEventListener("click", (e) => {
     if (
       (e.target as Element).closest(
-        ".loginCloseBtn, .successCloseBtn, #btn-account-continue"
+        ".loginCloseBtn, .successCloseBtn, #btn-account-continue, #btn-orders-continue"
       )
     ) {
       closeLogin();
@@ -545,12 +711,14 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
 
     if ((e.target as Element).closest("#btn-open-profile")) {
       e.preventDefault();
-      setOrdersComingSoonNotice(false);
       void openProfileSlide(true);
       return;
     }
 
-    if ((e.target as Element).closest("#btn-profile-back")) {
+    if (
+      (e.target as Element).closest("#btn-profile-back") ||
+      (e.target as Element).closest("#btn-orders-back")
+    ) {
       e.preventDefault();
       const session = authService.getSession();
       if (session) {
@@ -579,7 +747,7 @@ export function initLoginController({ authService }: LoginControllerDeps): void 
 
     if ((e.target as Element).closest("#btn-account-orders")) {
       e.preventDefault();
-      setOrdersComingSoonNotice(true);
+      void openOrdersSlide();
       return;
     }
 

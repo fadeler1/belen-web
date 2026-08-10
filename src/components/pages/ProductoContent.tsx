@@ -18,9 +18,11 @@ export default function ProductoContent({ product }: ProductoContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconRelationProduct"></div>
                             <p className="captionTitle">Otros clientes<span className="break"> Belén vieron</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te sugerimos productos que <strong>complementan tu compra</strong> y
                                 cuidan de tu

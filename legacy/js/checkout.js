@@ -322,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Actualizar la interfaz de cada tarjeta
             const card = document.getElementById(`card-step-${i}`);
             const ticketItem = document.getElementById(`ticket-step-${i}`);
-            const progStep = document.getElementById(`prog-step-${i}`);
             const badge = card ? card.querySelector('.cardStepBadge') : null;
 
             if (isValid) {
@@ -332,15 +331,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Actualizar Ticket de Estado
                 if (ticketItem) {
                     ticketItem.classList.add('done');
-                    ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-check-circle-fill"></i>';
-                    ticketItem.querySelector('.ticketActionLink').textContent = 'Editar';
+                    ticketItem.classList.remove('active');
+                    ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-check-square-fill okBox"></i>';
+                    ticketItem.querySelector('.ticketActionLink').textContent = 'Modificar';
                     ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink edit';
-                }
-
-                // Actualizar barra de progreso superior
-                if (progStep) {
-                    progStep.classList.add('done');
-                    progStep.querySelector('.stepIndicator').innerHTML = '<i class="bi bi-check-lg"></i>';
                 }
             } else {
                 if (card) card.classList.remove('valid');
@@ -351,19 +345,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (ticketItem) {
                     ticketItem.classList.remove('done');
                     if (card && card.classList.contains('active')) {
-                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-circle-fill text-primary"></i>';
-                        ticketItem.querySelector('.ticketActionLink').textContent = 'Completando';
-                        ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink edit';
+                        ticketItem.classList.add('active');
+                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-arrow-left-square-fill"></i>';
+                        ticketItem.querySelector('.ticketActionLink').textContent = 'En Curso';
+                        ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink active';
                     } else {
-                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-exclamation-circle-fill text-warning"></i>';
-                        ticketItem.querySelector('.ticketActionLink').textContent = 'Falta';
+                        ticketItem.classList.remove('active');
+                        ticketItem.querySelector('.ticketStatusIcon').innerHTML = '<i class="bi bi-dash-square-fill emptyBox"></i>';
+                        ticketItem.querySelector('.ticketActionLink').textContent = 'Pendiente';
                         ticketItem.querySelector('.ticketActionLink').className = 'ticketActionLink error';
                     }
-                }
-
-                if (progStep) {
-                    progStep.classList.remove('done');
-                    progStep.querySelector('.stepIndicator').innerHTML = i;
                 }
             }
         }
@@ -461,13 +452,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Actualizar barra de progreso superior
-        document.querySelectorAll('.progressStep').forEach(step => {
-            step.classList.remove('active');
-        });
-        const currentProgStep = document.getElementById(`prog-step-${stepNumber}`);
-        if (currentProgStep) {
-            currentProgStep.classList.add('active');
-        }
 
         recalculateValues();
 
@@ -553,15 +537,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Clic directo en un paso de la barra superior, del ticket lateral, o de la barra móvil inferior
-        const progressStep = e.target.closest('.progressStep');
-        if (progressStep) {
-            const stepNum = parseInt(progressStep.dataset.step, 10);
-            if (stepNum <= maxConfirmedStep + 1) {
-                setActiveStep(stepNum);
-            }
-            return;
-        }
 
         const ticketItem = e.target.closest('.ticketStepItem');
         if (ticketItem) {
@@ -638,7 +613,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btnAddNewAddress.addEventListener('click', () => {
         newAddressForm.classList.add('active');
         btnAddNewAddress.style.display = 'none';
-        window.dispatchEvent(new Event('resize'));
+        setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 200);
     });
 
     btnCancelAddress.addEventListener('click', () => {
@@ -648,7 +625,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('addrAlias').value = '';
         document.getElementById('addrStreet').value = '';
         document.getElementById('addrCommune').value = '';
-        window.dispatchEvent(new Event('resize'));
+        setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 200);
     });
 
     btnSaveAddress.addEventListener('click', () => {
@@ -699,7 +678,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('addrCommune').value = '';
 
         recalculateValues();
-        window.dispatchEvent(new Event('resize'));
+        setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 200);
     });
 
     // ==========================================================================

@@ -51,7 +51,7 @@ export default function LoginModule() {
               <div className="loginSlide" id="slide-login">
                 <div className="loginFormContent">
                   <form id="loginForm" className="loginForm">
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-envelope loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="loginEmail" className="loginInputLabel">
@@ -67,7 +67,7 @@ export default function LoginModule() {
                       </div>
                     </div>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-lock loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="loginPassword" className="loginInputLabel">
@@ -128,7 +128,7 @@ export default function LoginModule() {
               <div className="loginSlide" id="slide-register">
                 <div className="loginFormContent loginFormScrollable">
                   <form id="registerForm" className="loginForm">
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-person loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="registerName" className="loginInputLabel">
@@ -148,7 +148,7 @@ export default function LoginModule() {
                       Para saludarte por tu nombre y saber con quién conversamos.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-card-text loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="registerRut" className="loginInputLabel">
@@ -172,7 +172,7 @@ export default function LoginModule() {
                       Isapre.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-telephone loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="registerPhone" className="loginInputLabel">
@@ -200,7 +200,7 @@ export default function LoginModule() {
                       Para avisarte cuando tu pedido vaya en camino a tu casa.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-envelope loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="registerEmail" className="loginInputLabel">
@@ -220,7 +220,7 @@ export default function LoginModule() {
                       Para enviarte tu boleta digital y el comprobante de compra.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-lock loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="registerPassword" className="loginInputLabel">
@@ -287,7 +287,7 @@ export default function LoginModule() {
                   <div className="successGreetingBox">
                     <p className="successHello">Buen día,</p>
                     <p className="successUserName" id="successDisplayName">
-                      María Teresa
+                      —
                     </p>
                   </div>
                   <p className="successSubtitle">
@@ -345,16 +345,6 @@ export default function LoginModule() {
                     </button>
                   </nav>
 
-                  <div
-                    id="accountOrdersNotice"
-                    className="accountComingSoonNotice"
-                    role="status"
-                    hidden
-                  >
-                    <i className="bi bi-hourglass-split" aria-hidden="true" />
-                    <p>Pronto habilitado</p>
-                  </div>
-
                   <button
                     type="button"
                     className="loginSubmitBtn successCloseBtn"
@@ -365,10 +355,69 @@ export default function LoginModule() {
                 </div>
               </div>
 
+              <div className="loginSlide" id="slide-orders">
+                <div className="accountOrdersContent">
+                  <button
+                    type="button"
+                    className="loginProfileBackBtn"
+                    id="btn-orders-back"
+                  >
+                    <i className="bi bi-arrow-left" aria-hidden="true" />
+                    Volver a mi cuenta
+                  </button>
+
+                  <div
+                    id="accountOrdersLoading"
+                    className="accountOrdersState accountOrdersState--loading"
+                    role="status"
+                    hidden
+                  >
+                    <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                    <p>Cargando tus compras...</p>
+                  </div>
+
+                  <div
+                    id="accountOrdersEmpty"
+                    className="accountOrdersState"
+                    role="status"
+                    hidden
+                  >
+                    <i className="bi bi-bag" aria-hidden="true" />
+                    <p>Aún no tienes compras registradas.</p>
+                  </div>
+
+                  <div
+                    id="accountOrdersError"
+                    className="accountOrdersState accountOrdersState--error"
+                    role="alert"
+                    hidden
+                  >
+                    <i className="bi bi-exclamation-triangle-fill" aria-hidden="true" />
+                    <p id="accountOrdersErrorText">
+                      No se pudieron cargar tus compras.
+                    </p>
+                  </div>
+
+                  <div
+                    id="accountOrdersList"
+                    className="accountOrdersList"
+                    hidden
+                  />
+
+                  <button
+                    type="button"
+                    className="loginSubmitBtn successCloseBtn"
+                    id="btn-orders-continue"
+                  >
+                    Continuar comprando
+                  </button>
+                </div>
+              </div>
+
               <div className="loginSlide" id="slide-profile">
                 <div className="loginFormContent loginFormScrollable">
                   <form id="profileForm" className="loginForm">
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-person loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="profileFullName" className="loginInputLabel">
@@ -388,7 +437,7 @@ export default function LoginModule() {
                       Para saludarte por tu nombre y saber con quién conversamos.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-card-text loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="profileRut" className="loginInputLabel">
@@ -410,7 +459,7 @@ export default function LoginModule() {
                       Para asociar tus recetas médicas y tus descuentos de Fonasa o Isapre.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-envelope loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="profileEmail" className="loginInputLabel">
@@ -430,7 +479,7 @@ export default function LoginModule() {
                       Para enviarte tu boleta digital y el comprobante de compra.
                     </p>
 
-                    <div className="loginInputGroup">
+                    <div className="loginInputGroupModule">
                       <i className="bi bi-lock loginInputIcon" aria-hidden="true" />
                       <div className="loginInputWrapper">
                         <label htmlFor="profilePassword" className="loginInputLabel">

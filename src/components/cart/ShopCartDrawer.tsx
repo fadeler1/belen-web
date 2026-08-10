@@ -41,12 +41,6 @@ export default function ShopCartDrawer() {
 
               {lines.map((line) => (
                 <div className="cardShopcart" key={line.productId}>
-                  <button
-                    className="shopcartRemoveproduct"
-                    type="button"
-                    aria-label={`Quitar ${line.name}`}
-                    onClick={() => void removeItem(line.productId)}
-                  ></button>
                   <div className="shopcartProductImage">
                     <div className="productFilter"></div>
                     <img
@@ -57,10 +51,21 @@ export default function ShopCartDrawer() {
                   <div className="shopcartProductInfo">
                     <div className="shopcartPriceCont">
                       <div className="shopcartPriceInfo">
+                        <button
+                          className="shopcartRemoveproduct"
+                          type="button"
+                          aria-label={`Quitar ${line.name}`}
+                          onClick={() => void removeItem(line.productId)}
+                        ></button>
                         <p className="shopcartProductLaboratory">
                           {line.sku ? `SKU ${line.sku}` : "Belén"}
                         </p>
                         <p className="shopcartProductTitle">{line.name}</p>
+                        {/* Descuento por línea: oculto hasta que el backend lo exponga */}
+                        <p className="shopcartDiscount" hidden>
+                          <i className="bi bi-check-circle-fill" aria-hidden="true" />{" "}
+                          Descuento <strong>$0</strong>
+                        </p>
                       </div>
                       <div className="shopcartData">
                         <div className="cantcontrolShopcart">
@@ -90,7 +95,9 @@ export default function ShopCartDrawer() {
                             +
                           </button>
                         </div>
-                        <p className="shopcartProductPrice">{line.lineTotalLabel}</p>
+                        <div className="shopcartContainerproducPrice">
+                          <p className="shopcartProductPrice">{line.lineTotalLabel}</p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -106,28 +113,31 @@ export default function ShopCartDrawer() {
               </div>
               <div className="shopcartTicketDiscount">
                 <div className="sctdProduct">
-                  <p className="sctdtextSub">Items</p>
                   <p className="sctdnumSub">{itemCount}</p>
+                  <p className="sctdtextSub">Items</p>
                 </div>
                 <div className="sctdSubtotal">
-                  <p className="sctdtextSub">Subtotal</p>
                   <p className="sctdnumSub">{totalLabel}</p>
+                  <p className="sctdtextSub">Subtotal</p>
                 </div>
               </div>
               <div className="shopcartTicketPrice">
-                <p className="sctdtextSub">Total</p>
+                <p className="sctdtextSubtotal">
+                  <strong>Total</strong>
+                </p>
+                <p className="sctdtextSubNote">(Valor sin beneficios y cargos)</p>
                 <p className="sctdtextTotal">{totalLabel}</p>
               </div>
-              <div className="shopcartCheckoutContainer">
-                <button
-                  className="shopcartCheckout"
-                  type="button"
-                  disabled={lines.length === 0}
-                >
-                  <p className="shopcartCheckoutText">ir al Sistema de Pago</p>
-                  <i className="bi bi-arrow-right-circle"></i>
-                </button>
-              </div>
+            </div>
+            <div className="shopcartCheckoutContainer">
+              <button
+                className="shopcartCheckout"
+                type="button"
+                disabled={lines.length === 0}
+              >
+                <p className="shopcartCheckoutText">ir al Sistema de Pago</p>
+                <i className="bi bi-arrow-right-circle"></i>
+              </button>
             </div>
           </div>
         </div>

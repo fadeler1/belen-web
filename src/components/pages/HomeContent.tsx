@@ -136,9 +136,11 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconCategories"></div>
                             <p className="captionTitle">Categorías<span className="break"> destacadas</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Puedes selecciona una categoria, <strong>si necesitas buscar
                                     tranquilo</strong>
@@ -230,9 +232,11 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconBestsellers"></div>
                             <p className="captionTitle">Populares de<span className="break"> Belén.</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Estos productos son los que <strong>más compran nuestros
                                     clientes</strong> Belén.</p>
@@ -331,9 +335,11 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconBabies"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Bebés</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos en bebés, con las
                                 <strong>mejores ofertas y descuentos</strong> para tus hijos.
@@ -542,9 +548,11 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconNatural"></div>
                             <p className="captionTitle">Ofertas en <span className="break">Natural</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos naturales, con las
                                 <strong>mejores ofertas y descuentos</strong> para ti.
@@ -787,9 +795,11 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconBioequivalence"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Bioequivalentes</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos en bioquequivalentes,
                                 <strong>mismo remedio</strong> al mejor precio.
@@ -997,9 +1007,11 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                         <div className="captionDisplay">
                             <div className="captionsIcon iconBeauty"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Belleza</span></p>
-                            <div className="moreButtom">
-                                <p className="moreButtomtext">Ver más</p>
-                                <div className="iconSeemore"></div>
+                            <div className="moreButtomSmall">
+                                <div className="moreButtomTextcont">
+                                    <p className="moreButtomtextSmall">ver todos</p>
+                                </div>
+                                <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Te preparamos una selección de productos en para el cuidado
                                 <strong>de ti</strong> al mejor precio.

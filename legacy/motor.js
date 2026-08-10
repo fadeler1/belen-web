@@ -844,5 +844,320 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // ==========================================================================
+    // SISTEMA DE SUGERENCIAS DE BÚSQUEDA (Dropdown Suggestion)
+    // ==========================================================================
+    const searchInputs = document.querySelectorAll('.searchInput');
+    const mockSuggestions = [
+        {
+            name: "Aspirina 500mg 40 Comprimidos",
+            brand: "Aspirina",
+            price: 3999,
+            listPrice: 4999,
+            discount: 20,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/800355/01.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "Aspirador Nasal Eléctrico Digitemp",
+            brand: "Digitemp",
+            price: 7199,
+            listPrice: 11999,
+            discount: 40,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/57019/01.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "Aspirina 100mg 42 Comprimidos",
+            brand: "Aspirina",
+            price: 4719,
+            listPrice: 5899,
+            discount: 20,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/800355/01.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "Dove Serum Corporal Ex Asp Pantenol 200ml",
+            brand: "Dove",
+            price: 4778,
+            listPrice: 8099,
+            discount: 41,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/67406/03.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "Aspirina Forte 650 Mg. 10 Comprimidos",
+            brand: "Aspirina",
+            price: 2199,
+            listPrice: 2499,
+            discount: 12,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/800355/01.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "KAPH 1% UNG.OFT.5G",
+            brand: "ANDROMACO",
+            price: 3990,
+            listPrice: 6990,
+            discount: 43,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/800355/01.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "Libraxin Clordiazepoxido 5 mg 30 Grageas",
+            brand: "PASTEUR",
+            price: 1000,
+            listPrice: 23571,
+            discount: 96,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/57019/01.jpg",
+            href: "producto.html"
+        },
+        {
+            name: "Lirex Tibolona 2,5 mg 30 Comprimidos",
+            brand: "ZERICUM S.P.A",
+            price: 25272,
+            listPrice: 31590,
+            discount: 20,
+            imageUrl: "https://res.cloudinary.com/vm3eegsl/image/upload/products/67406/03.jpg",
+            href: "producto.html"
+        }
+    ];
+
+    const mockCategorySuggestions = [
+        { phrase: "aspirador nasal", categories: ["Infantil y Mamá", "Marcas Exclusivas"] },
+        { phrase: "aspirador", categories: ["Infantil y Mamá", "Marcas Exclusivas"] },
+        { phrase: "aspirina", categories: ["Medicamentos", "Bioequivalentes"] },
+        { phrase: "aspen", categories: ["Medicamentos"] },
+        { phrase: "paracetamol", categories: ["Medicamentos", "Bioequivalentes"] },
+        { phrase: "ibuprofeno", categories: ["Medicamentos", "Fiebre y Dolor"] },
+        { phrase: "antigripal", categories: ["Medicamentos", "Invierno"] }
+    ];
+
+    function renderCategoryListHTML(query, filteredProducts) {
+        if (!query.trim()) {
+            return `
+                <div class="searchCategorySection">
+                    <span class="searchCategorySecTitle">Sugerencias</span>
+                    <ul class="searchCategoryListItems">
+                        <li>
+                            <span class="searchSuggestPhrase">Aspirina</span>
+                            <div class="searchSuggestCatLink">en <a href="categoria.html?cat=Medicamentos">Medicamentos</a></div>
+                        </li>
+                        <li>
+                            <span class="searchSuggestPhrase">Aspirador nasal</span>
+                            <div class="searchSuggestCatLink">en <a href="categoria.html?cat=Infantil%20y%20Mam%C3%A1">Infantil y Mamá</a></div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="searchCategorySection">
+                    <span class="searchCategorySecTitle">Marcas destacadas</span>
+                    <ul class="searchCategoryListItems">
+                        <li class="searchBrandItem">&#43; ASPEN (1)</li>
+                        <li class="searchBrandItem">&#43; ASPIRINA (3)</li>
+                        <li class="searchBrandItem">&#43; ANDROMACO (2)</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        const queryLower = query.toLowerCase();
+        const matchedPhrases = mockCategorySuggestions.filter(item =>
+            item.phrase.toLowerCase().includes(queryLower)
+        );
+
+        let suggestionsHTML = "";
+        if (matchedPhrases.length > 0) {
+            suggestionsHTML = `
+                <div class="searchCategorySection">
+                    <span class="searchCategorySecTitle">Sugerencias</span>
+                    <ul class="searchCategoryListItems">
+                        ${matchedPhrases.map(item => {
+                const index = item.phrase.toLowerCase().indexOf(queryLower);
+                let htmlPhrase = "";
+                if (index !== -1) {
+                    const prefix = item.phrase.substring(0, index);
+                    const match = item.phrase.substring(index, index + query.length);
+                    const suffix = item.phrase.substring(index + query.length);
+                    htmlPhrase = `${prefix}${match}<strong>${suffix}</strong>`;
+                } else {
+                    htmlPhrase = `<strong>${item.phrase}</strong>`;
+                }
+                return `
+                                <li>
+                                    <span class="searchSuggestPhrase">${htmlPhrase}</span>
+                                    ${item.categories.map(cat => `
+                                        <div class="searchSuggestCatLink">en <a href="categoria.html?cat=${encodeURIComponent(cat)}">${cat}</a></div>
+                                    `).join('')}
+                                </li>
+                            `;
+            }).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        const brandCounts = {};
+        filteredProducts.forEach(prod => {
+            const brand = prod.brand;
+            if (brand) {
+                const bUpper = brand.toUpperCase();
+                brandCounts[bUpper] = (brandCounts[bUpper] || 0) + 1;
+            }
+        });
+
+        let brandsHTML = "";
+        const brands = Object.keys(brandCounts);
+        if (brands.length > 0) {
+            brandsHTML = `
+                <div class="searchCategorySection">
+                    <span class="searchCategorySecTitle">Marcas</span>
+                    <ul class="searchCategoryListItems">
+                        ${brands.map(brand => `
+                            <li class="searchBrandItem">${brand} (${brandCounts[brand]})</li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        return `
+            ${suggestionsHTML}
+            ${brandsHTML}
+            <div class="searchCategorySection">
+                <a class="searchSuggestFooterLink" href="search.html?q=${encodeURIComponent(query)}">Ver todo en "${query}"</a>
+            </div>
+        `;
+    }
+
+    function createDropdownHTML(query, results) {
+        if (!query.trim()) {
+            return `
+                <div class="searchSuggestDropdown">
+                    <div class="searchSuggestHeader">
+                        <span>Búsquedas frecuentes</span>
+                    </div>
+                    <div class="searchSuggestListContainer"> 
+                        <div class="searchCategoryList">
+                            ${renderCategoryListHTML(query, results)}
+                        </div>
+                        <ul class="searchSuggestList">
+                            ${results.map(item => `
+                                <li>
+                                    <a class="searchSuggestItem" href="${item.href}">
+                                        <div class="searchSuggestThumb">
+                                            <img src="${item.imageUrl}" alt="${item.name}" />
+                                        </div>
+                                        <div class="searchSuggestText">
+                                            <span class="searchSuggestName">${item.name}</span>
+                                            <span class="searchSuggestBrand">${item.brand}</span>
+                                        </div>
+                                        <div class="searchSuggestPricing">
+                                            <span class="searchSuggestOldPrice">$${item.listPrice.toLocaleString('es-CL')}</span>
+                                            <div class="searchSuggestOfferRow">
+                                                <span class="searchSuggestPrice">$${item.price.toLocaleString('es-CL')}</span>
+                                                <span class="searchSuggestDiscount">-${item.discount}%</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        const filtered = results.filter(item =>
+            item.name.toLowerCase().includes(query.toLowerCase()) ||
+            item.brand.toLowerCase().includes(query.toLowerCase())
+        );
+
+        if (filtered.length === 0) {
+            return `
+                <div class="searchSuggestDropdown">
+                    <p class="searchSuggestEmpty">No encontramos sugerencias para "${query}".</p>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="searchSuggestDropdown">
+                <div class="searchSuggestHeader">
+                    <span>Resultados para "${query}"</span>
+                </div>
+                <div class="searchSuggestListContainer"> 
+
+                    <div class="searchCategoryList">
+                        ${renderCategoryListHTML(query, filtered)}
+                    </div>
+                    
+                     <ul class="searchSuggestList">
+                        ${filtered.map(item => `
+                            <li>
+                                <a class="searchSuggestItem" href="${item.href}">
+                                    <div class="searchSuggestThumb">
+                                        <img src="${item.imageUrl}" alt="${item.name}" />
+                                    </div>
+                                    <div class="searchSuggestText">
+                                        <span class="searchSuggestName">${item.name}</span>
+                                        <span class="searchSuggestBrand">${item.brand}</span>
+                                    </div>
+                                    <div class="searchSuggestPricing">
+                                        <span class="searchSuggestOldPrice">$${item.listPrice.toLocaleString('es-CL')}</span>
+                                        <div class="searchSuggestOfferRow">
+                                            <span class="searchSuggestPrice">$${item.price.toLocaleString('es-CL')}</span>
+                                            <span class="searchSuggestDiscount">-${item.discount}%</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    
+                </div>
+               
+                <a class="searchSuggestFooter" href="search.html?q=${encodeURIComponent(query)}">Ver todos los resultados</a>
+            </div>
+        `;
+    }
+
+    function removeDropdowns() {
+        const dropdowns = document.querySelectorAll('.searchSuggestDropdown');
+        dropdowns.forEach(d => d.remove());
+    }
+
+    searchInputs.forEach(input => {
+        const navSearchBox = input.closest('.navSearch');
+        if (!navSearchBox) return;
+
+        function updateDropdown() {
+            removeDropdowns();
+            const dropdownHTML = createDropdownHTML(input.value, mockSuggestions);
+            navSearchBox.insertAdjacentHTML('beforeend', dropdownHTML);
+        }
+
+        input.addEventListener('focus', () => {
+            updateDropdown();
+        });
+
+        input.addEventListener('input', () => {
+            updateDropdown();
+        });
+    });
+
+    // Cerrar al hacer clic fuera del buscador
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.navSearch')) {
+            removeDropdowns();
+        }
+    });
+
+    // Cerrar al presionar Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            removeDropdowns();
+        }
+    });
+
     requestAnimationFrame(physicsLoop);
 });
