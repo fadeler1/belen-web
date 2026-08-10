@@ -53,7 +53,7 @@ export function readOrderDraft(buyOrder?: string | null): OrderDraft | null {
 
 export function clearOrderDraft(buyOrder?: string | null): void {
   if (typeof window === "undefined") return;
-  const keys = [ORDER_STORAGE_KEYS.draft];
+  const keys: string[] = [ORDER_STORAGE_KEYS.draft];
   if (buyOrder) keys.push(`${ORDER_STORAGE_KEYS.draft}:${buyOrder}`);
   for (const key of keys) {
     sessionStorage.removeItem(key);
