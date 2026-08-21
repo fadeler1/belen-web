@@ -413,7 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (allValid) {
             submitBtn.classList.remove('disabled');
-            submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pagar Seguro con ${methodText}</span>`;
+            submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pago Seguro con ${methodText}</span>`;
         } else {
             submitBtn.classList.add('disabled');
             submitBtn.innerHTML = `<i class="bi bi-credit-card-2-back-fill"></i> <span>Ingresa los datos requeridos</span>`;
@@ -421,7 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Cambia el paso activo del acordeón
-    function setActiveStep(stepNumber) {
+    function setActiveStep(stepNumber, preventScroll = false) {
         // Al seleccionar un paso activo, establecemos el progreso alcanzado
         maxConfirmedStep = Math.max(maxConfirmedStep, stepNumber - 1);
 
@@ -443,12 +443,14 @@ document.addEventListener('DOMContentLoaded', () => {
             targetCard.classList.add('active');
 
             // Scroll suave usando el motor físico (tanto móvil como desktop si es necesario enfocar)
-            setTimeout(() => {
-                const navBar = document.querySelector('.navBar');
-                const navOffset = navBar ? navBar.offsetHeight : 80;
-                const cardTop = targetCard.offsetTop - navOffset;
-                window.dispatchEvent(new CustomEvent('scrollPhysicsTo', { detail: { y: cardTop } }));
-            }, 150);
+            if (!preventScroll) {
+                setTimeout(() => {
+                    const navBar = document.querySelector('.navBar');
+                    const navOffset = navBar ? navBar.offsetHeight : 80;
+                    const cardTop = targetCard.offsetTop - navOffset;
+                    window.dispatchEvent(new CustomEvent('scrollPhysicsTo', { detail: { y: cardTop } }));
+                }, 150);
+            }
         }
 
         // Actualizar barra de progreso superior
@@ -852,5 +854,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Inicializar valores de la compra al arrancar la pantalla
-    setActiveStep(1);
+    setActiveStep(1, true);
 });

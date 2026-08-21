@@ -171,18 +171,7 @@ export default function ProductPrimarySection({
               </p>
             )}
 
-            <div className="infoPrincipal">
-              <button
-                type="button"
-                className="botonAddcart"
-                onClick={() => void handleAdd()}
-                disabled={adding || !unitPrice}
-              >
-                {adding ? "Agregando…" : "Añadir a tu Compra"}
-              </button>
-            </div>
-
-            <div className="servdeliveryCont ">
+            <div className="servdeliveryCont">
               <div className="deliveryOption deliveryHighlight">
                 <p className="deliveryAvailable">
                   <i className="bi bi-check-circle-fill"></i>Disponible
@@ -214,6 +203,17 @@ export default function ProductPrimarySection({
                   <p className="priceDelivery">$1.320 Aprox.</p>
                 </div>
               </div>
+            </div>
+
+            <div className="infoPrincipal">
+              <button
+                type="button"
+                className="botonAddcart"
+                onClick={() => void handleAdd()}
+                disabled={adding || !unitPrice}
+              >
+                {adding ? "Agregando…" : "Añadir a tu Compra"}
+              </button>
             </div>
           </div>
         </div>

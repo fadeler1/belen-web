@@ -9,6 +9,8 @@ export interface FeaturedCategory {
   homeImage: string;
   /** Icono del header de categoría */
   headerIcon: string;
+  /** Color de fondo del header (mismo tono del fondo de la foto) */
+  headerBgColor: string;
   /** Filtrar solo bioequivalentes */
   bioequivalent?: boolean;
   /** Clase de tono para badges */
@@ -21,7 +23,8 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     name: "Bebés",
     searchQuery: "bebé",
     homeImage: "/static/images/CategoryImages_Baby.jpg",
-    headerIcon: "/static/images/categoriaIcon_image_baby.png",
+    headerIcon: "/static/images/CategoryImages_Baby.jpg",
+    headerBgColor: "#52cce7",
     tone: "baby",
   },
   {
@@ -30,6 +33,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     searchQuery: "natural",
     homeImage: "/static/images/CategoryImages_Natural.jpg",
     headerIcon: "/static/images/CategoryImages_Natural.jpg",
+    headerBgColor: "#869c82",
     tone: "natural",
   },
   {
@@ -38,6 +42,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     searchQuery: "bioequivalente",
     homeImage: "/static/images/CategoryImages_Bioequivalente.jpg",
     headerIcon: "/static/images/CategoryImages_Bioequivalente.jpg",
+    headerBgColor: "#f5d547",
     bioequivalent: true,
     tone: "bioequivalent",
   },
@@ -47,6 +52,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     searchQuery: "belleza",
     homeImage: "/static/images/CategoryImages_Belleza.jpg",
     headerIcon: "/static/images/CategoryImages_Belleza.jpg",
+    headerBgColor: "#ec5aa0",
     tone: "beauty",
   },
   {
@@ -55,6 +61,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     searchQuery: "perfume",
     homeImage: "/static/images/CategoryImages_Perfumeria.jpg",
     headerIcon: "/static/images/CategoryImages_Perfumeria.jpg",
+    headerBgColor: "#e8a87c",
     tone: "beauty",
   },
   {
@@ -63,6 +70,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     searchQuery: "veterinaria",
     homeImage: "/static/images/CategoryImages_Veterinaria.jpg",
     headerIcon: "/static/images/CategoryImages_Veterinaria.jpg",
+    headerBgColor: "#8f74b8",
   },
 ];
 

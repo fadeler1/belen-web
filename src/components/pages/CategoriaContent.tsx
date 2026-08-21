@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ProductMasterCard from "@/components/catalog/ProductMasterCard";
 import SearchPagination from "@/components/catalog/SearchPagination";
@@ -137,7 +137,14 @@ export default function CategoriaContent({
         <div className="contentWrapper catpadTop">
           <div className="categoryHeaderContainer">
             <div className="categoryContainer">
-              <div className="categoryDetailContainerContent">
+              <div
+                className="categoryDetailContainerContent"
+                style={
+                  {
+                    ["--category-header-bg"]: category.headerBgColor,
+                  } as CSSProperties
+                }
+              >
                 <p className="detailCategoryTitle">
                   <i className="bi bi-plus-circle" aria-hidden="true" /> Categoría
                 </p>

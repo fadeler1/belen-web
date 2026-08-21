@@ -21,7 +21,7 @@ export default function CheckoutPageView() {
 
   return (
     <>
-      <PhysicsLayout homeHref="/" cartMode="inner" variant="checkout">
+      <PhysicsLayout homeHref="/" cartMode="inner" variant="checkout" noSnap>
         <CheckoutContent />
       </PhysicsLayout>
       <CheckoutMobileStickyBar />

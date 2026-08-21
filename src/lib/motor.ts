@@ -17,6 +17,10 @@ const engineConfig = {
     freeScrollTolerance: 100
 };
 
+if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
 // ==========================================================================
 // MOTOR FÍSICO HÍBRIDO CON SPRING PHYSICS
 // ==========================================================================
@@ -26,6 +30,9 @@ let rootAbort = null;
 let heroAbort = null;
 let heroAutoplayTimer = null;
 let rafId = 0;
+let resizeTimeout = null;
+let mutationTimeout = null;
+let contentObserver = null;
 
 const ctx = {
     root: null,
@@ -47,6 +54,11 @@ const ctx = {
     isWheeling: false,
     wheelTimeout: null,
     isCoasting: false,
+    disablePhysics: false,
+    disableSnap: false,
+    isPhysicsSuspended: false,
+    isLoopActive: false,
+    lastFrameTime: 0,
 };
 
 function resetScrollState() {
@@ -90,6 +102,31 @@ export function destroyMotor() {
     resetScrollState();
 }
 
+function startPhysicsLoop() {
+    if (ctx.disablePhysics || ctx.isPhysicsSuspended) return;
+    if (!ctx.isLoopActive) {
+        ctx.isLoopActive = true;
+        ctx.lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(physicsLoop);
+    }
+}
+
+function applyNativeScrollFallback(root, track) {
+    if (root) {
+        root.style.overflow = 'auto';
+        root.style.position = 'static';
+        root.style.height = 'auto';
+    }
+    if (track) {
+        track.style.position = 'static';
+        track.style.transform = 'none';
+    }
+    document.body.style.overflow = '';
+    if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'auto';
+    }
+}
+
 export function initMotor() {
     const nextRoot = document.getElementById('physicsRoot');
     const nextTrack = document.getElementById('physicsTrack');
@@ -97,9 +134,23 @@ export function initMotor() {
 
     ctx.root = nextRoot;
     ctx.track = nextTrack;
+    ctx.disablePhysics = nextRoot.getAttribute('data-no-motor') === 'true';
+    ctx.disableSnap =
+        nextRoot.hasAttribute('data-no-snap') ||
+        nextRoot.getAttribute('data-no-snap') === 'true';
+    ctx.isPhysicsSuspended = false;
     resetScrollState();
+
+    if (ctx.disablePhysics) {
+        applyNativeScrollFallback(nextRoot, nextTrack);
+        ensureUiListeners();
+        initHeroSlider();
+        return;
+    }
+
     bindRootListeners();
     ensurePhysicsLoop();
+    observeTrackMutations();
     ensureUiListeners();
     calculateMetrics();
     // Recalcular tras layout (imágenes / contenido async)
@@ -108,6 +159,7 @@ export function initMotor() {
         requestAnimationFrame(calculateMetrics);
     });
     initHeroSlider();
+    startPhysicsLoop();
 }
 
 function bindRootListeners() {
@@ -126,6 +178,7 @@ function bindRootListeners() {
         ctx.lastTimestamp = performance.now();
         ctx.velocityY = 0;
         ctx.dragStartY = ctx.currentY;
+        startPhysicsLoop();
     }, { passive: true, signal });
 
     root.addEventListener('touchmove', (e) => {
@@ -152,6 +205,7 @@ function bindRootListeners() {
         }
         ctx.lastY = currentTouchY;
         ctx.lastTimestamp = currentTimestamp;
+        startPhysicsLoop();
     }, { passive: false, signal });
 
     root.addEventListener('touchend', () => {
@@ -168,6 +222,7 @@ function bindRootListeners() {
         ctx.lastTimestamp = performance.now();
         ctx.velocityY = 0;
         ctx.dragStartY = ctx.currentY;
+        startPhysicsLoop();
     }, { signal });
 
     root.addEventListener('wheel', (e) => {
@@ -181,8 +236,32 @@ function bindRootListeners() {
         clearTimeout(ctx.wheelTimeout);
         ctx.wheelTimeout = setTimeout(() => {
             ctx.isWheeling = false;
+            startPhysicsLoop();
         }, engineConfig.mouseWheelTimeout);
+        startPhysicsLoop();
     }, { passive: false, signal });
+
+    root.addEventListener('focusin', (e) => {
+        if (ctx.isPhysicsSuspended || ctx.disablePhysics) return;
+        const focusedEl = e.target;
+        if (!focusedEl || focusedEl === root || focusedEl === ctx.track) return;
+
+        let offsetTop = 0;
+        let parent = focusedEl;
+        while (parent && parent !== ctx.track) {
+            offsetTop += parent.offsetTop || 0;
+            parent = parent.offsetParent;
+        }
+
+        const windowHeight = window.innerHeight - ctx.navOffset;
+        const buffer = 50;
+        if (offsetTop < ctx.targetY + buffer || offsetTop > ctx.targetY + windowHeight - buffer) {
+            const newY = Math.max(0, Math.min(offsetTop - windowHeight / 2, ctx.maxScroll));
+            ctx.targetY = newY;
+            ctx.activeSpringTarget = newY;
+            startPhysicsLoop();
+        }
+    }, { signal });
 }
 
 function ensurePhysicsLoop() {
@@ -192,17 +271,22 @@ function ensurePhysicsLoop() {
     }
     physicsReady = true;
 
-    window.addEventListener('resize', calculateMetrics);
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => calculateMetrics(), 100);
+    });
     window.addEventListener('load', calculateMetrics);
     window.addEventListener('scrollPhysicsTo', (e) => {
+        if (ctx.disablePhysics) return;
         if (e.detail && typeof e.detail.y === 'number') {
             ctx.targetY = Math.max(0, Math.min(e.detail.y, ctx.maxScroll));
             ctx.activeSpringTarget = ctx.targetY;
+            startPhysicsLoop();
         }
     });
 
     window.addEventListener('mousemove', (e) => {
-        if (!ctx.isMouseDragging) return;
+        if (!ctx.isMouseDragging || ctx.disablePhysics) return;
         e.preventDefault();
         const currentMouseY = e.clientY;
         const currentTimestamp = performance.now();
@@ -218,13 +302,105 @@ function ensurePhysicsLoop() {
         }
         ctx.lastY = currentMouseY;
         ctx.lastTimestamp = currentTimestamp;
+        startPhysicsLoop();
     });
 
     window.addEventListener('mouseup', () => {
         if (ctx.isMouseDragging) handleDragEnd();
     });
 
-    rafId = requestAnimationFrame(physicsLoop);
+    window.addEventListener('suspendPhysics', () => {
+        ctx.isPhysicsSuspended = true;
+        ctx.velocityY = 0;
+    });
+
+    window.addEventListener('resumePhysics', () => {
+        ctx.isPhysicsSuspended = false;
+        startPhysicsLoop();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (ctx.disablePhysics || ctx.isPhysicsSuspended) return;
+        const activeTag = document.activeElement
+            ? document.activeElement.tagName.toLowerCase()
+            : '';
+        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+
+        const windowHeight = window.innerHeight - ctx.navOffset;
+        let scrollAmount = 0;
+        let handled = false;
+
+        switch (e.key) {
+            case 'ArrowDown':
+                scrollAmount = 120;
+                ctx.velocityY = 0.4;
+                handled = true;
+                break;
+            case 'ArrowUp':
+                scrollAmount = -120;
+                ctx.velocityY = -0.4;
+                handled = true;
+                break;
+            case ' ':
+                e.preventDefault();
+                scrollAmount = e.shiftKey ? -(windowHeight * 0.8) : windowHeight * 0.8;
+                ctx.velocityY = e.shiftKey ? -1.0 : 1.0;
+                handled = true;
+                break;
+            case 'PageDown':
+                scrollAmount = windowHeight;
+                ctx.velocityY = 1.2;
+                handled = true;
+                break;
+            case 'PageUp':
+                scrollAmount = -windowHeight;
+                ctx.velocityY = -1.2;
+                handled = true;
+                break;
+            case 'Home':
+                ctx.targetY = 0;
+                ctx.activeSpringTarget = 0;
+                ctx.velocityY = 0;
+                handled = true;
+                break;
+            case 'End':
+                ctx.targetY = ctx.maxScroll;
+                ctx.activeSpringTarget = ctx.maxScroll;
+                ctx.velocityY = 0;
+                handled = true;
+                break;
+            default:
+                break;
+        }
+
+        if (!handled) return;
+        if (scrollAmount !== 0) {
+            ctx.targetY = Math.max(0, Math.min(ctx.targetY + scrollAmount, ctx.maxScroll));
+            if (!ctx.disableSnap) {
+                ctx.activeSpringTarget = null;
+            } else {
+                ctx.activeSpringTarget = ctx.targetY;
+            }
+        }
+        startPhysicsLoop();
+    });
+}
+
+function observeTrackMutations() {
+    if (!ctx.track || typeof MutationObserver === 'undefined') return;
+    if (contentObserver) {
+        contentObserver.disconnect();
+    }
+    contentObserver = new MutationObserver(() => {
+        clearTimeout(mutationTimeout);
+        mutationTimeout = setTimeout(() => calculateMetrics(), 150);
+    });
+    contentObserver.observe(ctx.track, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class'],
+    });
 }
 
 function ensureUiListeners() {
@@ -256,6 +432,17 @@ function ensureUiListeners() {
                 }
             }
         }
+    });
+
+    document.addEventListener('click', (e) => {
+        const option = e.target.closest('.servdeliveryCont .deliveryOption');
+        if (!option) return;
+        const container = option.closest('.servdeliveryCont');
+        if (!container) return;
+        container.querySelectorAll('.deliveryOption').forEach((el) => {
+            el.classList.remove('deliveryHighlight');
+        });
+        option.classList.add('deliveryHighlight');
     });
 
     document.addEventListener('click', (e) => {
@@ -307,6 +494,9 @@ function openCart() {
     if (shopCart) {
         shopCart.classList.add('active');
         document.body.style.overflow = 'hidden';
+        ctx.isPhysicsSuspended = true;
+        ctx.velocityY = 0;
+        window.dispatchEvent(new Event('suspendPhysics'));
     }
 }
 
@@ -315,11 +505,14 @@ function closeCart() {
     if (shopCart) {
         shopCart.classList.remove('active');
         document.body.style.overflow = '';
+        ctx.isPhysicsSuspended = false;
+        window.dispatchEvent(new Event('resumePhysics'));
+        startPhysicsLoop();
     }
 }
 
 function calculateMetrics() {
-    if (!ctx.track) return;
+    if (ctx.disablePhysics || !ctx.track) return;
     const navBar = document.querySelector('.navBar');
     ctx.navOffset = navBar ? navBar.offsetHeight : 0;
     ctx.maxScroll = Math.max(0, ctx.track.offsetHeight - window.innerHeight);
@@ -364,6 +557,7 @@ function calculateMetrics() {
     newWells.push(ctx.maxScroll);
     newWells.sort((a, b) => a - b);
     ctx.gravityWells = newWells.filter((well, idx, arr) => idx === 0 || Math.abs(well - arr[idx - 1]) > 2);
+    startPhysicsLoop();
 }
 
 function isInFreeScrollZone(y) {
@@ -453,19 +647,35 @@ function handleDragEnd() {
         if (inFreeScroll) ctx.activeSpringTarget = null;
         else ctx.activeSpringTarget = getClosestWell(ctx.targetY);
     }
+    startPhysicsLoop();
 }
 
-function physicsLoop() {
-    if (!ctx.track || !ctx.track.isConnected) {
-        rafId = requestAnimationFrame(physicsLoop);
+function physicsLoop(timestamp) {
+    if (ctx.disablePhysics || ctx.isPhysicsSuspended) {
+        ctx.isLoopActive = false;
+        rafId = 0;
         return;
     }
 
+    if (!ctx.track || !ctx.track.isConnected) {
+        ctx.isLoopActive = false;
+        rafId = 0;
+        return;
+    }
+
+    if (!ctx.lastFrameTime) ctx.lastFrameTime = timestamp;
+    const deltaTime = Math.min(timestamp - ctx.lastFrameTime, 32);
+    ctx.lastFrameTime = timestamp;
+    const dt = deltaTime / 16.67;
+    let needsMoreFrames = false;
+
     if (ctx.isDragging) {
-        ctx.currentY += (ctx.targetY - ctx.currentY) * engineConfig.dragFriction;
+        ctx.currentY += (ctx.targetY - ctx.currentY) * (1 - Math.pow(1 - engineConfig.dragFriction, dt));
+        needsMoreFrames = true;
     } else {
-        ctx.targetY += ctx.velocityY * 16;
-        ctx.velocityY *= engineConfig.flightFriction;
+        ctx.targetY += ctx.velocityY * deltaTime;
+        ctx.velocityY *= Math.pow(engineConfig.flightFriction, dt);
+
         if (ctx.targetY < 0) {
             ctx.targetY = 0;
             ctx.velocityY = 0;
@@ -476,25 +686,47 @@ function physicsLoop() {
             ctx.velocityY = 0;
             ctx.activeSpringTarget = null;
         }
+
         const speed = Math.abs(ctx.velocityY);
         const inFreeScroll = isInFreeScrollZone(ctx.targetY);
         let springTarget = null;
         if (ctx.activeSpringTarget !== null) springTarget = ctx.activeSpringTarget;
-        else if (!inFreeScroll && !ctx.isWheeling && speed < 0.8) springTarget = getClosestWell(ctx.targetY);
+        else if (!ctx.disableSnap && !inFreeScroll && !ctx.isWheeling && speed < 0.8) {
+            springTarget = getClosestWell(ctx.targetY);
+        }
+
         if (springTarget !== null) {
             const springForce = (springTarget - ctx.targetY) * engineConfig.springStiffness;
-            ctx.velocityY += springForce;
+            ctx.velocityY += springForce * dt;
             if (Math.abs(ctx.targetY - springTarget) < 0.5 && speed < 0.01) {
                 ctx.targetY = springTarget;
                 ctx.velocityY = 0;
                 ctx.activeSpringTarget = null;
             }
         }
-        ctx.currentY += (ctx.targetY - ctx.currentY) * engineConfig.renderSmoothing;
+
+        ctx.currentY += (ctx.targetY - ctx.currentY) * (1 - Math.pow(1 - engineConfig.renderSmoothing, dt));
+
+        const diff = Math.abs(ctx.targetY - ctx.currentY);
+        const isMoving = speed > 0.001 || diff > 0.01;
+        if (isMoving || ctx.isWheeling || ctx.isCoasting || ctx.activeSpringTarget !== null) {
+            needsMoreFrames = true;
+        } else {
+            ctx.currentY = ctx.targetY;
+            ctx.velocityY = 0;
+            ctx.isCoasting = false;
+        }
     }
 
     ctx.track.style.transform = `translateY(${-ctx.currentY}px)`;
-    rafId = requestAnimationFrame(physicsLoop);
+
+    if (needsMoreFrames) {
+        rafId = requestAnimationFrame(physicsLoop);
+    } else {
+        ctx.isLoopActive = false;
+        rafId = 0;
+        ctx.lastFrameTime = 0;
+    }
 }
 
 function initHeroSlider() {

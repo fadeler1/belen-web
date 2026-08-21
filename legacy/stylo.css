@@ -182,7 +182,24 @@ strong {
     align-items: start;
     z-index: 1000;
     background-color: transparent;
-    background: linear-gradient(180deg, var(--color-nav-footer) 80%, transparent 99%);
+    background: linear-gradient(180deg,
+            rgb(100% 27.059% 27.843%) 0%,
+            rgb(100% 27.059% 27.843% / 0.999999) 6.25%,
+            rgb(100% 27.059% 27.843% / 0.999995) 12.5%,
+            rgb(100% 27.059% 27.843% / 0.99998) 18.75%,
+            rgb(100% 27.059% 27.843% / 0.99994) 25%,
+            rgb(100% 27.059% 27.843% / 0.9998) 31.25%,
+            rgb(100% 27.059% 27.843% / 0.9995) 37.5%,
+            rgb(99.98% 27.11% 27.89% / 0.9985) 43.75%,
+            rgb(99.85% 27.52% 28.30% / 0.99375) 50%,
+            rgb(99.55% 28.35% 29.12% / 0.9745) 56.25%,
+            rgb(98.95% 30.25% 31.00% / 0.942) 62.5%,
+            rgb(98.05% 33.60% 34.32% / 0.884) 68.75%,
+            rgb(96.75% 38.85% 39.48% / 0.794) 75%,
+            rgb(94.95% 46.45% 47.00% / 0.666) 81.25%,
+            rgb(93.00% 56.85% 57.20% / 0.503) 87.5%,
+            rgb(92.85% 72.15% 72.35% / 0.285) 93.75%,
+            rgb(100% 100% 100% / 0) 100%);
     padding-top: 0.5rem;
 }
 
@@ -809,7 +826,24 @@ span.toastText {
         align-items: center;
         z-index: 1000;
         background-color: transparent;
-        background: linear-gradient(180deg, var(--color-nav-footer) 66%, #fe4546c7 80%, transparent 100%);
+        background: linear-gradient(180deg,
+                rgb(100% 27.059% 27.843%) 0%,
+                rgb(100% 27.059% 27.843% / 0.999999) 6.25%,
+                rgb(100% 27.059% 27.843% / 0.999995) 12.5%,
+                rgb(100% 27.059% 27.843% / 0.99998) 18.75%,
+                rgb(100% 27.059% 27.843% / 0.99994) 25%,
+                rgb(100% 27.059% 27.843% / 0.9998) 31.25%,
+                rgb(100% 27.059% 27.843% / 0.9995) 37.5%,
+                rgb(99.98% 27.11% 27.89% / 0.9985) 43.75%,
+                rgb(99.85% 27.52% 28.30% / 0.99375) 50%,
+                rgb(99.55% 28.35% 29.12% / 0.9745) 56.25%,
+                rgb(98.95% 30.25% 31.00% / 0.942) 62.5%,
+                rgb(98.05% 33.60% 34.32% / 0.884) 68.75%,
+                rgb(96.75% 38.85% 39.48% / 0.794) 75%,
+                rgb(94.95% 46.45% 47.00% / 0.666) 81.25%,
+                rgb(93.00% 56.85% 57.20% / 0.503) 87.5%,
+                rgb(92.85% 72.15% 72.35% / 0.285) 93.75%,
+                rgb(100% 100% 100% / 0) 100%);
         padding-top: 0rem;
     }
 
@@ -3679,13 +3713,6 @@ span.toastText {
         box-shadow: inset 0px 0px 4px rgba(255, 255, 255, 0.6), 0px 0px 8px rgba(10, 62, 0, 0), -4px 6px 4px rgba(0, 0, 0, 0.35);
     }
 
-    .bi-arrow-right-circle {
-        margin-top: 2px;
-        font-size: 1.4rem;
-        margin-left: 0.5rem;
-        color: #fff;
-    }
-
     .bannermiddleCont:hover .bi-person-hearts {
         color: white;
     }
@@ -4303,12 +4330,20 @@ span.toastText {
     line-height: 1rem;
     color: white;
     cursor: pointer;
-    padding: 0.6rem 1rem;
+    padding: 0.6rem 0rem 0.6rem 0.8rem;
     border-radius: 3rem;
     border: none;
     background: linear-gradient(#ff4548b0, 30%, #ff4548);
     box-shadow: rgba(0, 0, 0, 0.2) 0px 2px 4px;
     cursor: pointer;
+}
+
+.shopcartCloseIcon {
+    font-size: 1.3rem;
+    font-weight: 800;
+    padding: 0rem 0.6rem 0rem 0.4rem;
+    transform: translateY(0px);
+    color: #ffffff;
 }
 
 .shopcartProduct {
@@ -4355,7 +4390,7 @@ span.toastText {
     gap: 1rem;
     border-radius: 1.65rem 1.65rem 0rem 0rem;
     border-top: 4px solid white;
-    box-shadow: 0px 0px 12px 1px #000000a6;
+    box-shadow: 0px 0px 12px 1px #000000;
     z-index: 9999;
 }
 
@@ -4781,10 +4816,9 @@ span.toastText {
         max-height: 600px;
         border-radius: 1.65rem;
         padding: 2rem 1.5rem;
-        gap: 2rem;
+        gap: 2.5rem;
         background-color: #f5f6f9;
         background: none;
-        /* border: 1px solid #ffffff6b; */
         box-shadow: none;
     }
 
@@ -4792,6 +4826,13 @@ span.toastText {
         background-color: transparent;
         box-shadow: none !important;
         margin-top: 6rem;
+    }
+
+    .sctdtextSub {
+        font-size: clamp(0.86rem, 2vw, 1rem);
+        font-weight: 500;
+        text-align: left;
+        color: #697990;
     }
 
     .shopcartInfoCont {
@@ -4809,6 +4850,7 @@ span.toastText {
         grid-column: 1 / 2;
         grid-row: 1 / 2;
         width: 100%;
+        max-width: 550px;
         height: 100%;
         min-height: 0;
         display: grid;
@@ -4825,8 +4867,9 @@ span.toastText {
 
     .shopcartProductImage {
         position: relative;
-        max-width: 140px;
+        max-width: 130px;
         background: white;
+        margin: 0.3rem;
     }
 
     .shopcartProductTitle {
@@ -4846,10 +4889,10 @@ span.toastText {
         width: 100%;
         height: fit-content;
         padding: 0rem 0rem 0rem 0rem;
-        border-radius: 1.15rem 1.15rem 1.15rem 1.15rem;
+        border-radius: 1.2rem 1.2rem 1.2rem 1.2rem;
         gap: 0rem;
         border-top: none;
-        overflow: hidden;
+        overflow: visible;
         box-shadow: 0px 0px 6px 1px #00000070;
         background-color: white;
     }
@@ -4862,7 +4905,7 @@ span.toastText {
         justify-items: center;
         align-items: center;
         gap: 0.6rem;
-        padding: 0.3rem 0rem 0.3rem 0.3rem;
+        padding: 0rem 0rem 0rem 0rem;
         border-radius: 1.56rem;
         background: white;
         border: 1px solid #00000021;
@@ -4885,9 +4928,9 @@ span.toastText {
         height: 100%;
         display: flex;
         flex-direction: column;
-        gap: 0.55rem;
+        gap: 0.35rem;
         justify-content: flex-start;
-        padding: 1rem 0rem;
+        padding: 0.6rem 0rem 0rem 0rem;
     }
 
     .shopcartRemoveproduct {
@@ -4899,7 +4942,7 @@ span.toastText {
         right: 0.1rem;
         flex-shrink: 0;
         border-radius: 50%;
-        background-color: #ffffff;
+        background-color: transparent;
         background-image: url("static/icons/iconTrash.svg");
         background-size: 68%;
         background-position: center center;
@@ -4908,6 +4951,14 @@ span.toastText {
         outline: none;
         cursor: pointer;
         z-index: 5;
+        transform: scale(0.95);
+        transition: all 0.36s;
+        transition-timing-function: linear(0, 0.995 44.4%, 0.889 58%, 0.999 77.2%, 1);
+    }
+
+    .shopcartRemoveproduct:hover {
+        transform: scale(1.05);
+        filter: invert(9%) sepia(97%) saturate(6167%) hue-rotate(14deg) brightness(101%) contrast(114%);
     }
 
     .shopcartProductLaboratory {
@@ -4934,12 +4985,31 @@ span.toastText {
         gap: 0rem;
         padding: 0rem 0rem 0rem 0rem;
         border-radius: 0rem 1.16rem 1.16rem 0rem;
-        background: white;
+        background: #f7fafc;
     }
 
     .shopcartClose {
+        position: fixed;
+        top: -50px;
+        right: 0px;
         grid-column: 3 / 4;
         grid-row: 1 / 2;
+        transform: scale(0.96);
+        transition: all 0.35s;
+        transition-timing-function: linear(0, 0.995 37.6%, 0.831 50.4%, 0.998 65.6%, 0.951 73.2%, 1);
+    }
+
+    .shopcartClose:hover {
+        transform: scale(1.1);
+        box-shadow: 0px 0px 12px 1px red;
+    }
+
+    .shopcartCloseIcon {
+        font-size: 1.3rem;
+        font-weight: 800;
+        padding: 0rem 0.6rem 0rem 0.4rem;
+        transform: translateY(1px);
+        color: #fffffffa;
     }
 
     .shopcartContainerproducPrice {
@@ -4949,7 +5019,7 @@ span.toastText {
         align-items: center;
         justify-content: center;
         padding: 1rem;
-        border-top: 1px solid #00000021;
+        border-top: 1px solid #edf2f7;
         background-color: transparent;
     }
 
@@ -4960,7 +5030,7 @@ span.toastText {
         text-align: left;
         line-height: 0.9;
         letter-spacing: -0.2px;
-        color: #4a5568;
+        color: #2d3748;
     }
 
     .shopcartDiscount {
@@ -4990,6 +5060,7 @@ span.toastText {
         justify-content: space-between;
         padding: 0rem 0rem;
         gap: 0rem;
+        margin-bottom: 1.5rem;
         overflow: hidden;
     }
 
@@ -5003,9 +5074,10 @@ span.toastText {
         margin-top: 0rem;
         padding: 1.35rem 0rem !important;
         padding-bottom: 0rem;
-        border-bottom: 2px solid #06bead;
+        border-bottom: 2px solid #edf2f7;
         margin-bottom: 0rem;
-        background: #f7fafc;
+        background: white;
+        border-radius: 1.2rem 1.2rem 0rem 0rem;
     }
 
     .shopcartTicketDiscount {
@@ -5018,7 +5090,7 @@ span.toastText {
         gap: 0rem;
         border-top: none;
         border-bottom: none;
-        background: white;
+        background: #f7fafc;
     }
 
     .sctdSubtotal {
@@ -5072,33 +5144,72 @@ span.toastText {
         border-bottom: 1px solid #edf2f700;
         margin-bottom: 0rem;
         gap: 0.15rem;
-        background: #e8fffd;
-        ;
+        background: white;
     }
 
     .shopcartCheckoutContainer {
-        padding: 1.65rem 1rem;
-        background: #07bead;
+        height: 70px;
+        padding: 0rem 0rem;
+        background: #0cc7b6;
+        border-radius: 0rem 0rem 1.2rem 1.2rem;
+        z-index: 99;
+        box-shadow: 0px 0px 6px #09776e00, 0px 3px 12px 1px #0a9c8d00;
+        transition: all ease-out 0.3s;
+    }
+
+    .shopcartCheckoutContainer:hover {
+        height: 70px;
+        padding: 0rem 0rem;
+        background: #0cc7b6;
+        box-shadow: 0px 0px 6px #09776d, 0px 3px 12px 1px #0a9c8e;
+        z-index: 99;
     }
 
     .shopcartCheckout {
-        background: #0ac7b6;
-        border-radius: 3rem;
-        border: 1.5px solid #0bdac7;
+        width: fit-content;
+        background: transparent;
+        border-radius: 0rem;
+        border: none;
+        cursor: pointer;
+        overflow: visible;
+        transform: scale(0.95);
+        transition: all ease-in-out 0.1s;
     }
 
-    .shopcartCheckout:hover::before {
-        background-color: initial;
-        background-image: linear-gradient(#000000 0, rgba(255, 255, 255, 0) 100%);
-        border-radius: 0rem;
-        content: "";
-        height: 60%;
-        left: 0;
-        opacity: .25;
-        position: absolute;
-        top: 0;
-        transition: all .15s;
-        width: 100%;
+    .shopcartCheckout:hover {
+        background: #0ac7b6;
+        border-radius: 3rem;
+        border: none;
+        transform: scale(0.96);
+    }
+
+    .bi-arrow-right-circle {
+        margin-top: 2px;
+        font-size: 2rem;
+        margin-left: 0.5rem;
+        color: #fff;
+        transform: translateX(0);
+        transition: all 0.4s;
+        transition-timing-function: linear(0, 0.999 44.8%, 0.866 58.4%, 0.998 77.2%, 1);
+    }
+
+    .shopcartCheckoutContainer:hover .bi-arrow-right-circle {
+        margin-top: 2px;
+        font-size: 1.6rem;
+        margin-left: 0.5rem;
+        color: #fff;
+        transform: translateX(1.5rem);
+    }
+
+    .shopcartCheckoutText {
+        font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+        font-weight: 200;
+        text-align: center;
+        color: #fff;
+    }
+
+    .shopcartCheckoutContainer:hover .shopcartCheckoutText {
+        font-weight: 400;
     }
 
     .cantidadinputshopcart {
@@ -5133,7 +5244,7 @@ span.toastText {
         grid-column: 1 / 3;
         grid-row: 2 / 3;
         width: 100%;
-        font-size: clamp(0.76rem, 2vw, 1rem);
+        font-size: clamp(0.76rem, 2vw, 0.9rem);
         font-weight: 400;
         text-align: left;
         color: #697990;
@@ -5148,7 +5259,7 @@ span.toastText {
         gap: 0.3rem;
         border-radius: 3rem;
         padding: 0.45rem;
-        background-color: #f5f5f5;
+        background-color: #f2f3f7;
     }
 
     .btn-menos.shopcart,
@@ -5187,44 +5298,57 @@ span.toastText {
 }
 
 /* ==========================================================
-   13.2 INTERACTIVO Y ANIMACIÓN DEL CARRITO 
-========================================================== */
+   13.2 INTERACTIVO Y ANIMACIÓN DEL CARRITO (.shopCart)
+   ========================================================== */
 
+/* ----------------------------------------------------------
+   [A] ANIMACIÓN DE SALIDA / CIERRE (Al remover .active)
+   Ajusta aquí tiempos, curvas y retardos cuando el carrito se cierra.
+   ---------------------------------------------------------- */
+
+/* 1. Fondo / Overlay en Salida */
 .shopCart {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
-        visibility 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
-        backdrop-filter 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
-        background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+    /* Transiciones de salida del fondo (espera a que el panel empiece a bajar) */
+    transition: all ease-out 0.5s;
 }
 
+/* 2. Contenedor del Carrito en Salida */
 .shopcartContainer {
     opacity: 0;
-    transform: translateY(1200px) scale(0.96);
-    /* Entrada desde la izquierda con leve escala */
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0.45s;
+    transform: translateY(100%) scale(0.98);
+    /* Transición de bajada del panel hacia afuera de la pantalla */
+    transition: all ease-out 0.5s;
+    transition-delay: 0.1s;
 }
 
+/* ----------------------------------------------------------
+   [B] ANIMACIÓN DE ENTRADA / APERTURA (Al agregar .active)
+   Ajusta aquí tiempos, curvas y retardos cuando el carrito se abre.
+   ---------------------------------------------------------- */
+
+/* 1. Fondo / Overlay en Entrada */
 .shopCart.active {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     backdrop-filter: blur(0px);
     background: rgba(0, 0, 0, 0);
+    /* Transiciones de entrada del fondo difuminado */
     transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
         visibility 0.35s cubic-bezier(0.16, 1, 0.3, 1),
         backdrop-filter 0.35s cubic-bezier(0.16, 1, 0.3, 1),
         background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* 2. Contenedor del Carrito en Entrada */
 .shopCart.active .shopcartContainer {
     opacity: 1;
     box-shadow: 0px -6px 16px 3px rgba(0, 0, 0, 0.65), 0px 0px 4px 2px rgba(0, 0, 0, 0.5);
     transform: translateY(0) scale(1);
+    /* Transición de subida del panel hacia la vista */
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.36s,
         opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
     transition-delay: 0.3s;
@@ -5372,7 +5496,7 @@ span.toastText {
     font-family: var(--fontTitle);
     font-size: clamp(1.8rem, 4vw, 2.1rem);
     font-weight: 800;
-    color: #03a58d;
+    color: #04b1a1;
     margin: 0;
     letter-spacing: -0.4px;
 }
@@ -5438,7 +5562,7 @@ span.toastText {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    color: var(--color-atention);
+    color: #09baa9;
     font-size: 1.45rem;
     font-weight: 500;
     display: flex;
@@ -5448,6 +5572,7 @@ span.toastText {
     border: none;
     border: 1px solid #05b68f4d;
     background-color: #05b68f24;
+    padding-bottom: 2px;
     flex-shrink: 0;
 }
 
@@ -5464,7 +5589,7 @@ span.toastText {
 }
 
 .btn-mas.product {
-    background: radial-gradient(100% 100% at 100% 0, #0ee9c8 0, #05b89d 100%);
+    background: #09baa9;
     color: white;
     -box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.2);
 }
@@ -5548,7 +5673,7 @@ span.toastText {
 
 .deliveryHighlight {
     border: 2px solid #37d644;
-    background-color: #ecfcec;
+    background-color: #f0fff4;
 }
 
 .deliveryAvailable {
@@ -5678,7 +5803,7 @@ span.toastText {
 .productSecondary {
     width: 100%;
     height: fit-content;
-    background-color: #b43d780a;
+    background-color: #f7fafc;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
@@ -5768,7 +5893,7 @@ span.toastText {
 
     .prodImageContainer {
         max-width: 100%;
-        border: 1px solid rgba(0, 0, 0, 0.05);
+        border: 0px solid rgba(0, 0, 0, 0.05);
         border-radius: 1.65rem;
         padding: 1.5rem;
         background-color: #ffffff;
@@ -5799,15 +5924,15 @@ span.toastText {
         padding: 0rem 0rem 0rem 0rem;
         overflow: hidden;
         border: 0px solid #00000036;
-        border-top: 1px solid #00000036;
-        margin-bottom: 0rem;
+        border-top: 0px solid #00000036;
+        margin-bottom: 1rem;
     }
 
     .prodNewprice {
         font-family: var(--fontTitle);
         font-size: 2.3rem;
         font-weight: 800;
-        color: #03a58d;
+        color: #04b1a1;
         margin: 0;
         letter-spacing: -0.4px;
     }
@@ -5840,11 +5965,25 @@ span.toastText {
         -moz-appearance: textfield;
     }
 
+    .cantcontrolProduct {
+        width: fit-content;
+        height: fit-content;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0rem;
+        border-radius: 3rem;
+    }
+
     .contProductDetailmaster {
         width: 100%;
         height: fit-content;
-        padding: 0rem 0.3rem;
-        margin-bottom: 1rem;
+        padding: 0rem 0rem;
+        margin-bottom: 0rem;
+        border: 1px solid #edf2f7;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #f7fafc;
     }
 
     .prodTitle {
@@ -5894,10 +6033,99 @@ span.toastText {
         background-position: center;
     }
 
+    .servdeliveryCont {
+        width: 100%;
+        height: 160px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1.15rem;
+        padding: 0rem 0rem;
+        gap: 0.8rem;
+        margin-top: 0rem;
+    }
+
+    .priceDelivery {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: gray;
+        letter-spacing: -0.4px;
+        text-align: right;
+    }
+
+    .deliveryOption {
+        position: relative;
+        width: 100%;
+        height: fit-content;
+        border-radius: 0.6rem;
+        padding: 0.9rem 0.6rem 0.6rem 0.6rem;
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        grid-template-rows: auto auto;
+        align-items: center;
+        justify-content: start;
+        gap: 0.36rem 0.65rem;
+        border: 1px solid #d2d8dd;
+        cursor: pointer;
+        transform: scale(1);
+        transition: all 0.25s ease-in-out;
+        background-color: #fff;
+    }
+
+    .deliveryOption:hover {
+        transform: scale(1.03);
+        border: 1.5px solid #37d644;
+    }
+
+    .deliveryHighlight {
+        border: 1.5px solid #37d644;
+        background-color: #f0fff4;
+    }
+
+    .deliveryHighlight .priceDelivery {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--color-text);
+        letter-spacing: -0.4px;
+        text-align: right;
+    }
+
+    .deliveryOption:hover .priceDelivery {
+        color: var(--color-text);
+    }
+
+    .deliveryServicePrice {
+        grid-column: 1 / 3;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-end;
+    }
+
     .beneficiosTextContainer {
         width: 100%;
         position: relative;
         padding: 0rem 1.1rem;
+    }
+
+    .contProductDetail {
+        width: 100%;
+        height: fit-content;
+        display: flex;
+        flex-direction: row;
+        align-items: start;
+        justify-content: space-between;
+        gap: 0.3rem;
+        padding: 0.85rem 0.65rem;
+        border-top: 0px solid #edf2f7 !important;
+        border-bottom: 1px solid #edf2f7 !important;
+    }
+
+    .contProductDetail:last-child {
+        border-bottom: 0px solid #00000036;
     }
 
     .beneficiosText {
@@ -6005,7 +6233,7 @@ span.toastText {
 /* Flechas de Navegación */
 .gallerySliderBtn {
     position: absolute;
-    top: 50%;
+    bottom: 0px;
     transform: translateY(-50%);
     width: 42px;
     height: 42px;
@@ -6021,7 +6249,7 @@ span.toastText {
     justify-content: center;
     cursor: pointer;
     z-index: 10;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.15s ease-in-out;
     outline: none;
 }
 
@@ -6037,17 +6265,17 @@ span.toastText {
 }
 
 .gallerySliderBtn.prevBtn {
-    left: 12px;
+    margin-right: 84px;
 }
 
 .gallerySliderBtn.nextBtn {
-    right: 12px;
+    margin-left: 84px;
 }
 
 /* Indicadores Estilo Apple */
 .gallerySliderIndicators {
     position: absolute;
-    bottom: 12px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -6067,6 +6295,7 @@ span.toastText {
         border-radius 0.35s cubic-bezier(0.16, 1, 0.3, 1),
         background-color 0.35s ease;
     cursor: pointer;
+    transition: all ease-in-out 0.3s;
 }
 
 .gallerySliderIndicators .indicator.active {
@@ -6504,6 +6733,7 @@ span.toastText {
     font-weight: 400;
     text-align: center;
     letter-spacing: 0.15px;
+    text-transform: lowercase;
     padding: 0.05rem 0.3rem;
     border-radius: 0.3rem;
     border-right: none;
@@ -6513,6 +6743,10 @@ span.toastText {
     transform: translateY(0rem);
     box-shadow: 0px 0px 3px rgba(0, 0, 0, 0);
     border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.productLaboratoryXl::first-letter {
+    text-transform: uppercase;
 }
 
 .spacer {
@@ -6530,6 +6764,7 @@ span.toastText {
     font-weight: 400;
     text-align: center;
     letter-spacing: 0.15px;
+    text-transform: lowercase;
     padding: 0.05rem 0.3rem;
     border-radius: 0.3rem;
     border-right: none;
@@ -6539,6 +6774,10 @@ span.toastText {
     border: 1px solid;
     border-color: transparent;
     margin-left: 0.36rem;
+}
+
+.productCategoriesXl::first-letter {
+    text-transform: uppercase;
 }
 
 .productcardTitle {
@@ -7990,15 +8229,18 @@ span.toastText {
 }
 
 .successIconContainer {
+    position: absolute;
+    top: -35px;
+    z-index: 999;
     width: 70px;
     height: 70px;
-    background-color: rgba(4, 177, 161, 0.1);
+    background-color: rgb(206 238 235);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 1.2rem;
-    animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    animation: scaleIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
 
 .successIconContainer i {
@@ -8047,6 +8289,11 @@ span.toastText {
     0% {
         transform: scale(0);
         opacity: 0;
+    }
+
+    90% {
+        transform: scale(1.05);
+        opacity: 1;
     }
 
     100% {
@@ -8109,7 +8356,6 @@ span.toastText {
     align-items: start;
     justify-items: start;
     padding: 1.2rem 0.65rem;
-    border-bottom: 1px solid #edf2f7;
     cursor: pointer;
     background: white;
     transition: background-color 0.2s;
@@ -8206,12 +8452,13 @@ span.toastText {
 
 .checkoutCardSummary {
     position: relative;
-    background: linear-gradient(180deg, #cfdeda 2%, #f0fdfa 8%);
-    padding: 1rem 1rem 0rem 1rem;
+    background: linear-gradient(180deg, #d2d3d7 1%, #f5f6f9 10%);
+    padding: 1rem 1rem 1rem 1rem;
     display: grid;
     grid-template-columns: 1fr;
     align-items: center;
-    gap: 1rem;
+    justify-items: center;
+    gap: 0rem;
     border-radius: 0 0 1rem 1rem;
 }
 
@@ -8242,21 +8489,34 @@ span.toastText {
     font-weight: 350;
 }
 
+.summaryContent {
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    cursor: pointer;
+}
+
 .btnEditStep {
-    border-top: 1px dashed #00000030 !important;
-    background: none;
+    opacity: 0;
+    display: initial;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-top: 1px solid #00000030 !important;
+    background: #21d073c7;
+    backdrop-filter: blur(1px);
     border: none;
-    color: #04b1a1;
+    color: white;
     font-weight: bold;
     font-size: 1rem;
     cursor: pointer;
-    padding: 0.6rem 0.9rem;
     border-radius: 0rem;
-    transition: all 0.2s;
+    transition: all ease-in-out 0.36s;
 }
 
-.btnEditStep:hover {
-    background-color: rgba(4, 177, 161, 0.08);
+.checkoutCardSummary:hover .btnEditStep {
+    display: initial;
+    opacity: 1;
 }
 
 .sectionInstructions {
@@ -9334,6 +9594,8 @@ span.toastText {
 
 .summaryValuesBox {
     background-color: #f7fafc !important;
+    transform: scale(1);
+    transition: all ease-out 0.3s;
 }
 
 .summaryValuesBox h3 {
@@ -9431,6 +9693,27 @@ span.toastText {
     transform: translateY(0);
 }
 
+.summaryValuesBox:has(.btnCheckoutSubmit:not(.disabled)) {
+    transform: scale(1.05);
+    border: 1px solid #06b1a17d !important;
+    box-shadow: 0px 0px 12px 1px #009688;
+    animation: pulseShadow 2s ease-in-out infinite;
+}
+
+@keyframes pulseShadow {
+    0% {
+        box-shadow: 0px 0px 12px 0px #009688;
+    }
+
+    50% {
+        box-shadow: 0px 0px 22px 2px #009688;
+    }
+
+    100% {
+        box-shadow: 0px 0px 12px 0px #009688;
+    }
+}
+
 .btnCheckoutSubmit.disabled {
     background-color: #fe45461f;
     border: 1px solid #ff000021;
@@ -9445,13 +9728,13 @@ span.toastText {
     font-size: 0.86rem;
     font-weight: 500;
     color: #718096;
-    text-align: center;
+    text-align: left;
     margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 1rem;
     display: grid;
     grid-template-columns: auto 1fr;
     justify-content: center;
-    align-items: center;
+    align-items: start;
     gap: 0.4rem;
 }
 
@@ -9485,14 +9768,22 @@ span.toastText {
     font-family: var(--fontPrimary);
 }
 
+.navBarSimple {
+    padding-top: 100px !important;
+}
+
 .successCardContainer {
     position: relative;
     background-color: white;
     border-radius: 1rem;
-    padding: 1rem;
+    padding: 4rem 0.5rem 1rem 0.5rem;
     box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.5);
     text-align: center;
     width: 100%;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    margin-top: 2rem;
     animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
 
@@ -9508,12 +9799,14 @@ span.toastText {
     background-position: center center;
     background-repeat: no-repeat;
     background-color: rgba(255, 0, 0, 0.705);
+    filter: grayscale(1);
+    opacity: 0.5;
 }
 
 .successCardContainer .successIconContainer {
-    width: 80px;
-    height: 80px;
-    background-color: rgb(4 177 161 / 23%);
+    width: 90px;
+    height: 90px;
+    background-color: rgb(194, 234, 230);
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
@@ -9529,7 +9822,7 @@ span.toastText {
 
 .successMainTitle {
     font-family: var(--fontTitle);
-    font-size: 2.2rem;
+    font-size: 2.3rem;
     letter-spacing: -0.4px;
     font-weight: 900;
     color: #242c39;
@@ -9547,10 +9840,10 @@ span.toastText {
 }
 
 .successOrderInfoBox {
-    background-color: whitesmoke;
+    position: relative;
+    background-color: #f5f6f9;
     border-radius: 1.2rem;
-    padding: 1.6rem 1.6rem;
-    border-top: 4px solid #04b1a1;
+    padding: 1.6rem 1rem;
     text-align: left;
     margin-bottom: 1rem;
     margin-top: 1rem;
@@ -9559,7 +9852,7 @@ span.toastText {
 .orderNumberLabel {
     font-size: 0.95rem;
     font-weight: 800;
-    color: #718096;
+    color: #242c39;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin: 0;
@@ -9568,7 +9861,7 @@ span.toastText {
 .orderNumberValue {
     font-size: 2rem;
     font-weight: 900;
-    color: #04b1a1;
+    color: #06b1a1;
     margin: 0.2rem 0 1.2rem 0;
     line-height: 1;
 }
@@ -9577,17 +9870,19 @@ span.toastText {
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
+    border-top: 1px solid #00000021;
+    padding-top: 1rem;
 }
 
 .infoDetailRow {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1rem;
-    align-items: flex-start;
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    gap: 0.55rem;
 }
 
 .infoDetailRow i {
-    font-size: 1.4rem;
+    font-size: 1.6rem;
     color: #718096;
     margin-top: 0.15rem;
     line-height: 1;
@@ -9602,15 +9897,28 @@ span.toastText {
 .infoDetailRow strong {
     display: block;
     font-size: 0.85rem;
-    color: #718096;
+    color: #242c39;
     text-transform: uppercase;
     margin-bottom: 0.15rem;
     letter-spacing: 0.5px;
 }
 
+#successDeliveryType {
+    width: fit-content;
+    font-weight: 400;
+    background: #ff000030;
+    padding: 0.3rem 0.9rem;
+    border-radius: 3rem;
+    font-size: 0.85rem;
+    color: #e40000;
+    border: 1px solid #e300002b;
+    margin: 0.2rem 0 0 0;
+}
+
+#successClient,
 .detailSubText {
-    font-size: 0.95rem;
-    color: #718096;
+    font-size: 1.06rem;
+    color: #2d3748;
     margin: 0.2rem 0 0 0;
 }
 
@@ -9618,38 +9926,44 @@ span.toastText {
     font-size: 1.15rem;
     line-height: 1;
     font-weight: bold;
+    letter-spacing: -0.4px;
     color: #dd6b20;
     margin: 0;
 }
 
 .timeValueHighlight.pickup {
-    color: #38a169;
+    color: #16bc24;
 }
 
 .successNoticeBox {
-    background-color: #dfeeff;
+    background-color: transparent;
     border-radius: 1rem;
-    border: 1px solid #007cfe1f;
+    border: 1px solid #f5f6f9;
     padding: 1.2rem 1.5rem;
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 1rem;
-    align-items: start;
+    align-items: center;
     text-align: left;
     margin-bottom: 1.5rem;
 }
 
 .successNoticeBox i {
     font-size: 2.2rem;
-    color: #007cfe;
+    color: #3798fe;
     line-height: 1;
 }
 
 .successNoticeBox p {
-    font-size: 1.05rem;
-    color: #2d3748;
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.1;
+    color: #596578;
     margin: 0;
-    line-height: 1.4;
+}
+
+.successActions {
+    width: 100%;
 }
 
 .btnSuccessHome {
@@ -9987,9 +10301,9 @@ span.toastText {
         font-size: 1.15rem;
         color: #4a5568;
         cursor: pointer;
-        padding: 0.56rem 0.66rem;
+        padding: 0.56rem 0.8rem;
         border-radius: 0rem;
-        border-bottom: 1px solid #00000014;
+        border-top: 1px solid #00000014;
         transition: all 0.2s;
     }
 
@@ -10005,8 +10319,8 @@ span.toastText {
     .checkoutBentoBox {
         background-color: white;
         border-radius: 1rem;
-        padding: 0.65rem 0rem;
-        box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.36);
+        padding: 0.65rem 0rem 0rem 0rem;
+        box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.15);
         border: none !important;
     }
 
@@ -10019,7 +10333,7 @@ span.toastText {
     }
 
     .checkoutCardHeader {
-        padding: 1rem 0.65rem;
+        padding: 0.65rem 0.65rem 1rem 0.65rem;
     }
 
     .checkoutCardHeader h2 {
@@ -10202,6 +10516,25 @@ span.toastText {
         width: 100%;
         padding: 1rem 2rem;
     }
+
+    .successOrderInfoBox {
+        position: relative;
+        width: 100%;
+        background-color: #f5f6f9;
+        border-radius: 2rem;
+        padding: 1.6rem 2rem;
+        text-align: left;
+        margin-bottom: 1rem;
+        margin-top: 1rem;
+    }
+
+    .infoDetailRow {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1rem;
+        align-items: start;
+        text-align: start;
+    }
 }
 
 /* ==========================================================
@@ -10269,28 +10602,35 @@ span.toastText {
 @media screen and (min-width: 1100px) {
 
     .checkoutGrid {
-        grid-template-columns: 1fr 380px;
-        gap: 1rem;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
         align-items: start;
     }
 
     .checkoutCard.active {
         box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.36);
         border: 4px solid white;
-        grid-row: 1 / 6;
+        grid-row: 2 / 3;
+        grid-column: 1 / 5;
+    }
+
+    .checkoutCard.active .checkoutCardHeader h2 {
+        font-size: 1.65rem;
     }
 
     .checkoutStepsColumn {
         height: fit-content;
         grid-column: 1 / 2;
         display: grid;
-        grid-template-columns: 2fr 1fr;
-        grid-template-rows: auto auto auto auto 1fr;
+        grid-template-rows: auto 1fr;
+        grid-template-columns: auto auto auto auto;
         gap: 0rem 1rem;
     }
 
     .checkoutCardHeader h2 {
-        font-size: 1.35rem;
+        grid-column: 1 / 3;
+        grid-row: 2 / 3;
+        font-size: 1.26rem;
     }
 
     .cardStatusCheck {
@@ -10298,27 +10638,37 @@ span.toastText {
     }
 
     .checkoutCardSummary {
-        padding: 0.65rem 0.65rem 0rem 0.65rem;
+        padding: 0.65rem 0.65rem 0.65rem 0.65rem;
         gap: 0.5rem;
     }
 
+    .summaryTitle {
+        font-size: 0.86rem;
+        line-height: 0.9;
+        font-weight: bold;
+        color: #099d8f;
+        margin: 0;
+        letter-spacing: -0.4px;
+        margin-bottom: 0.3rem;
+    }
+
     .summaryDetails {
-        font-size: 1rem;
+        font-size: 0.9rem;
         color: #282e3a;
         line-height: 1.1;
-        font-weight: 450;
+        font-weight: 500;
     }
 
     .subSectionTitle {
-        font-size: 1.25rem;
-        font-weight: bold;
+        font-size: 1.86rem;
+        font-weight: 800;
         letter-spacing: -0.4px;
+        color: #06a7b1;
+        margin: 0rem 0rem 0rem 0rem;
+        text-align: left;
         line-height: 1;
-        color: #2d3748;
-        margin: 0rem 0rem 1rem 0rem;
-        text-align: center;
-        border-bottom: 1px solid #00000029;
-        padding-bottom: 0.85rem;
+        border-bottom: 0px solid #00000029;
+        padding-bottom: 0rem;
     }
 
     .benefitAction {
@@ -10344,6 +10694,212 @@ span.toastText {
         border-radius: 1rem 1rem 2rem 1rem;
         background: linear-gradient(135deg, #03a194 1%, #04bfae 10%, #04bfae 90%, #03a194 99%);
     }
+
+    .cardStepBadge {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+        width: 34px;
+        height: 34px;
+        font-size: 1.15rem;
+    }
+
+    .checkoutCardTitle {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 0.6rem 1rem;
+    }
+
+    .benefitsList {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .couponSection {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        grid-template-rows: auto auto;
+        align-items: start;
+        justify-items: center;
+        gap: 0rem 2rem;
+        background-color: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.2rem 1.2rem;
+        border: none;
+        box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.036);
+    }
+
+    .feedbackMessage {
+        display: none;
+        grid-column: 1 / 3;
+        width: 100%;
+        text-align: center;
+    }
+
+    .feedbackMessage.error {
+        display: initial;
+    }
+
+    .feedbackMessage.success {
+        display: initial;
+    }
+
+    .loginCouponGroup {
+        padding: 0rem 0rem;
+        border: none;
+    }
+
+    .shippingOptionsGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .subSection {
+        width: 100%;
+        background: white;
+        padding: 1.16rem 1.16rem;
+        border-radius: 1rem;
+        box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.076);
+    }
+
+    .addressesList,
+    .storesList {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin-bottom: 0rem;
+        margin-top: 1rem;
+    }
+
+    .checkoutProductsList {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+
+    .checkoutProductRow {
+        border: none;
+        border-radius: 1.5rem;
+        padding: 1rem 1.16rem 0.5rem 1.16rem;
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 2rem;
+        position: relative;
+        background-color: white;
+        box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.086);
+    }
+
+    .checkoutProductImg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .priceContainer {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .priceSubtotal {
+        font-size: 1.65rem;
+    }
+
+    .qtyControls {
+        height: fit-content;
+    }
+
+    .paymentMethodsGrid {
+        width: 100%;
+        grid-template-rows: auto auto;
+        gap: 1.15rem;
+    }
+
+    .securedMessage {
+        width: 90%;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #4b5564;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        justify-items: start;
+        gap: 1rem;
+        margin: 2rem 0 0 0;
+    }
+
+    .securedMessage i {
+        color: #4ba9e0;
+        font-size: 1.45rem;
+        padding-right: 0.4rem;
+        border-right: 0px solid #00000075;
+    }
+
+    .successCardContainer {
+        position: relative;
+        background-color: white;
+        border-radius: 1rem;
+        padding: 4rem 2rem 2rem 2rem;
+        box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        width: 100%;
+        display: grid;
+        align-items: center;
+        justify-items: center;
+        margin-top: 2rem;
+        animation: scaleIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    .belenLogo {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: url(static/icons/logoFb.svg);
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-color: rgba(255, 0, 0, 0.705);
+        filter: grayscale(1);
+        opacity: 0.35;
+    }
+
+    .btnSuccessHome {
+        width: 100%;
+        background-color: #06b1a1;
+        color: white;
+        font-weight: 800;
+        padding: 1.2rem 1.6rem;
+        border-radius: 0.8rem;
+        text-decoration: none;
+        font-size: 1.2rem;
+        line-height: 0.9;
+        text-align: left;
+        display: inline-grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        justify-content: center;
+        gap: 1.1rem;
+        transition: background-color 0.2s, transform 0.2s;
+        box-shadow: 0 4px 8px rgb(6 111 101);
+    }
+
+    .orderSummaryDetails {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        border-top: 1px solid #00000021;
+        padding-top: 1rem;
+    }
+
 }
 
 /* ==========================================================================
@@ -10578,19 +11134,29 @@ span.toastText {
 }
 
 .searchSuggestBrand {
+    display: inline-block;
+    text-transform: lowercase;
     font-size: .8rem;
     color: rgba(25, 23, 28, 0.9);
 }
 
+.searchSuggestBrand::first-letter {
+    text-transform: uppercase;
+}
+
 .searchSuggestPricing {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: .1rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    place-items: center;
+    justify-items: end;
+    gap: 0.1rem;
     min-width: 5.5rem;
 }
 
 .searchSuggestOldPrice {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
     font-size: .78rem;
     font-weight: 500;
     color: rgba(25, 23, 28, .45);
@@ -10598,21 +11164,20 @@ span.toastText {
     line-height: 1.1;
 }
 
-.searchSuggestOfferRow {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-}
-
 .searchSuggestPrice {
-    font-size: 1.05rem;
-    font-weight: 750;
+    grid-column: 1 / 3;
+    grid-row: 2 / 3;
+    font-size: 1.26rem;
+    font-weight: 600;
+    letter-spacing: -0.2px;
     color: #00A36C;
     white-space: nowrap;
     line-height: 1.1;
 }
 
 .searchSuggestDiscount {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;

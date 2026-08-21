@@ -434,7 +434,7 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
 
         if (allValid) {
             submitBtn.classList.remove('disabled');
-            submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pagar Seguro con ${methodText}</span>`;
+            submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pago Seguro con ${methodText}</span>`;
         } else {
             submitBtn.classList.add('disabled');
             submitBtn.innerHTML = `<i class="bi bi-credit-card-2-back-fill"></i> <span>Ingresa los datos requeridos</span>`;
@@ -442,7 +442,7 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
     }
 
     // Cambia el paso activo del acordeón
-    function setActiveStep(stepNumber) {
+    function setActiveStep(stepNumber, preventScroll = false) {
         // Al seleccionar un paso activo, establecemos el progreso alcanzado
         maxConfirmedStep = Math.max(maxConfirmedStep, stepNumber - 1);
 
@@ -464,12 +464,14 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
             targetCard.classList.add('active');
 
             // Scroll suave usando el motor físico (tanto móvil como desktop si es necesario enfocar)
-            setTimeout(() => {
-                const navBar = document.querySelector('.navBar');
-                const navOffset = navBar ? navBar.offsetHeight : 80;
-                const cardTop = targetCard.offsetTop - navOffset;
-                window.dispatchEvent(new CustomEvent('scrollPhysicsTo', { detail: { y: cardTop } }));
-            }, 150);
+            if (!preventScroll) {
+                setTimeout(() => {
+                    const navBar = document.querySelector('.navBar');
+                    const navOffset = navBar ? navBar.offsetHeight : 80;
+                    const cardTop = targetCard.offsetTop - navOffset;
+                    window.dispatchEvent(new CustomEvent('scrollPhysicsTo', { detail: { y: cardTop } }));
+                }, 150);
+            }
         }
 
         recalculateValues();
@@ -1001,7 +1003,7 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
                         ? err.message
                         : 'No se pudo iniciar el pago. Intenta nuevamente.';
                 submitBtn.classList.remove('disabled');
-                submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pagar Seguro</span>`;
+                submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pago Seguro</span>`;
                 if (mobileStickyBtn) {
                     mobileStickyBtn.classList.remove('disabled');
                     mobileStickyBtn.innerHTML = `Confirmar y Pagar <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>`;
@@ -1031,7 +1033,7 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
     }
 
     // Inicializar valores de la compra al arrancar la pantalla
-    setActiveStep(1);
+    setActiveStep(1, true);
 
     window.addEventListener('belen:checkout-recalc', recalculateValues);
     // Primera pasada por si el carrito React ya pintó filas

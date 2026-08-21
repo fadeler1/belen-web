@@ -42,16 +42,14 @@
     </nav>
 
     <!-- Contenedor Maestro del Motor Físico de Scroll -->
-    <main id="physicsRoot" class="physicsRoot">
-        <div id="physicsTrack" class="physicsTrack">
+    <main id="physicsRoot" class="physicsRoot" data-no-snap="true">
+        <div id="physicsTrack" class="physicsTrack navBarSimple">
 
             <!-- Sección de Éxito envuelta en snapModule para interacción con el motor de scroll -->
             <div class="snapModule successStepSection">
                 <!-- SUCCESS MAIN LAYOUT -->
                 <div class="successMainContainer">
                     <div class="successCardContainer">
-
-                        <div class="belenLogo"></div>
 
                         <!-- CHECKMARK CIRCLE ANIMATED -->
                         <div class="successIconContainer">
@@ -63,6 +61,9 @@
 
                         <!-- DETALLES DE LA ORDEN DE COMPRA -->
                         <div class="successOrderInfoBox">
+
+                            <div class="belenLogo"></div>
+
                             <p class="orderNumberLabel">Número de tu pedido:</p>
                             <p class="orderNumberValue" id="successOrderNumber">#FB-489025</p>
 
@@ -99,7 +100,7 @@
 
                         <!-- MENSAJE RECONFORTANTE ACCESIBLE -->
                         <div class="successNoticeBox">
-                            <i class="bi bi-envelope-check-fill"></i>
+                            <i class="bi bi-envelope-paper-fill"></i>
                             <p>Te hemos enviado tu boleta electrónica y el comprobante de pago detallado a tu correo
                                 electrónico
                                 registrado.</p>

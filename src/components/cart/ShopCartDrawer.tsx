@@ -15,7 +15,7 @@ export default function ShopCartDrawer() {
             Tus Compras<span className="break"> en Belén</span>
           </p>
           <button className="shopcartClose" type="button">
-            Cerrar X
+            Cerrar <i className="bi bi-x-circle shopcartCloseIcon" aria-hidden="true" />
           </button>
           <p className="captionLead shopcartLeadmaster">
             Tienes{" "}

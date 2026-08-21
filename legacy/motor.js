@@ -15,12 +15,36 @@ const engineConfig = {
     freeScrollTolerance: 100     // 180px - Tolerancia central en módulos altos para desactivar el snap
 };
 
+// Desactivar restauración automática de scroll nativo para evitar interferencias
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
 // ==========================================================================
 // MOTOR FÍSICO HÍBRIDO CON SPRING PHYSICS
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('physicsRoot');
     const track = document.getElementById('physicsTrack');
+
+    const disablePhysics = !root || !track || root.getAttribute('data-no-motor') === 'true';
+
+    if (disablePhysics) {
+        if (root) {
+            root.style.overflow = 'auto';
+            root.style.position = 'static';
+            root.style.height = 'auto';
+        }
+        if (track) {
+            track.style.position = 'static';
+            track.style.transform = 'none';
+        }
+        document.body.style.overflow = '';
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'auto';
+        }
+        console.log("Motor físico de scroll desactivado en esta página.");
+    }
 
     let currentY = 0;                  // Posición visual suavizada en pantalla
     let targetY = 0;                   // Posición física de destino
@@ -43,10 +67,27 @@ document.addEventListener('DOMContentLoaded', () => {
     let wheelTimeout = null;           // Control de inercia de rueda
     let isCoasting = false;            // ¿En estado de vuelo libre inercial?
 
+    let isLoopActive = false;          // Estado de activación del bucle de físicas
+    let animationFrameId = null;       // ID de requestAnimationFrame para control de ciclo
+    const disableSnap = root ? (root.hasAttribute('data-no-snap') || root.getAttribute('data-no-snap') === 'true') : false;
+
+    let lastFrameTime = 0;             // Último timestamp en physicsLoop para delta time
+    let isPhysicsSuspended = false;    // Control de suspensión del motor físico (modales, etc.)
+
+    function startPhysicsLoop() {
+        if (disablePhysics || isPhysicsSuspended) return;
+        if (!isLoopActive) {
+            isLoopActive = true;
+            lastFrameTime = performance.now();
+            animationFrameId = requestAnimationFrame(physicsLoop);
+        }
+    }
+
     // ----------------------------------------------------------------------
     // CÁLCULO DINÁMICO DE MÉTRICAS Y POZOS DE GRAVEDAD (CON FUSIÓN LÓGICA)
     // ----------------------------------------------------------------------
     function calculateMetrics() {
+        if (disablePhysics) return;
         const navBar = document.querySelector('.navBar');
         navOffset = navBar ? navBar.offsetHeight : 0;
         maxScroll = track.offsetHeight - window.innerHeight;
@@ -106,17 +147,29 @@ document.addEventListener('DOMContentLoaded', () => {
         gravityWells = newWells.filter((well, idx, arr) => {
             return idx === 0 || Math.abs(well - arr[idx - 1]) > 2;
         });
+        startPhysicsLoop();
     }
 
-    calculateMetrics();
-    window.addEventListener('resize', calculateMetrics);
-    window.addEventListener('load', calculateMetrics);
-    window.addEventListener('scrollPhysicsTo', (e) => {
-        if (e.detail && typeof e.detail.y === 'number') {
-            targetY = Math.max(0, Math.min(e.detail.y, maxScroll));
-            activeSpringTarget = targetY; // Forzar resorte
-        }
-    });
+    let resizeTimeout = null;
+    function debouncedResize() {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            calculateMetrics();
+        }, 100);
+    }
+
+    if (!disablePhysics) {
+        calculateMetrics();
+        window.addEventListener('resize', debouncedResize);
+        window.addEventListener('load', calculateMetrics);
+        window.addEventListener('scrollPhysicsTo', (e) => {
+            if (e.detail && typeof e.detail.y === 'number') {
+                targetY = Math.max(0, Math.min(e.detail.y, maxScroll));
+                activeSpringTarget = targetY; // Forzar resorte
+                startPhysicsLoop();
+            }
+        });
+    }
 
     // ----------------------------------------------------------------------
     // EVALUACIÓN DE ZONAS LIBRES (FREE-SCROLL ZONES CON FUSIÓN LÓGICA)
@@ -243,140 +296,169 @@ document.addEventListener('DOMContentLoaded', () => {
                 activeSpringTarget = getClosestWell(targetY);
             }
         }
+        startPhysicsLoop();
     }
 
     // ----------------------------------------------------------------------
     // MANEJADORES DE EVENTOS TÁCTILES
     // ----------------------------------------------------------------------
-    root.addEventListener('touchstart', (e) => {
-        isDragging = true;
-        isCoasting = false;
-        activeSpringTarget = null; // Detener cualquier snap activo
+    if (!disablePhysics) {
+        root.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            isCoasting = false;
+            activeSpringTarget = null; // Detener cualquier snap activo
 
-        startY = e.touches[0].clientY;
-        startX = e.touches[0].clientX;
-        lastY = startY;
-        lastTimestamp = performance.now();
-        velocityY = 0;
-        dragStartY = currentY;
-    }, { passive: false });
+            startY = e.touches[0].clientY;
+            startX = e.touches[0].clientX;
+            lastY = startY;
+            lastTimestamp = performance.now();
+            velocityY = 0;
+            dragStartY = currentY;
+            startPhysicsLoop();
+        }, { passive: false });
 
-    root.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
+        root.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
 
-        const currentTouchX = e.touches[0].clientX;
-        const currentTouchY = e.touches[0].clientY;
-        const deltaX = currentTouchX - startX;
-        const deltaY = currentTouchY - lastY;
-        const totalDeltaY = currentTouchY - startY;
+            const currentTouchX = e.touches[0].clientX;
+            const currentTouchY = e.touches[0].clientY;
+            const deltaX = currentTouchX - startX;
+            const deltaY = currentTouchY - lastY;
+            const totalDeltaY = currentTouchY - startY;
 
-        // Tolerancia horizontal para respetar gestos deslizantes del Hero Slider
-        if (Math.abs(deltaX) > Math.abs(totalDeltaY) && Math.abs(deltaX) > 10) {
-            isDragging = false;
-            return;
-        }
+            // Tolerancia horizontal para respetar gestos deslizantes del Hero Slider
+            if (Math.abs(deltaX) > Math.abs(totalDeltaY) && Math.abs(deltaX) > 10) {
+                isDragging = false;
+                return;
+            }
 
-        e.preventDefault();
+            e.preventDefault();
 
-        const currentTimestamp = performance.now();
-        const deltaTime = currentTimestamp - lastTimestamp;
+            const currentTimestamp = performance.now();
+            const deltaTime = currentTimestamp - lastTimestamp;
 
-        targetY -= deltaY;
+            targetY -= deltaY;
 
-        // Efecto liga (rubber-banding) controlado en extremos superiores/inferiores
-        if (targetY < 0) targetY = targetY * 0.5;
-        if (targetY > maxScroll) targetY = maxScroll + ((targetY - maxScroll) * 0.5);
+            // Efecto liga (rubber-banding) controlado en extremos superiores/inferiores
+            if (targetY < 0) targetY = targetY * 0.5;
+            if (targetY > maxScroll) targetY = maxScroll + ((targetY - maxScroll) * 0.5);
 
-        if (deltaTime > 0) {
-            velocityY = -deltaY / deltaTime;
-            if (velocityY > engineConfig.maxVelocity) velocityY = engineConfig.maxVelocity;
-            if (velocityY < -engineConfig.maxVelocity) velocityY = -engineConfig.maxVelocity;
-        }
+            if (deltaTime > 0) {
+                velocityY = -deltaY / deltaTime;
+                if (velocityY > engineConfig.maxVelocity) velocityY = engineConfig.maxVelocity;
+                if (velocityY < -engineConfig.maxVelocity) velocityY = -engineConfig.maxVelocity;
+            }
 
-        lastY = currentTouchY;
-        lastTimestamp = currentTimestamp;
-    }, { passive: false });
+            lastY = currentTouchY;
+            lastTimestamp = currentTimestamp;
+            startPhysicsLoop();
+        }, { passive: false });
 
-    root.addEventListener('touchend', () => {
-        if (isDragging) handleDragEnd();
-    });
+        root.addEventListener('touchend', () => {
+            if (isDragging) handleDragEnd();
+        });
 
-    // ----------------------------------------------------------------------
-    // MANEJADORES DE EVENTOS DE MOUSE
-    // ----------------------------------------------------------------------
-    root.addEventListener('mousedown', (e) => {
-        isMouseDragging = true;
-        isDragging = true;
-        isCoasting = false;
-        activeSpringTarget = null;
+        // ----------------------------------------------------------------------
+        // MANEJADORES DE EVENTOS DE MOUSE
+        // ----------------------------------------------------------------------
+        root.addEventListener('mousedown', (e) => {
+            isMouseDragging = true;
+            isDragging = true;
+            isCoasting = false;
+            activeSpringTarget = null;
 
-        startY = e.clientY;
-        lastY = startY;
-        lastTimestamp = performance.now();
-        velocityY = 0;
-        dragStartY = currentY;
-    });
+            startY = e.clientY;
+            lastY = startY;
+            lastTimestamp = performance.now();
+            velocityY = 0;
+            dragStartY = currentY;
+            startPhysicsLoop();
+        });
 
-    window.addEventListener('mousemove', (e) => {
-        if (!isMouseDragging) return;
-        e.preventDefault();
+        window.addEventListener('mousemove', (e) => {
+            if (!isMouseDragging) return;
+            e.preventDefault();
 
-        const currentMouseY = e.clientY;
-        const currentTimestamp = performance.now();
-        const deltaY = currentMouseY - lastY;
-        const deltaTime = currentTimestamp - lastTimestamp;
+            const currentMouseY = e.clientY;
+            const currentTimestamp = performance.now();
+            const deltaY = currentMouseY - lastY;
+            const deltaTime = currentTimestamp - lastTimestamp;
 
-        targetY -= deltaY;
+            targetY -= deltaY;
 
-        if (targetY < 0) targetY = targetY * 0.5;
-        if (targetY > maxScroll) targetY = maxScroll + ((targetY - maxScroll) * 0.5);
+            if (targetY < 0) targetY = targetY * 0.5;
+            if (targetY > maxScroll) targetY = maxScroll + ((targetY - maxScroll) * 0.5);
 
-        if (deltaTime > 0) {
-            velocityY = -deltaY / deltaTime;
-            if (velocityY > engineConfig.maxVelocity) velocityY = engineConfig.maxVelocity;
-            if (velocityY < -engineConfig.maxVelocity) velocityY = -engineConfig.maxVelocity;
-        }
+            if (deltaTime > 0) {
+                velocityY = -deltaY / deltaTime;
+                if (velocityY > engineConfig.maxVelocity) velocityY = engineConfig.maxVelocity;
+                if (velocityY < -engineConfig.maxVelocity) velocityY = -engineConfig.maxVelocity;
+            }
 
-        lastY = currentMouseY;
-        lastTimestamp = currentTimestamp;
-    });
+            lastY = currentMouseY;
+            lastTimestamp = currentTimestamp;
+            startPhysicsLoop();
+        });
 
-    window.addEventListener('mouseup', () => {
-        if (isMouseDragging) handleDragEnd();
-    });
+        window.addEventListener('mouseup', () => {
+            if (isMouseDragging) handleDragEnd();
+        });
 
-    // ----------------------------------------------------------------------
-    // MANEJADOR DE RUEDA DE RATÓN (WHEEL GLIDE)
-    // ----------------------------------------------------------------------
-    root.addEventListener('wheel', (e) => {
-        e.preventDefault();
+        // ----------------------------------------------------------------------
+        // MANEJADOR DE RUEDA DE RATÓN (WHEEL GLIDE)
+        // ----------------------------------------------------------------------
+        root.addEventListener('wheel', (e) => {
+            e.preventDefault();
 
-        activeSpringTarget = null;
-        isCoasting = false;
-        isWheeling = true;
+            activeSpringTarget = null;
+            isCoasting = false;
+            isWheeling = true;
 
-        targetY += e.deltaY;
+            targetY += e.deltaY;
 
-        if (targetY < 0) targetY = 0;
-        if (targetY > maxScroll) targetY = maxScroll;
+            if (targetY < 0) targetY = 0;
+            if (targetY > maxScroll) targetY = maxScroll;
 
-        clearTimeout(wheelTimeout);
-        wheelTimeout = setTimeout(() => {
-            isWheeling = false;
-        }, engineConfig.mouseWheelTimeout);
-    }, { passive: false });
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                isWheeling = false;
+            }, engineConfig.mouseWheelTimeout);
+
+            startPhysicsLoop();
+        }, { passive: false });
+    }
 
     // ----------------------------------------------------------------------
     // BUCLE DE INTEGRACIÓN FÍSICA CONSTANTE (SPRING PHYSICS LOOP)
     // ----------------------------------------------------------------------
     function physicsLoop(currentTime) {
+        if (!track) return;
+        if (isPhysicsSuspended) {
+            isLoopActive = false;
+            animationFrameId = null;
+            return;
+        }
+
+        // Si es el primer frame después de despertar, inicializar lastFrameTime
+        if (!lastFrameTime) {
+            lastFrameTime = currentTime || performance.now();
+        }
+
+        const now = currentTime || performance.now();
+        const deltaTime = Math.min(now - lastFrameTime, 100); // Clampear a 100ms máx para evitar saltos gigantescos por lag
+        lastFrameTime = now;
+
+        const dt = deltaTime / 16.67; // Factor de escala con base en 60fps (16.67ms)
+        let needsMoreFrames = false;
+
         if (isDragging) {
             // Modo interactivo: el renderizador visual sigue al dedo/cursor con fricción
-            currentY += (targetY - currentY) * engineConfig.dragFriction;
+            currentY += (targetY - currentY) * (1 - Math.pow(1 - engineConfig.dragFriction, dt));
+            needsMoreFrames = true;
         } else {
             // Vuelo libre y fuerzas de Gravedad / Resorte magnético
-            targetY += velocityY * 16;
-            velocityY *= engineConfig.flightFriction;
+            targetY += velocityY * deltaTime;
+            velocityY *= Math.pow(engineConfig.flightFriction, dt);
 
             // Clampeo absoluto fuera de límites
             if (targetY < 0) {
@@ -398,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (activeSpringTarget !== null) {
                 springTarget = activeSpringTarget;
-            } else if (!inFreeScroll && !isWheeling) {
+            } else if (!disableSnap && !inFreeScroll && !isWheeling) {
                 // Atrapar solo si la inercia del scroll es baja
                 if (speed < 0.8) {
                     springTarget = getClosestWell(targetY);
@@ -408,7 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Aplicación del sistema de amortiguación magnética (Spring System)
             if (springTarget !== null) {
                 const springForce = (springTarget - targetY) * engineConfig.springStiffness;
-                velocityY += springForce;
+                velocityY += springForce * dt;
 
                 // Anclaje milimétrico final al estabilizarse
                 if (Math.abs(targetY - springTarget) < 0.5 && speed < 0.01) {
@@ -419,11 +501,31 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Suavizado visual butter-smooth
-            currentY += (targetY - currentY) * engineConfig.renderSmoothing;
+            currentY += (targetY - currentY) * (1 - Math.pow(1 - engineConfig.renderSmoothing, dt));
+
+            // Verificar si el movimiento aún es significativo
+            const diff = Math.abs(targetY - currentY);
+            const isMoving = speed > 0.001 || diff > 0.01;
+
+            if (isMoving || isWheeling || isCoasting || activeSpringTarget !== null) {
+                needsMoreFrames = true;
+            } else {
+                // Estabilización absoluta final en reposo
+                currentY = targetY;
+                velocityY = 0;
+                isCoasting = false;
+            }
         }
 
         track.style.transform = `translateY(${-currentY}px)`;
-        requestAnimationFrame(physicsLoop);
+
+        if (needsMoreFrames) {
+            animationFrameId = requestAnimationFrame(physicsLoop);
+        } else {
+            isLoopActive = false;
+            animationFrameId = null;
+            lastFrameTime = 0; // reset
+        }
     }
 
     // ==========================================================================
@@ -617,6 +719,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================================================
+    // SELECTOR DE OPCIONES DE ENTREGA (.servdeliveryCont -> .deliveryOption)
+    // ==========================================================================
+    document.addEventListener('click', (e) => {
+        const option = e.target.closest('.servdeliveryCont .deliveryOption');
+        if (!option) return;
+
+        const container = option.closest('.servdeliveryCont');
+        if (!container) return;
+
+        container.querySelectorAll('.deliveryOption').forEach(el => el.classList.remove('deliveryHighlight'));
+        option.classList.add('deliveryHighlight');
+    });
+
+    // ==========================================================================
     // CONTROLADOR DEL CARRITO DE COMPRAS (.shopCart) - DELEGACIÓN TÁCTIL
     // ==========================================================================
     const shopCart = document.querySelector('.shopCart');
@@ -626,6 +742,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (shopCart) {
             shopCart.classList.add('active');
             document.body.style.overflow = 'hidden'; // Bloquear el scroll de físicas del cuerpo si está abierto
+            isPhysicsSuspended = true;
+            velocityY = 0; // Detener inercia inmediatamente
         }
     }
 
@@ -633,6 +751,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (shopCart) {
             shopCart.classList.remove('active');
             document.body.style.overflow = ''; // Restaurar scroll
+            isPhysicsSuspended = false;
+            startPhysicsLoop();
         }
     }
 
@@ -713,6 +833,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setLoginSlide(0);
             loginModule.classList.add('active');
             document.body.style.overflow = 'hidden';
+            isPhysicsSuspended = true;
+            velocityY = 0; // Detener inercia inmediatamente
         }
     }
 
@@ -720,6 +842,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (loginModule) {
             loginModule.classList.remove('active');
             document.body.style.overflow = '';
+            isPhysicsSuspended = false;
+            startPhysicsLoop();
             setTimeout(() => {
                 setLoginSlide(0);
                 const loginForm = document.getElementById('loginForm');
@@ -1053,10 +1177,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                         </div>
                                         <div class="searchSuggestPricing">
                                             <span class="searchSuggestOldPrice">$${item.listPrice.toLocaleString('es-CL')}</span>
-                                            <div class="searchSuggestOfferRow">
-                                                <span class="searchSuggestPrice">$${item.price.toLocaleString('es-CL')}</span>
-                                                <span class="searchSuggestDiscount">-${item.discount}%</span>
-                                            </div>
+                                            <span class="searchSuggestPrice">$${item.price.toLocaleString('es-CL')}</span>
+                                            <span class="searchSuggestDiscount">-${item.discount}%</span>
                                         </div>
                                     </a>
                                 </li>
@@ -1104,10 +1226,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                     </div>
                                     <div class="searchSuggestPricing">
                                         <span class="searchSuggestOldPrice">$${item.listPrice.toLocaleString('es-CL')}</span>
-                                        <div class="searchSuggestOfferRow">
-                                            <span class="searchSuggestPrice">$${item.price.toLocaleString('es-CL')}</span>
-                                            <span class="searchSuggestDiscount">-${item.discount}%</span>
-                                        </div>
+                                        <span class="searchSuggestPrice">$${item.price.toLocaleString('es-CL')}</span>
+                                        <span class="searchSuggestDiscount">-${item.discount}%</span>
                                     </div>
                                 </a>
                             </li>
@@ -1159,5 +1279,132 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    requestAnimationFrame(physicsLoop);
+    if (!disablePhysics) {
+        // ----------------------------------------------------------------------
+        // SOPORTE DE NAVEGACIÓN POR TECLADO Y ACCESIBILIDAD (A11Y)
+        // ----------------------------------------------------------------------
+        window.addEventListener('keydown', (e) => {
+            if (isPhysicsSuspended) return;
+
+            // Evitar desplazamientos si el usuario está escribiendo en campos de texto o buscador
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+
+            const windowHeight = window.innerHeight - navOffset;
+            let scrollAmount = 0;
+            let handled = false;
+
+            switch (e.key) {
+                case 'ArrowDown':
+                    scrollAmount = 120;
+                    velocityY = 0.4;
+                    handled = true;
+                    break;
+                case 'ArrowUp':
+                    scrollAmount = -120;
+                    velocityY = -0.4;
+                    handled = true;
+                    break;
+                case ' ': // Espacio
+                    e.preventDefault(); // Evitar el comportamiento por defecto de barra de espacio
+                    scrollAmount = e.shiftKey ? -(windowHeight * 0.8) : (windowHeight * 0.8);
+                    velocityY = e.shiftKey ? -1.0 : 1.0;
+                    handled = true;
+                    break;
+                case 'PageDown':
+                    scrollAmount = windowHeight;
+                    velocityY = 1.2;
+                    handled = true;
+                    break;
+                case 'PageUp':
+                    scrollAmount = -windowHeight;
+                    velocityY = -1.2;
+                    handled = true;
+                    break;
+                case 'Home':
+                    targetY = 0;
+                    activeSpringTarget = 0;
+                    velocityY = 0;
+                    handled = true;
+                    break;
+                case 'End':
+                    targetY = maxScroll;
+                    activeSpringTarget = maxScroll;
+                    velocityY = 0;
+                    handled = true;
+                    break;
+            }
+
+            if (handled) {
+                if (scrollAmount !== 0) {
+                    targetY = Math.max(0, Math.min(targetY + scrollAmount, maxScroll));
+                    if (!disableSnap) {
+                        activeSpringTarget = null;
+                    } else {
+                        activeSpringTarget = targetY;
+                    }
+                }
+                startPhysicsLoop();
+            }
+        });
+
+        // Alinear vista cuando elementos internos reciben el foco (Tabulación / focusin)
+        root.addEventListener('focusin', (e) => {
+            if (isPhysicsSuspended) return;
+            const focusedEl = e.target;
+            if (!focusedEl || focusedEl === root || focusedEl === track) return;
+
+            let offsetTop = 0;
+            let parent = focusedEl;
+            while (parent && parent !== track) {
+                offsetTop += parent.offsetTop || 0;
+                parent = parent.offsetParent;
+            }
+
+            const windowHeight = window.innerHeight - navOffset;
+            const buffer = 50; // Margen de seguridad
+
+            if (offsetTop < targetY + buffer || offsetTop > targetY + windowHeight - buffer) {
+                const newY = Math.max(0, Math.min(offsetTop - windowHeight / 2, maxScroll));
+                targetY = newY;
+                activeSpringTarget = newY;
+                startPhysicsLoop();
+            }
+        });
+
+        // ----------------------------------------------------------------------
+        // SUSPENSIÓN DE FÍSICAS (EVENTOS PERSONALIZADOS PARA INTEGRACIÓN EXTERNA)
+        // ----------------------------------------------------------------------
+        window.addEventListener('suspendPhysics', () => {
+            isPhysicsSuspended = true;
+            velocityY = 0;
+        });
+
+        window.addEventListener('resumePhysics', () => {
+            isPhysicsSuspended = false;
+            startPhysicsLoop();
+        });
+
+        // ----------------------------------------------------------------------
+        // OBSERVADOR DE MUTACIONES PARA AJUSTE DINÁMICO DE CONTENIDO (MUTATION OBSERVER)
+        // ----------------------------------------------------------------------
+        let mutationTimeout = null;
+        const contentObserver = new MutationObserver(() => {
+            clearTimeout(mutationTimeout);
+            mutationTimeout = setTimeout(() => {
+                calculateMetrics();
+            }, 150);
+        });
+
+        if (track) {
+            contentObserver.observe(track, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['style', 'class']
+            });
+        }
+
+        startPhysicsLoop();
+    }
 });

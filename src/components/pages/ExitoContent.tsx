@@ -307,8 +307,6 @@ export default function ExitoContent() {
       <div className="snapModule successStepSection">
         <div className="successMainContainer">
           <div className="successCardContainer">
-            <div className="belenLogo"></div>
-
             <div className="successIconContainer">
               <i className="bi bi-check-circle-fill" aria-hidden="true" />
             </div>
@@ -326,6 +324,8 @@ export default function ExitoContent() {
             ) : (
               <>
                 <div className="successOrderInfoBox">
+                  <div className="belenLogo"></div>
+
                   <p className="orderNumberLabel">Número de tu pedido:</p>
                   <p className="orderNumberValue" id="successOrderNumber">
                     #{orderNumber}
@@ -497,6 +497,14 @@ export default function ExitoContent() {
                 ) : null}
               </>
             )}
+
+            <div className="successNoticeBox">
+              <i className="bi bi-envelope-paper-fill" aria-hidden="true" />
+              <p>
+                Te hemos enviado tu boleta electrónica y el comprobante de pago
+                detallado a tu correo electrónico registrado.
+              </p>
+            </div>
 
             <div className="successActions">
               <Link href="/" className="btnSuccessHome">

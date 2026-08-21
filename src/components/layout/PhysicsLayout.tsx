@@ -12,6 +12,12 @@ interface PhysicsLayoutProps {
   withGallery?: boolean;
   cartMode?: "home" | "inner";
   variant?: "default" | "checkout";
+  /** Desactiva el snap a módulos (checkout / éxito) */
+  noSnap?: boolean;
+  /** Desactiva por completo el motor físico */
+  noMotor?: boolean;
+  /** Clases extra en #physicsTrack (ej. navBarSimple en éxito) */
+  trackClassName?: string;
 }
 
 export default function PhysicsLayout({
@@ -20,15 +26,25 @@ export default function PhysicsLayout({
   withGallery = false,
   cartMode = "home",
   variant = "default",
+  noSnap = false,
+  noMotor = false,
+  trackClassName = "",
 }: PhysicsLayoutProps) {
   useBelenScripts({ withGallery });
+
+  const trackClass = ["physicsTrack", trackClassName].filter(Boolean).join(" ");
 
   return (
     <AuthProvider>
       <CartProvider>
         <SiteChrome homeHref={homeHref} cartMode={cartMode} variant={variant} />
-        <main id="physicsRoot" className="physicsRoot">
-          <div id="physicsTrack" className="physicsTrack">
+        <main
+          id="physicsRoot"
+          className="physicsRoot"
+          {...(noSnap ? { "data-no-snap": "true" } : {})}
+          {...(noMotor ? { "data-no-motor": "true" } : {})}
+        >
+          <div id="physicsTrack" className={trackClass}>
             {children}
           </div>
         </main>
