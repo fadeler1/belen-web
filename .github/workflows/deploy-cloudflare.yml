@@ -1,0 +1,47 @@
+name: Deploy Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build OpenNext bundle
+        run: npx opennextjs-cloudflare build
+        env:
+          NEXT_PUBLIC_AUTH_API_URL: https://auth-service-ms.vercel.app
+          NEXT_PUBLIC_CATALOG_API_URL: https://catalog-service-weld.vercel.app
+          NEXT_PUBLIC_CART_API_URL: https://cart-service-ms-rho.vercel.app
+          NEXT_PUBLIC_PAYMENT_API_URL: https://payment-service-flame-kappa.vercel.app
+          OMS_API_URL: https://product-catalog-service-ten.vercel.app/api/v1
+          ECOMMERCE_ORDERS_API_KEY: ${{ secrets.ECOMMERCE_ORDERS_API_KEY }}
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          packageManager: npm

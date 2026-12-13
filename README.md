@@ -122,6 +122,8 @@ Los recursos estáticos se sirven desde `public/static/`:
 
 ## Desarrollo
 
+Define `TAX_ENGINE_API_URL=http://localhost:3002` para emitir boleta/factura en el motor tributario compartido (mismo servicio que el POS) al confirmar un pago.
+
 ### Caché de webpack
 
 Si aparece un error `Cannot find module './XXX.js'` en desarrollo, limpia la caché y reinicia:
@@ -137,7 +139,62 @@ La carpeta `legacy/` conserva los HTML y JS originales como referencia históric
 
 ## Despliegue
 
-El proyecto es compatible con cualquier plataforma que soporte Next.js (Vercel, Docker, Node.js):
+### Cloudflare Workers (recomendado)
+
+URL de producción: [https://www.donremedio.workers.dev](https://www.donremedio.workers.dev)
+
+El sitio se despliega con [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare).
+
+#### Deploy automático desde GitHub
+
+Cada push a `main` ejecuta [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml).
+
+1. Crea un API Token en Cloudflare: [Create Token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)  
+   Plantilla **Edit Cloudflare Workers** (cuenta **Don Remedio**).
+2. En GitHub → repo `belen-web` → **Settings → Secrets and variables → Actions**, añade:
+
+| Secret | Valor |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Token de Cloudflare |
+| `CLOUDFLARE_ACCOUNT_ID` | `cb4fbbaf2e2690d0bcc0f9dc18dd1174` |
+| `ECOMMERCE_ORDERS_API_KEY` | (opcional) clave OMS |
+
+3. Push a `main` o dispara el workflow manualmente (**Actions → Deploy Cloudflare Workers → Run workflow**).
+
+Alternativa sin GitHub Actions: en el dashboard de Cloudflare → Worker `www` → **Settings → Builds** → Connect to Git → repo `fadeler1/belen-web`, con:
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Branch: `main`
+
+#### Deploy manual
+
+```bash
+npm install
+npx wrangler login
+npm run deploy
+```
+
+Variables de entorno:
+
+| Variable | Dónde | Notas |
+|---|---|---|
+| `NEXT_PUBLIC_AUTH_API_URL` | `wrangler.jsonc` → `vars` | También en build de CI |
+| `NEXT_PUBLIC_CATALOG_API_URL` | `wrangler.jsonc` → `vars` | |
+| `NEXT_PUBLIC_CART_API_URL` | `wrangler.jsonc` → `vars` | |
+| `NEXT_PUBLIC_PAYMENT_API_URL` | `wrangler.jsonc` → `vars` | |
+| `OMS_API_URL` | `wrangler.jsonc` → `vars` | Pedidos OMS |
+| `ECOMMERCE_ORDERS_API_KEY` | Secret | `npx wrangler secret put ECOMMERCE_ORDERS_API_KEY` |
+
+Scripts:
+
+```bash
+npm run preview   # Build + preview local en runtime Workers
+npm run deploy    # Build + deploy a Cloudflare
+npm run cf-typegen
+```
+
+### Node.js / Vercel
 
 ```bash
 npm run build

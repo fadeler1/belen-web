@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // URL pública: https://www.donremedio.workers.dev
+  // (el apex donremedio.workers.dev no existe en Workers; siempre es nombre.subdominio.workers.dev)
+  "name": "www",
+  // Cuenta Cloudflare: Don Remedio
+  "account_id": "cb4fbbaf2e2690d0bcc0f9dc18dd1174",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2024-12-30",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "www"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "vars": {
+    "NEXT_PUBLIC_AUTH_API_URL": "https://auth-service-ms.vercel.app",
+    "NEXT_PUBLIC_CATALOG_API_URL": "https://catalog-service-weld.vercel.app",
+    "NEXT_PUBLIC_CART_API_URL": "https://cart-service-ms-rho.vercel.app",
+    "NEXT_PUBLIC_PAYMENT_API_URL": "https://payment-service-flame-kappa.vercel.app",
+    "OMS_API_URL": "https://product-catalog-service-ten.vercel.app/api/v1"
+  }
+}

@@ -19,3 +19,7 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Integra bindings de Cloudflare en `next dev` (OpenNext)
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();
