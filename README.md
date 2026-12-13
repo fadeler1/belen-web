@@ -143,6 +143,8 @@ La carpeta `legacy/` conserva los HTML y JS originales como referencia históric
 
 URL de producción: [https://www.donremedio.workers.dev](https://www.donremedio.workers.dev)
 
+> Deploy automático activo (GitHub Actions → Cloudflare Workers).
+
 El sitio se despliega con [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare).
 
 #### Deploy automático desde GitHub
