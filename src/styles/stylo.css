@@ -86,6 +86,13 @@ body {
     font-family: var(--fontPrimary);
 }
 
+/* Scroll nativo cuando el motor físico está desactivado */
+body:has(.physicsRoot[data-no-motor="true"]) {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+}
+
 /* MASTER: Estructura del motor */
 .physicsRoot {
     width: 100vw;
@@ -95,10 +102,24 @@ body {
     position: relative;
 }
 
+.physicsRoot[data-no-motor="true"] {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    position: static;
+    touch-action: auto;
+}
+
 .physicsTrack {
     width: 100vw;
     will-change: transform;
     padding-top: var(--navHeight);
+}
+
+.physicsRoot[data-no-motor="true"] .physicsTrack {
+    will-change: auto;
+    transform: none !important;
+    position: static;
 }
 
 .snapModule {

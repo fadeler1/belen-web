@@ -113,15 +113,18 @@ function startPhysicsLoop() {
 
 function applyNativeScrollFallback(root, track) {
     if (root) {
-        root.style.overflow = 'auto';
+        root.style.overflow = 'visible';
         root.style.position = 'static';
         root.style.height = 'auto';
+        root.style.touchAction = 'auto';
     }
     if (track) {
         track.style.position = 'static';
         track.style.transform = 'none';
+        track.style.willChange = 'auto';
     }
-    document.body.style.overflow = '';
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
     if ('scrollRestoration' in history) {
         history.scrollRestoration = 'auto';
     }

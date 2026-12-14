@@ -14,7 +14,7 @@ interface PhysicsLayoutProps {
   variant?: "default" | "checkout";
   /** Desactiva el snap a módulos (checkout / éxito) */
   noSnap?: boolean;
-  /** Desactiva por completo el motor físico */
+  /** Desactiva el motor físico (scroll nativo). Por defecto: true */
   noMotor?: boolean;
   /** Clases extra en #physicsTrack (ej. navBarSimple en éxito) */
   trackClassName?: string;
@@ -27,7 +27,7 @@ export default function PhysicsLayout({
   cartMode = "home",
   variant = "default",
   noSnap = false,
-  noMotor = false,
+  noMotor = true,
   trackClassName = "",
 }: PhysicsLayoutProps) {
   useBelenScripts({ withGallery });
