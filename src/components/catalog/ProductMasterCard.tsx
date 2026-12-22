@@ -2,6 +2,10 @@
 
 import { formatClp } from "@/lib/catalog/formatProduct";
 import { buildProductPath } from "@/lib/catalog/buildProductPath";
+import {
+  handleProductImageError,
+  resolveProductImageUrl,
+} from "@/lib/catalog/productImage";
 import type { ProductCollectionItem } from "@/lib/catalog/types";
 import { useCart } from "@/context/CartContext";
 
@@ -64,7 +68,7 @@ export default function ProductMasterCard({
       ? `-${Math.round(item.discountPercent)}%`
       : null;
   const categoryClass = resolveCategoryClass(item);
-  const imageUrl = item.imageUrl?.trim() || "/static/catalog/lirex.jpg";
+  const imageUrl = resolveProductImageUrl(item.imageUrl);
   const productId = item.productId || item.sku;
 
   const handleAdd = async (event: React.MouseEvent) => {
@@ -109,7 +113,12 @@ export default function ProductMasterCard({
         <div className="cardproductinfoMaster">
           <div className="productcardImage">
             <div className="productFilter"></div>
-            <img className="imgcardMaster" src={imageUrl} alt={item.name} />
+            <img
+              className="imgcardMaster"
+              src={imageUrl}
+              alt={item.name}
+              onError={handleProductImageError}
+            />
           </div>
 
           <div className="cardproductInfo">

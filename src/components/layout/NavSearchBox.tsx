@@ -8,7 +8,9 @@ import {
   filterPhraseSuggestions,
   formatClp,
   getCatalogService,
+  handleProductImageError,
   highlightPhraseMatch,
+  resolveProductImageUrl,
   mapSearchHitToCardItem,
   resolveCategoryBrowseHref,
   resolveProductPrices,
@@ -281,12 +283,12 @@ export default function NavSearchBox() {
                       onClick={close}
                     >
                       <span className="searchSuggestThumb">
-                        {item.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.imageUrl} alt="" />
-                        ) : (
-                          <span className="searchSuggestThumbFallback" />
-                        )}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={resolveProductImageUrl(item.imageUrl)}
+                          alt=""
+                          onError={handleProductImageError}
+                        />
                       </span>
                       <span className="searchSuggestText">
                         <span className="searchSuggestName">{item.name}</span>

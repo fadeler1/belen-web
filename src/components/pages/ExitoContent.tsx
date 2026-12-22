@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
-import { formatClp } from "@/lib/catalog";
+import {
+  formatClp,
+  handleProductImageError,
+  resolveProductImageUrl,
+} from "@/lib/catalog";
 import {
   readCreatedOrder,
   readOrderDraft,
@@ -388,25 +392,19 @@ export default function ExitoContent() {
                           className="infoDetailRow"
                           key={`${item.name}-${index}`}
                         >
-                          {item.imageUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={item.imageUrl}
-                              alt=""
-                              width={40}
-                              height={40}
-                              style={{
-                                borderRadius: 8,
-                                objectFit: "cover",
-                                flexShrink: 0,
-                              }}
-                            />
-                          ) : (
-                            <i
-                              className="bi bi-capsule"
-                              aria-hidden="true"
-                            />
-                          )}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={resolveProductImageUrl(item.imageUrl)}
+                            alt=""
+                            width={40}
+                            height={40}
+                            onError={handleProductImageError}
+                            style={{
+                              borderRadius: 8,
+                              objectFit: "cover",
+                              flexShrink: 0,
+                            }}
+                          />
                           <div style={{ flex: 1 }}>
                             <strong>{item.name}</strong>
                             <p className="detailSubText">

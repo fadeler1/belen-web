@@ -1,6 +1,10 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
+import {
+  handleProductImageError,
+  resolveProductImageUrl,
+} from "@/lib/catalog/productImage";
 
 export default function ShopCartDrawer() {
   const { lines, itemCount, totalLabel, updateQty, removeItem, isLoading, error } =
@@ -44,8 +48,9 @@ export default function ShopCartDrawer() {
                   <div className="shopcartProductImage">
                     <div className="productFilter"></div>
                     <img
-                      src={line.imageUrl || "/static/catalog/lirex.jpg"}
+                      src={resolveProductImageUrl(line.imageUrl)}
                       alt={line.name}
+                      onError={handleProductImageError}
                     />
                   </div>
                   <div className="shopcartProductInfo">

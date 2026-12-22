@@ -9,7 +9,11 @@ import type {
   ProductCollectionItem,
   ProductSearchMeta,
 } from "@/lib/catalog";
-import { formatClp } from "@/lib/catalog";
+import {
+  formatClp,
+  handleProductImageError,
+  resolveProductImageUrl,
+} from "@/lib/catalog";
 
 type SortType = "all" | "discount" | "price" | "promo";
 
@@ -100,7 +104,7 @@ function buildPromoSlides(
     title: formatClp(item.offerPrice ?? item.price) ?? "Ver producto",
     lead: item.name,
     priceLabel: formatClp(item.offerPrice ?? item.price) ?? "",
-    imageUrl: item.imageUrl || "/static/catalog/lirex.jpg",
+    imageUrl: resolveProductImageUrl(item.imageUrl),
     href: item.href,
     dateLabel: "Oferta Belén Express",
   }));
@@ -227,6 +231,7 @@ export default function CategoriaContent({
                         src={slide.imageUrl}
                         alt={slide.lead}
                         className="heroImageMove"
+                        onError={handleProductImageError}
                       />
                     </div>
                     <div className="heroGradientProtector" />
@@ -262,7 +267,11 @@ export default function CategoriaContent({
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={slide.imageUrl} alt="" />
+                    <img
+                      src={slide.imageUrl}
+                      alt=""
+                      onError={handleProductImageError}
+                    />
                   </div>
                 ))}
               </div>

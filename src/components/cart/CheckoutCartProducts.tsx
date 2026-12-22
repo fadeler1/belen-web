@@ -2,7 +2,11 @@
 
 import { useEffect } from "react";
 import { useCart } from "@/context/CartContext";
-import { formatClp } from "@/lib/catalog";
+import {
+  formatClp,
+  handleProductImageError,
+  resolveProductImageUrl,
+} from "@/lib/catalog";
 
 /**
  * Lista de productos del checkout alimentada por cart-service.
@@ -45,9 +49,10 @@ export default function CheckoutCartProducts() {
             key={line.productId}
           >
             <img
-              src={line.imageUrl || "/static/catalog/lirex.jpg"}
+              src={resolveProductImageUrl(line.imageUrl)}
               alt={line.name}
               className="checkoutProductImg"
+              onError={handleProductImageError}
             />
             <div className="checkoutProductDetails">
               <div className="checkoutProductMain">

@@ -31,6 +31,11 @@ export {
   resolveProductDescription,
 } from "./formatProduct";
 export { buildProductPath } from "./buildProductPath";
+export {
+  PRODUCT_IMAGE_PLACEHOLDER,
+  resolveProductImageUrl,
+  handleProductImageError,
+} from "./productImage";
 export { mapSearchHitToCardItem } from "./mapSearchHitToCardItem";
 export {
   buildBrandFacets,

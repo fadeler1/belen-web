@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import type { CatalogProduct } from "@/lib/catalog";
 import {
   formatClp,
+  handleProductImageError,
+  PRODUCT_IMAGE_PLACEHOLDER,
   resolveActiveSubstance,
   resolveProductDescription,
   resolveProductPresentation,
@@ -22,10 +24,11 @@ export default function ProductPrimarySection({
   const [adding, setAdding] = useState(false);
   const qtyRef = useRef<HTMLInputElement>(null);
 
+  const validImages = (product.images ?? []).filter((image) => image.url?.trim());
   const images =
-    product.images?.length > 0
-      ? product.images
-      : [{ url: "/static/catalog/lirex.jpg", alt: product.name }];
+    validImages.length > 0
+      ? validImages
+      : [{ url: PRODUCT_IMAGE_PLACEHOLDER, alt: product.name }];
 
   const prices = resolveProductPrices(product);
   const currentPrice = formatClp(prices.current);
@@ -77,6 +80,7 @@ export default function ProductPrimarySection({
                       className="productHeroImage"
                       src={image.url}
                       alt={image.alt || product.name}
+                      onError={handleProductImageError}
                     />
                   </div>
                 ))}
