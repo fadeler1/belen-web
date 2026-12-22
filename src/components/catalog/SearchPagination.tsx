@@ -19,6 +19,32 @@ function defaultHref(q: string, page: number): string {
   return query ? `/search?${query}` : "/search";
 }
 
+/** Páginas visibles: primera, última y vecinas de la actual, con "…" en los saltos. */
+function buildPageItems(page: number, totalPages: number): (number | "gap")[] {
+  const visible = new Set<number>([1, totalPages]);
+  for (let n = page - 1; n <= page + 1; n++) {
+    if (n >= 1 && n <= totalPages) visible.add(n);
+  }
+  if (page <= 3) [2, 3, 4].forEach((n) => n <= totalPages && visible.add(n));
+  if (page >= totalPages - 2) {
+    [totalPages - 3, totalPages - 2, totalPages - 1].forEach(
+      (n) => n >= 1 && visible.add(n)
+    );
+  }
+
+  const sorted = [...visible].sort((a, b) => a - b);
+  const items: (number | "gap")[] = [];
+  sorted.forEach((n, i) => {
+    const prev = sorted[i - 1];
+    if (prev !== undefined && n - prev > 1) {
+      if (n - prev === 2) items.push(prev + 1);
+      else items.push("gap");
+    }
+    items.push(n);
+  });
+  return items;
+}
+
 export default function SearchPagination({
   page,
   totalPages,
@@ -31,42 +57,74 @@ export default function SearchPagination({
   const hrefFor = (n: number) =>
     buildPageHref ? buildPageHref(n) : defaultHref(q, n);
 
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).slice(
-    Math.max(0, page - 3),
-    Math.min(totalPages, page + 2)
-  );
+  const items = buildPageItems(page, totalPages);
 
   return (
     <nav className="searchPagination" aria-label="Paginación de resultados">
       <p className="searchPaginationMeta">
-        Página {page} de {totalPages} · {total} producto{total === 1 ? "" : "s"}
+        Página <strong>{page}</strong> de <strong>{totalPages}</strong>
+        <span className="searchPaginationDot" aria-hidden="true">
+          ·
+        </span>
+        {total} producto{total === 1 ? "" : "s"}
       </p>
       <div className="searchPaginationControls">
         {page > 1 ? (
-          <Link className="searchPageBtn" href={hrefFor(page - 1)}>
-            Anterior
+          <Link
+            className="searchPageBtn searchPageBtn--nav"
+            href={hrefFor(page - 1)}
+            aria-label="Página anterior"
+          >
+            <i className="bi bi-chevron-left" aria-hidden="true" />
+            <span className="searchPageNavLabel">Anterior</span>
           </Link>
         ) : (
-          <span className="searchPageBtn searchPageBtn--disabled">Anterior</span>
+          <span
+            className="searchPageBtn searchPageBtn--nav searchPageBtn--disabled"
+            aria-disabled="true"
+          >
+            <i className="bi bi-chevron-left" aria-hidden="true" />
+            <span className="searchPageNavLabel">Anterior</span>
+          </span>
         )}
 
-        {pages.map((n) => (
-          <Link
-            key={n}
-            className={`searchPageBtn${n === page ? " searchPageBtn--active" : ""}`}
-            href={hrefFor(n)}
-            aria-current={n === page ? "page" : undefined}
-          >
-            {n}
-          </Link>
-        ))}
+        <div className="searchPageNumbers">
+          {items.map((item, i) =>
+            item === "gap" ? (
+              <span key={`gap-${i}`} className="searchPageGap" aria-hidden="true">
+                …
+              </span>
+            ) : (
+              <Link
+                key={item}
+                className={`searchPageBtn${item === page ? " searchPageBtn--active" : ""}`}
+                href={hrefFor(item)}
+                aria-label={`Página ${item}`}
+                aria-current={item === page ? "page" : undefined}
+              >
+                {item}
+              </Link>
+            )
+          )}
+        </div>
 
         {page < totalPages ? (
-          <Link className="searchPageBtn" href={hrefFor(page + 1)}>
-            Siguiente
+          <Link
+            className="searchPageBtn searchPageBtn--nav"
+            href={hrefFor(page + 1)}
+            aria-label="Página siguiente"
+          >
+            <span className="searchPageNavLabel">Siguiente</span>
+            <i className="bi bi-chevron-right" aria-hidden="true" />
           </Link>
         ) : (
-          <span className="searchPageBtn searchPageBtn--disabled">Siguiente</span>
+          <span
+            className="searchPageBtn searchPageBtn--nav searchPageBtn--disabled"
+            aria-disabled="true"
+          >
+            <span className="searchPageNavLabel">Siguiente</span>
+            <i className="bi bi-chevron-right" aria-hidden="true" />
+          </span>
         )}
       </div>
     </nav>
