@@ -101,9 +101,32 @@ export interface ProductSearchParams {
   excludeAntonyms?: boolean;
   bioequivalent?: boolean;
   saleCondition?: string;
+  /** uuid de categoría; si es una raíz incluye todas sus categorías hijas */
   categoryId?: string;
+  subcategoryId?: string;
+  /** slug de raíz, categoría o subcategoría */
+  categorySlug?: string;
   page?: number;
   limit?: number;
+}
+
+export type CategorySegment =
+  | "generico"
+  | "natural"
+  | "belleza"
+  | "perfumeria"
+  | "veterinaria";
+
+/** Nodo de GET /categories/storefront-tree (solo nodos con productos). */
+export interface CategoryTreeNode {
+  uuid: string;
+  name: string;
+  slug: string;
+  /** 0 raíz, 1 categoría, 2 subcategoría */
+  level: number;
+  segment: CategorySegment | string | null;
+  productCount: number;
+  children: CategoryTreeNode[];
 }
 
 export interface ProductSearchHit {

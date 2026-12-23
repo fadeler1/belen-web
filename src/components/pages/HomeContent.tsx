@@ -5,7 +5,7 @@ import ProductMasterCard from "@/components/catalog/ProductMasterCard";
 import type { ProductCollectionItem } from "@/lib/catalog";
 import {
   FEATURED_CATEGORIES,
-  buildCategoryHref,
+  resolveFeaturedCategoryHref,
 } from "@/lib/catalog/featuredCategories";
 
 interface HomeContentProps {
@@ -164,7 +164,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             {FEATURED_CATEGORIES.map((cat) => (
                             <li className="categoriesButton" key={cat.slug}>
                                 <Link
-                                    href={buildCategoryHref(cat.slug)}
+                                    href={resolveFeaturedCategoryHref(cat.slug)}
                                     style={{ textDecoration: "none", color: "inherit", display: "contents" }}
                                 >
                                     <div className="categoriesContainer">
@@ -302,7 +302,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconBabies"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Bebés</span></p>
                             <div className="moreButtomSmall">
-                                <Link href={buildCategoryHref("bebes")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
+                                <Link href={resolveFeaturedCategoryHref("bebes")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
                                 </Link>
                                 <div className="iconSeemoreSmall"></div>
@@ -515,7 +515,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconNatural"></div>
                             <p className="captionTitle">Ofertas en <span className="break">Natural</span></p>
                             <div className="moreButtomSmall">
-                                <Link href={buildCategoryHref("natural")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
+                                <Link href={resolveFeaturedCategoryHref("natural")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
                                 </Link>
                                 <div className="iconSeemoreSmall"></div>
@@ -762,7 +762,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconBioequivalence"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Bioequivalentes</span></p>
                             <div className="moreButtomSmall">
-                                <Link href={buildCategoryHref("bioequivalente")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
+                                <Link href={resolveFeaturedCategoryHref("bioequivalente")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
                                 </Link>
                                 <div className="iconSeemoreSmall"></div>
@@ -974,7 +974,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             <div className="captionsIcon iconBeauty"></div>
                             <p className="captionTitle">Ofertas en<span className="break"> Belleza</span></p>
                             <div className="moreButtomSmall">
-                                <Link href={buildCategoryHref("belleza")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
+                                <Link href={resolveFeaturedCategoryHref("belleza")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
                                 </Link>
                                 <div className="iconSeemoreSmall"></div>

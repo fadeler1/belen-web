@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AccessClientButton from "./AccessClientButton";
+import CategoriesMenu from "./CategoriesMenu";
 import LoginModule from "./LoginModule";
 import NavSearchBox from "./NavSearchBox";
 import NavUserGreeting from "./NavUserGreeting";
@@ -49,6 +50,7 @@ export default function SiteChrome({
           </div>
           )}
           <div className="navActions">
+            {!isCheckout && <CategoriesMenu />}
             <AccessClientButton />
             <button className="cartBottom" type="button">
               <div className="iconbottomCart">

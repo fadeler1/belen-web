@@ -15,6 +15,8 @@ export interface FeaturedCategory {
   bioequivalent?: boolean;
   /** Clase de tono para badges */
   tone?: string;
+  /** Slug de la raíz del árbol real; si existe, el home enlaza a /categorias/<slug> */
+  storefrontSlug?: string;
 }
 
 export const FEATURED_CATEGORIES: FeaturedCategory[] = [
@@ -35,6 +37,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     headerIcon: "/static/images/CategoryImages_Natural.jpg",
     headerBgColor: "#869c82",
     tone: "natural",
+    storefrontSlug: "naturales",
   },
   {
     slug: "bioequivalente",
@@ -54,6 +57,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     headerIcon: "/static/images/CategoryImages_Belleza.jpg",
     headerBgColor: "#ec5aa0",
     tone: "beauty",
+    storefrontSlug: "belleza",
   },
   {
     slug: "perfumeria",
@@ -63,6 +67,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     headerIcon: "/static/images/CategoryImages_Perfumeria.jpg",
     headerBgColor: "#e8a87c",
     tone: "beauty",
+    storefrontSlug: "perfumeria",
   },
   {
     slug: "veterinaria",
@@ -71,6 +76,7 @@ export const FEATURED_CATEGORIES: FeaturedCategory[] = [
     homeImage: "/static/images/CategoryImages_Veterinaria.jpg",
     headerIcon: "/static/images/CategoryImages_Veterinaria.jpg",
     headerBgColor: "#8f74b8",
+    storefrontSlug: "veterinaria",
   },
 ];
 
@@ -102,6 +108,14 @@ export function getFeaturedCategoryBySlug(
 
 export function buildCategoryHref(slug: string): string {
   return `/categoria?cat=${encodeURIComponent(slug)}`;
+}
+
+/** Enlace del home: árbol real si la categoría tiene raíz, si no /categoria?cat=. */
+export function resolveFeaturedCategoryHref(slug: string): string {
+  const featured = FEATURED_CATEGORIES.find((cat) => cat.slug === slug);
+  return featured?.storefrontSlug
+    ? `/categorias/${encodeURIComponent(featured.storefrontSlug)}`
+    : buildCategoryHref(slug);
 }
 
 /** Resuelve un nombre de categoría curada a href de /categoria o /search. */

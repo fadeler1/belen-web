@@ -11880,3 +11880,535 @@ a.searchBrandItem:hover,
         display: none;
     }
 }
+
+/* Next.js — menú "Categorías" del header (mega-menú desktop / acordeón mobile) */
+.catMenu {
+    position: relative;
+    display: flex;
+}
+.catMenuBtn {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    transform: translateY(4px);
+    color: #fff;
+}
+.catMenuIcon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    font-size: 1.15rem;
+    filter: drop-shadow(-2px 5px 1px rgba(0, 0, 0, 0.25));
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+.catMenuBtn:hover .catMenuIcon,
+.catMenuBtn[aria-expanded="true"] .catMenuIcon {
+    transform: scale(1.1);
+    filter: drop-shadow(-4px 8px 2px rgba(0, 0, 0, 0.45));
+}
+.catMenuBtn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+    border-radius: 0.75rem;
+}
+.catMenuTitle {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.1rem;
+    letter-spacing: -0.4px;
+}
+.catMenuPanel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1001;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    border-radius: 1.65rem 1.65rem 0 0;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+    color: var(--color-text);
+}
+.catMenuPanel[hidden] {
+    display: none;
+}
+.catMenuPanelInner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 2rem;
+}
+.catMenuPanelHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+.catMenuPanelTitle {
+    font-family: var(--fontTitle);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: #19171c;
+}
+.catMenuAll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #04bfae;
+    text-decoration: none;
+}
+.catMenuAll:hover {
+    text-decoration: underline;
+}
+.catMenuStatus {
+    padding: 1rem 0;
+    color: rgba(45, 55, 72, 0.75);
+}
+.catMenuRetry {
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: #04bfae;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.catMenuRoots {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+}
+.catMenuRoot {
+    border-radius: 1.16rem;
+    background: #f5f6f9;
+}
+.catMenuRootHeader {
+    display: flex;
+    align-items: center;
+}
+.catMenuRootLink {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #19171c;
+    text-decoration: none;
+}
+.catMenuToggle {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: none;
+    background: transparent;
+    color: #19171c;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.catMenuToggle i {
+    transition: transform 0.2s ease;
+}
+.catMenuRoot.isExpanded .catMenuToggle i {
+    transform: rotate(180deg);
+}
+.catMenuList {
+    list-style: none;
+    display: none;
+    padding: 0 0.5rem 0.75rem;
+}
+.catMenuRoot.isExpanded .catMenuList {
+    display: grid;
+}
+.catMenuLink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    text-decoration: none;
+}
+.catMenuLink:hover,
+.catMenuRootLink:hover {
+    color: #04bfae;
+}
+.catMenuLink:hover {
+    background: rgba(4, 191, 174, 0.08);
+}
+.catMenuCount {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(45, 55, 72, 0.6);
+    background: rgba(45, 55, 72, 0.07);
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+}
+.catMenuRootLink:focus-visible,
+.catMenuLink:focus-visible,
+.catMenuToggle:focus-visible,
+.catMenuAll:focus-visible {
+    outline: 2px solid #04bfae;
+    outline-offset: 2px;
+    border-radius: 0.75rem;
+}
+.catMenuDesktop {
+    display: none;
+}
+
+@media only screen and (min-width: 900px) {
+    .catMenuPanel {
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        width: min(1200px, calc(100vw - 2rem));
+        max-height: min(70vh, 640px);
+        transform: translateX(-50%);
+        border-radius: 1.65rem;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+    }
+    .catMenuPanelInner {
+        padding: 1.5rem 1.75rem 1.75rem;
+    }
+    .catMenuRoots {
+        display: none;
+    }
+    .catMenuDesktop {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 1.75rem;
+        align-items: start;
+    }
+}
+
+/* Mega-menú desktop: raíces a la izquierda, categorías de la raíz activa a la derecha */
+.catMenuRail {
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+    position: sticky;
+    top: 0;
+}
+.catMenuRailItem {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+    border-radius: 1.16rem;
+    background: #f5f6f9;
+    color: #19171c;
+    text-decoration: none;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.catMenuRailItem:hover {
+    background: color-mix(in srgb, var(--cat-accent) 22%, #fff);
+}
+.catMenuRailItem.isActive {
+    background: var(--cat-accent);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--cat-accent) 40%, transparent);
+}
+.catMenuRailItem:focus-visible {
+    outline: 2px solid #04bfae;
+    outline-offset: 2px;
+}
+.catMenuRailImage {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+}
+.catMenuRailName {
+    flex: 1;
+    font-size: 1rem;
+    font-weight: 700;
+}
+.catMenuRailItem.isActive .catMenuCount {
+    background: rgba(255, 255, 255, 0.7);
+    color: #19171c;
+}
+.catMenuPane {
+    min-width: 0;
+}
+.catMenuPaneHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(45, 55, 72, 0.1);
+}
+.catMenuPaneTitle {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #19171c;
+}
+.catMenuPaneTitle span {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(45, 55, 72, 0.65);
+}
+.catMenuColumns {
+    list-style: none;
+    columns: 3 190px;
+    column-gap: 1.75rem;
+}
+.catMenuGroup {
+    break-inside: avoid;
+    padding-bottom: 0.9rem;
+}
+.catMenuGroupLink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    margin: 0 -0.5rem;
+    border-radius: 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #19171c;
+    text-decoration: none;
+}
+.catMenuGroupLink:hover {
+    color: #04bfae;
+    background: rgba(4, 191, 174, 0.08);
+}
+.catMenuSubList {
+    list-style: none;
+    display: grid;
+    gap: 0.1rem;
+    padding-top: 0.15rem;
+}
+.catMenuSubList a {
+    display: block;
+    padding: 0.2rem 0;
+    font-size: 0.85rem;
+    color: rgba(45, 55, 72, 0.75);
+    text-decoration: none;
+}
+.catMenuSubList a:hover {
+    color: #04bfae;
+    text-decoration: underline;
+}
+.catMenuSubList .catMenuSubMore {
+    font-weight: 600;
+    color: #04bfae;
+}
+.catMenuGroupLink:focus-visible,
+.catMenuSubList a:focus-visible {
+    outline: 2px solid #04bfae;
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}
+
+/* Next.js — breadcrumb de categorías */
+.catBreadcrumb {
+    width: 100%;
+    padding-top: 1rem;
+}
+.catBreadcrumb ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: rgba(45, 55, 72, 0.7);
+}
+.catBreadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.catBreadcrumb li + li::before {
+    content: "›";
+    color: rgba(45, 55, 72, 0.4);
+}
+.catBreadcrumb a {
+    color: inherit;
+    text-decoration: none;
+}
+.catBreadcrumb a:hover {
+    color: #04bfae;
+    text-decoration: underline;
+}
+.catBreadcrumb [aria-current="page"] {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+/* Next.js — chips de subcategorías */
+.catChips {
+    list-style: none;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem 0 1.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.catChips::-webkit-scrollbar {
+    display: none;
+}
+.catChips .filterButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+}
+.catChipCount {
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.7;
+}
+@media only screen and (min-width: 900px) {
+    .catChips {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+}
+
+/* Next.js — índice /categorias */
+.catIndexWrapper {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-bottom: 3rem;
+}
+.catIndexHeader {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1.25rem 0 1.5rem;
+}
+.catIndexWrapper .captionLead {
+    grid-column: auto;
+    grid-row: auto;
+}
+.catIndexTitle {
+    font-family: var(--fontTitle);
+    font-size: var(--txtTitleLg);
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: #19171c;
+}
+.catIndexTitle strong {
+    font-weight: 700;
+}
+.catIndexGrid {
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+}
+.catIndexCard {
+    border-radius: 1.65rem;
+    background: #f5f6f9;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 12%);
+}
+.catIndexCardHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem;
+    background: var(--cat-accent, #04bfae);
+    color: #19171c;
+    text-decoration: none;
+}
+.catIndexCardImage {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    flex-shrink: 0;
+}
+.catIndexCardText {
+    flex: 1;
+    display: grid;
+}
+.catIndexCardName {
+    font-family: var(--fontTitle);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+.catIndexCardCount {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.catIndexCardArrow {
+    font-size: 1.5rem;
+    transition: transform 0.2s ease;
+}
+.catIndexCardHeader:hover .catIndexCardArrow {
+    transform: translateX(4px);
+}
+.catIndexList {
+    list-style: none;
+    display: grid;
+    padding: 0.5rem;
+}
+.catIndexLink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+}
+.catIndexLink:hover {
+    background: #fff;
+    color: #04bfae;
+}
+.catIndexLinkCount {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(45, 55, 72, 0.6);
+    background: #fff;
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+}
+.catIndexCardHeader:focus-visible,
+.catIndexLink:focus-visible {
+    outline: 2px solid #04bfae;
+    outline-offset: -2px;
+}
+@media only screen and (min-width: 600px) {
+    .catIndexGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media only screen and (min-width: 900px) {
+    .catIndexGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+    }
+}

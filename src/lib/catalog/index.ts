@@ -7,13 +7,17 @@ export { CatalogApiError } from "./errors";
 export {
   getCatalogApiUrl,
   CATALOG_API_PREFIX,
+  SITE_URL,
   DEFAULT_PRODUCT_SKU,
   DEMO_PRODUCT_PATH,
   HOME_POPULARES_COLLECTION_SLUG,
+  CATEGORY_TREE_REVALIDATE_SECONDS,
 } from "./config";
 export type {
   CatalogProduct,
   CatalogProductImage,
+  CategorySegment,
+  CategoryTreeNode,
   ProductCollection,
   ProductCollectionItem,
   ProductSearchHit,
@@ -56,5 +60,14 @@ export {
   buildCategoryHref,
   normalizeCategorySlug,
   resolveCategoryBrowseHref,
+  resolveFeaturedCategoryHref,
   type FeaturedCategory,
 } from "./featuredCategories";
+export {
+  CATEGORIES_INDEX_PATH,
+  buildCategoriasHref,
+  findCategoryPath,
+  resolveCategoryChips,
+  resolveCategoryTheme,
+  type CategoryTheme,
+} from "./categoryTree";

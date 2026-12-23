@@ -1,6 +1,7 @@
 import type { ICatalogApi } from "../ports/ICatalogApi";
 import type {
   CatalogProduct,
+  CategoryTreeNode,
   ProductCollection,
   ProductSearchParams,
   ProductSearchResponse,
@@ -31,6 +32,11 @@ export class CatalogService {
     );
 
     return { ...collection, items };
+  }
+
+  async getCategoryTree(): Promise<CategoryTreeNode[]> {
+    const tree = await this.api.getCategoryTree();
+    return Array.isArray(tree) ? tree : [];
   }
 
   async searchProducts(

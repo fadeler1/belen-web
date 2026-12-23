@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { SITE_URL } from "@/lib/catalog/config";
 
 export const metadata: Metadata = {
   title: {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s | Belén Express",
   },
   description: "Farmacia Belén Online - Belén Express",
-  metadataBase: new URL("https://belenexpress.cl"),
+  metadataBase: new URL(SITE_URL),
 };
 
 export const viewport: Viewport = {

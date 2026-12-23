@@ -9,6 +9,12 @@ interface SearchPaginationProps {
   total: number;
   /** Si se omite, usa /search?q=&page= */
   buildPageHref?: (page: number) => string;
+  /** Alternativa serializable a buildPageHref (server components): pathname?page= */
+  pathname?: string;
+}
+
+function pathnameHref(pathname: string, page: number): string {
+  return page > 1 ? `${pathname}?page=${page}` : pathname;
 }
 
 function defaultHref(q: string, page: number): string {
@@ -51,11 +57,16 @@ export default function SearchPagination({
   q,
   total,
   buildPageHref,
+  pathname,
 }: SearchPaginationProps) {
   if (totalPages <= 1) return null;
 
   const hrefFor = (n: number) =>
-    buildPageHref ? buildPageHref(n) : defaultHref(q, n);
+    buildPageHref
+      ? buildPageHref(n)
+      : pathname
+        ? pathnameHref(pathname, n)
+        : defaultHref(q, n);
 
   const items = buildPageItems(page, totalPages);
 

@@ -1,8 +1,13 @@
-import { CATALOG_API_PREFIX, getCatalogApiUrl } from "../config";
+import {
+  CATALOG_API_PREFIX,
+  CATEGORY_TREE_REVALIDATE_SECONDS,
+  getCatalogApiUrl,
+} from "../config";
 import { CatalogApiError, parseCatalogErrorMessage } from "../errors";
 import type { ICatalogApi } from "../ports/ICatalogApi";
 import type {
   CatalogProduct,
+  CategoryTreeNode,
   ProductCollection,
   ProductSearchParams,
   ProductSearchResponse,
@@ -24,6 +29,13 @@ export class HttpCatalogApi implements ICatalogApi {
     return this.request<ProductCollection>(
       `${CATALOG_API_PREFIX}/product-collections/by-slug/${encodedSlug}`,
       { method: "GET" }
+    );
+  }
+
+  async getCategoryTree(): Promise<CategoryTreeNode[]> {
+    return this.request<CategoryTreeNode[]>(
+      `${CATALOG_API_PREFIX}/categories/storefront-tree`,
+      { method: "GET", next: { revalidate: CATEGORY_TREE_REVALIDATE_SECONDS } }
     );
   }
 
@@ -52,6 +64,12 @@ export class HttpCatalogApi implements ICatalogApi {
     }
     if (params.categoryId?.trim()) {
       sp.set("categoryId", params.categoryId.trim());
+    }
+    if (params.subcategoryId?.trim()) {
+      sp.set("subcategoryId", params.subcategoryId.trim());
+    }
+    if (params.categorySlug?.trim()) {
+      sp.set("categorySlug", params.categorySlug.trim());
     }
 
     sp.set("page", String(Math.max(1, params.page ?? 1)));

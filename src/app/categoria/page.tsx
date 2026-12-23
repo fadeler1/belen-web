@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import CategoriaPageView from "@/components/pages/CategoriaPageView";
 import {
   CatalogApiError,
@@ -25,6 +26,14 @@ const EMPTY_META: ProductSearchMeta = {
   searchMode: "browse",
   antonymsApplied: [],
 };
+
+export async function generateMetadata({
+  searchParams,
+}: CategoriaPageProps): Promise<Metadata> {
+  const { cat } = await searchParams;
+  const category = getFeaturedCategoryBySlug(cat);
+  return { title: category ? category.name : "Categoría" };
+}
 
 export default async function CategoriaPage({ searchParams }: CategoriaPageProps) {
   const params = await searchParams;
