@@ -32,6 +32,11 @@ export {
 } from "./formatProduct";
 export { buildProductPath } from "./buildProductPath";
 export {
+  parseProductDescription,
+  toMetaDescription,
+  type DescriptionBlock,
+} from "./productDescription";
+export {
   PRODUCT_IMAGE_PLACEHOLDER,
   resolveProductImageUrl,
   handleProductImageError,

@@ -5867,6 +5867,9 @@ span.toastText {
 }
 
 .titleDescription {
+    margin: 0;
+    font-family: inherit;
+    line-height: 1.2;
     font-size: 1.4rem;
     font-weight: 300;
     color: var(--color-titulo);
@@ -5884,20 +5887,77 @@ span.toastText {
 }
 
 .beneficiosText {
+    max-width: 72ch;
     font-size: 1rem;
     border-left: 3px solid #9e2e69;
-    padding-left: 12px;
-    line-height: 1.5;
+    padding-left: 16px;
+    line-height: 1.7;
     color: var(--color-text);
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transition: all 0.3s ease-in-out;
 }
 
-.beneficiosTextContainer input[type="checkbox"]:checked~.beneficiosText {
-    -webkit-line-clamp: unset;
+.beneficiosText p,
+.beneficiosText ul {
+    margin: 0 0 0.85rem;
+}
+
+.beneficiosText > :last-child {
+    margin-bottom: 0;
+}
+
+.beneficiosText p:first-child {
+    font-size: 1.05rem;
+}
+
+.descriptionHeading {
+    width: auto;
+    margin: 1.4rem 0 0.5rem;
+    font-family: inherit;
+    line-height: 1.4;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: #9e2e69;
+}
+
+.descriptionList {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+}
+
+.descriptionList li {
+    position: relative;
+    padding-left: 1.1rem;
+}
+
+.descriptionList li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b43d78;
+}
+
+.descriptionList strong {
+    font-weight: 700;
+    color: var(--color-titulo, var(--color-text));
+}
+
+.beneficiosText--collapsible {
+    max-height: 10.2em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.beneficiosTextContainer input[type="checkbox"]:checked~.beneficiosText--collapsible {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
 }
 
 .beneficiosTextContainer .boton {
@@ -6166,16 +6226,12 @@ span.toastText {
     }
 
     .beneficiosText {
+        font-size: 1.05rem;
+        padding-left: 20px;
+    }
+
+    .descriptionHeading {
         font-size: 1.15rem;
-        border-left: 3px solid #9e2e69;
-        padding-left: 12px;
-        line-height: 1.5;
-        color: var(--color-text);
-        display: -webkit-box;
-        -webkit-line-clamp: 4;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        transition: all 0.3s ease-in-out;
     }
 
     .beneficiosTextContainer .boton {
@@ -6821,6 +6877,11 @@ span.toastText {
 
 .productCategoriesXl::first-letter {
     text-transform: uppercase;
+}
+
+h3.productcardTitle {
+    width: auto;
+    height: auto;
 }
 
 .productcardTitle {

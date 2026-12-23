@@ -134,7 +134,7 @@ export default function ProductMasterCard({
                 </p>
               ) : null}
               <div className="spacer"></div>
-              <h1 className="productcardTitle">{item.name}</h1>
+              <h3 className="productcardTitle">{item.name}</h3>
               {discount ? (
                 <p className="productDiscountXl">{discount}</p>
               ) : null}

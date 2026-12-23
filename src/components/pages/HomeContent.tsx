@@ -348,9 +348,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Silesia</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
                                                     <div className="spacer"></div>
-                                                    <h1 className="productcardTitle">Lirex Tibolona 2,5 mg 30
+                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30
                                                         Comprimidos
-                                                    </h1>
+                                                    </h3>
                                                     <p className="productDiscountXl">-20%</p>
                                                     <p className="productOldpriceXl">$31.590</p>
                                                     <p className="productNewpriceXl">$25.272</p>
@@ -377,8 +377,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Genéricos</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h1>
+                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
+                                                        Genéricos</h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$4.340</p>
                                                     <p className="productNewpriceXl">$3.906</p>
@@ -406,9 +406,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Exeltis</p>
                                                     <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
                                                     </p>
-                                                    <h1 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
+                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
                                                         Comprimidos
-                                                        Recubiertos</h1>
+                                                        Recubiertos</h3>
                                                     <p className="productDiscountXl">-26%</p>
                                                     <p className="productOldpriceXl">$138.582</p>
                                                     <p className="productNewpriceXl">$110.866</p>
@@ -435,8 +435,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Simonds</p>
                                                     <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h1 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
+                                                    </h3>
                                                     <p className="productDiscountXl">-23%</p>
                                                     <p className="productOldpriceXl">$19.490</p>
                                                     <p className="productNewpriceXl">$17.490</p>
@@ -463,7 +463,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Labgea</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h1>
+                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
                                                     <p className="productDiscountXl">-30%</p>
                                                     <p className="productOldpriceXl">$14.290</p>
                                                     <p className="productNewpriceXl">$9.990</p>
@@ -490,9 +490,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">P&G</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h1 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
+                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
                                                         Comprimidos
-                                                    </h1>
+                                                    </h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$21.990</p>
                                                     <p className="productNewpriceXl">$19.971</p>
@@ -561,8 +561,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Silesia</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
                                                     <div className="spacer"></div>
-                                                    <h1 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
+                                                    </h3>
                                                     <p className="productDiscountXl">-20%</p>
                                                     <p className="productOldpriceXl">$31.590</p>
                                                     <p className="productNewpriceXl">$25.272</p>
@@ -589,8 +589,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Genéricos</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h1>
+                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
+                                                        Genéricos</h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$4.340</p>
                                                     <p className="productNewpriceXl">$3.906</p>
@@ -618,9 +618,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Exeltis</p>
                                                     <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
                                                     </p>
-                                                    <h1 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
+                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
                                                         Comprimidos
-                                                        Recubiertos</h1>
+                                                        Recubiertos</h3>
                                                     <p className="productDiscountXl">-26%</p>
                                                     <p className="productOldpriceXl">$138.582</p>
                                                     <p className="productNewpriceXl">$110.866</p>
@@ -647,8 +647,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Simonds</p>
                                                     <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h1 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
+                                                    </h3>
                                                     <p className="productDiscountXl">-23%</p>
                                                     <p className="productOldpriceXl">$19.490</p>
                                                     <p className="productNewpriceXl">$17.490</p>
@@ -675,7 +675,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Labgea</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h1>
+                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
                                                     <p className="productDiscountXl">-30%</p>
                                                     <p className="productOldpriceXl">$14.290</p>
                                                     <p className="productNewpriceXl">$9.990</p>
@@ -702,9 +702,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">P&G</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h1 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
+                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
                                                         Comprimidos
-                                                    </h1>
+                                                    </h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$21.990</p>
                                                     <p className="productNewpriceXl">$19.971</p>
@@ -808,8 +808,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Silesia</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
                                                     <div className="spacer"></div>
-                                                    <h1 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
+                                                    </h3>
                                                     <p className="productDiscountXl">-20%</p>
                                                     <p className="productOldpriceXl">$31.590</p>
                                                     <p className="productNewpriceXl">$25.272</p>
@@ -836,8 +836,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Genéricos</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h1>
+                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
+                                                        Genéricos</h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$4.340</p>
                                                     <p className="productNewpriceXl">$3.906</p>
@@ -865,9 +865,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Exeltis</p>
                                                     <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
                                                     </p>
-                                                    <h1 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
+                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
                                                         Comprimidos
-                                                        Recubiertos</h1>
+                                                        Recubiertos</h3>
                                                     <p className="productDiscountXl">-26%</p>
                                                     <p className="productOldpriceXl">$138.582</p>
                                                     <p className="productNewpriceXl">$110.866</p>
@@ -894,8 +894,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Simonds</p>
                                                     <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h1 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
+                                                    </h3>
                                                     <p className="productDiscountXl">-23%</p>
                                                     <p className="productOldpriceXl">$19.490</p>
                                                     <p className="productNewpriceXl">$17.490</p>
@@ -922,7 +922,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Labgea</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h1>
+                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
                                                     <p className="productDiscountXl">-30%</p>
                                                     <p className="productOldpriceXl">$14.290</p>
                                                     <p className="productNewpriceXl">$9.990</p>
@@ -949,9 +949,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">P&G</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h1 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
+                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
                                                         Comprimidos
-                                                    </h1>
+                                                    </h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$21.990</p>
                                                     <p className="productNewpriceXl">$19.971</p>
@@ -1020,8 +1020,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Silesia</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
                                                     <div className="spacer"></div>
-                                                    <h1 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
+                                                    </h3>
                                                     <p className="productDiscountXl">-20%</p>
                                                     <p className="productOldpriceXl">$31.590</p>
                                                     <p className="productNewpriceXl">$25.272</p>
@@ -1048,8 +1048,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Genéricos</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h1>
+                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
+                                                        Genéricos</h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$4.340</p>
                                                     <p className="productNewpriceXl">$3.906</p>
@@ -1077,9 +1077,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                     <p className="productLaboratoryXl">Exeltis</p>
                                                     <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
                                                     </p>
-                                                    <h1 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
+                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
                                                         Comprimidos
-                                                        Recubiertos</h1>
+                                                        Recubiertos</h3>
                                                     <p className="productDiscountXl">-26%</p>
                                                     <p className="productOldpriceXl">$138.582</p>
                                                     <p className="productNewpriceXl">$110.866</p>
@@ -1106,8 +1106,8 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Simonds</p>
                                                     <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h1 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h1>
+                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
+                                                    </h3>
                                                     <p className="productDiscountXl">-23%</p>
                                                     <p className="productOldpriceXl">$19.490</p>
                                                     <p className="productNewpriceXl">$17.490</p>
@@ -1134,7 +1134,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">Labgea</p>
                                                     <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h1 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h1>
+                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
                                                     <p className="productDiscountXl">-30%</p>
                                                     <p className="productOldpriceXl">$14.290</p>
                                                     <p className="productNewpriceXl">$9.990</p>
@@ -1161,9 +1161,9 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                                 <div className="cardproductInfogrid">
                                                     <p className="productLaboratoryXl">P&G</p>
                                                     <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h1 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
+                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
                                                         Comprimidos
-                                                    </h1>
+                                                    </h3>
                                                     <p className="productDiscountXl">-10%</p>
                                                     <p className="productOldpriceXl">$21.990</p>
                                                     <p className="productNewpriceXl">$19.971</p>

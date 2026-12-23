@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { CatalogProduct } from "@/lib/catalog";
 import {
   formatClp,
   handleProductImageError,
   PRODUCT_IMAGE_PLACEHOLDER,
   resolveActiveSubstance,
+  parseProductDescription,
   resolveProductDescription,
   resolveProductPresentation,
   resolveProductPrices,
@@ -37,6 +38,9 @@ export default function ProductPrimarySection({
   const activeSubstance = resolveActiveSubstance(product);
   const concentration = product.concentration?.trim() || "—";
   const description = resolveProductDescription(product);
+  const descriptionBlocks = parseProductDescription(description);
+  const isLongDescription = description.length > 320;
+  const descriptionToggleId = useId();
   const laboratory = product.laboratoryName?.trim() || "Farmacia Belén";
   const unitPrice = prices.current ?? 0;
   const productId = product._id || product.sku;
@@ -228,14 +232,42 @@ export default function ProductPrimarySection({
           <div className="productoDescription">
             <div className="titleContDescription">
               <div className="iconDescription"></div>
-              <p className="titleDescription">
+              <h2 className="titleDescription">
                 Te contamos <strong>para qué sirve</strong>
-              </p>
+              </h2>
             </div>
             <div className="beneficiosTextContainer">
-              <input type="checkbox" id="toggle" />
-              <div className="beneficiosText">{description}</div>
-              <label htmlFor="toggle" className="boton"></label>
+              {isLongDescription ? <input type="checkbox" id={descriptionToggleId} /> : null}
+              <div
+                className={`beneficiosText${
+                  isLongDescription ? " beneficiosText--collapsible" : ""
+                }`}
+              >
+                {descriptionBlocks.map((block, index) => {
+                  if (block.type === "heading") {
+                    return (
+                      <h3 key={index} className="descriptionHeading">
+                        {block.text}
+                      </h3>
+                    );
+                  }
+                  if (block.type === "list") {
+                    return (
+                      <ul key={index} className="descriptionList">
+                        {block.items.map((item) => (
+                          <li key={item.label}>
+                            <strong>{item.label}:</strong> {item.text}
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  }
+                  return <p key={index}>{block.text}</p>;
+                })}
+              </div>
+              {isLongDescription ? (
+                <label htmlFor={descriptionToggleId} className="boton"></label>
+              ) : null}
             </div>
           </div>
         </div>

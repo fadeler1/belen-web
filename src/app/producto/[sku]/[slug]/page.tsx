@@ -5,6 +5,7 @@ import {
   buildProductPath,
   CatalogApiError,
   getCatalogService,
+  toMetaDescription,
 } from "@/lib/catalog";
 
 interface ProductoDetailPageProps {
@@ -20,7 +21,12 @@ export async function generateMetadata({
     const product = await getCatalogService().getProductBySku(sku);
     return {
       title: product.seoTitle || `${product.name} - Belén Express`,
-      description: product.seoDescription || product.shortDescription || undefined,
+      description: toMetaDescription(
+        product.seoDescription || product.shortDescription || product.longDescription
+      ),
+      alternates: {
+        canonical: buildProductPath(product.sku, product.slug),
+      },
     };
   } catch {
     return {
