@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { getAuthService } from '@/lib/auth';
 import { initLoginController } from '@/lib/auth/controllers/loginController';
-import { DEMO_PRODUCT_PATH } from '@/lib/catalog';
 // ==========================================================================
 // CONFIGURACIÓN AVANZADA DEL MOTOR FÍSICO (Spring Physics & Dinámica Senior)
 // ==========================================================================
@@ -453,8 +452,10 @@ function ensureUiListeners() {
         if (!card) return;
         if (e.target.closest('button, input, .productButtom')) return;
         if (e.target.closest('a[href]')) return;
+        const productLink = card.querySelector('a[href]');
+        if (!productLink) return;
         e.preventDefault();
-        window.location.assign(DEMO_PRODUCT_PATH);
+        window.location.assign(productLink.href);
     });
 
     document.addEventListener('click', (e) => {

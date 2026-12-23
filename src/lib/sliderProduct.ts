@@ -189,6 +189,13 @@ class ProductSlider {
         if (this.btnNext) this.btnNext.addEventListener('click', () => this.move('next'));
 
         this.track.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+        // Tras un arrastre, el click que dispara el navegador no debe abrir la card
+        this.track.addEventListener('click', (e) => {
+            if (!this.suppressNextClick) return;
+            this.suppressNextClick = false;
+            e.preventDefault();
+            e.stopPropagation();
+        }, true);
         window.addEventListener('pointermove', (e) => this.onPointerMove(e), { passive: false });
         window.addEventListener('pointerup', (e) => this.onPointerUp(e));
         window.addEventListener('pointercancel', (e) => this.onPointerUp(e));
@@ -212,6 +219,7 @@ class ProductSlider {
         // Prevenir arrastre fantasma en desktop
         if (e.pointerType === 'mouse') e.preventDefault();
 
+        this.suppressNextClick = false;
         this.track.style.transition = 'none';
 
         const device = this.getDeviceType();
@@ -226,12 +234,9 @@ class ProductSlider {
             currentX: e.clientX,
             startTime: Date.now(),
             startTransform: this.getCurrentTransform(unit),
-            unit: unit
+            unit: unit,
+            pointerId: e.pointerId
         };
-
-        try {
-            this.track.setPointerCapture(e.pointerId);
-        } catch (err) { }
     }
 
     onPointerMove(e) {
@@ -244,6 +249,11 @@ class ProductSlider {
         if (!this.state.isHorizontal && !this.state.isVertical) {
             if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 5) {
                 this.state.isHorizontal = true;
+                // Capturar solo al confirmar arrastre: capturar en pointerdown
+                // redirige el click al track y los links de las cards no navegan.
+                try {
+                    this.track.setPointerCapture(this.state.pointerId);
+                } catch (err) { }
             } else if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 5) {
                 this.state.isVertical = true;
                 this.state.isDragging = false; // Ceder control al scroll vertical (motor.js)
@@ -274,6 +284,7 @@ class ProductSlider {
         }
 
         this.state.isDragging = false;
+        this.suppressNextClick = true;
 
         const deltaX = this.state.currentX - this.state.startX;
         const deltaTime = Date.now() - this.state.startTime;
