@@ -12286,10 +12286,55 @@ a.searchBrandItem:hover,
     font-weight: 600;
     opacity: 0.7;
 }
+.filterWrapper.catFilter {
+    display: block;
+    padding: 1rem 1rem 0.25rem;
+    border-radius: 1.16rem;
+}
+.catFilter .filterTitle {
+    position: static;
+    margin-bottom: 0.75rem;
+}
 @media only screen and (min-width: 900px) {
+    .filterWrapper.catFilter {
+        padding: 1.25rem 1.25rem 1.25rem;
+    }
     .catChips {
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 0.5rem;
+        padding: 0;
         overflow-x: visible;
+    }
+    .catChips .filterButton {
+        width: 100%;
+        height: 100%;
+        justify-content: space-between;
+        text-align: left;
+        padding: 0.65rem 1rem;
+        transition: background-color 0.2s ease, border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+    .catChips .filterButton:hover {
+        transform: none;
+    }
+    .catChips .filterButton:not(.active):hover {
+        border-color: #04bfae;
+        box-shadow: 0 4px 12px rgba(4, 191, 174, 0.15);
+    }
+    .catChips .catChipCount {
+        flex-shrink: 0;
+        min-width: 2rem;
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: rgba(45, 55, 72, 0.07);
+        text-align: center;
+        opacity: 1;
+        color: rgba(45, 55, 72, 0.7);
+    }
+    .catChips .filterButton.active .catChipCount {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
     }
 }
 

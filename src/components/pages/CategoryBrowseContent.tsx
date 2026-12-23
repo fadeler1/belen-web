@@ -94,7 +94,7 @@ export default function CategoryBrowseContent({
       {chips.length > 0 && parent ? (
         <div className="snapModule searchFilter">
           <nav
-            className="contentWrapper filterWrapper"
+            className="contentWrapper filterWrapper catFilter"
             aria-label={`Subcategorías de ${parent.name}`}
           >
             <p className="filterTitle">Explora {parent.name}:</p>
