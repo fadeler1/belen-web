@@ -163,3 +163,10 @@ export interface ProductSearchResponse {
   data: ProductSearchHit[];
   meta: ProductSearchMeta;
 }
+
+/** Relacionados de un producto: por principio activo o, si no hay, por categoría. */
+export interface RelatedProductsResponse {
+  basis: "activeIngredient" | "category" | "none";
+  activeIngredient: string | null;
+  data: ProductSearchHit[];
+}

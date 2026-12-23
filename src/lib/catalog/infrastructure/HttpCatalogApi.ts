@@ -11,6 +11,7 @@ import type {
   ProductCollection,
   ProductSearchParams,
   ProductSearchResponse,
+  RelatedProductsResponse,
 } from "../types";
 
 export class HttpCatalogApi implements ICatalogApi {
@@ -35,6 +36,14 @@ export class HttpCatalogApi implements ICatalogApi {
   async getCategoryTree(): Promise<CategoryTreeNode[]> {
     return this.request<CategoryTreeNode[]>(
       `${CATALOG_API_PREFIX}/categories/storefront-tree`,
+      { method: "GET", next: { revalidate: CATEGORY_TREE_REVALIDATE_SECONDS } }
+    );
+  }
+
+  async getRelatedProducts(sku: string): Promise<RelatedProductsResponse> {
+    const encodedSku = encodeURIComponent(sku.trim());
+    return this.request<RelatedProductsResponse>(
+      `${CATALOG_API_PREFIX}/products/by-sku/${encodedSku}/related`,
       { method: "GET", next: { revalidate: CATEGORY_TREE_REVALIDATE_SECONDS } }
     );
   }

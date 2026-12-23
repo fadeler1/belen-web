@@ -2,6 +2,7 @@ export {
   getPaymentApiUrl,
   PAYMENT_BROWSER_API_PREFIX,
   PAYMENT_STORAGE_KEYS,
+  PAYMENTS_ENABLED,
 } from "./config";
 export {
   buildBuyOrder,

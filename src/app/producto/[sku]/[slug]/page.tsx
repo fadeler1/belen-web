@@ -5,8 +5,28 @@ import {
   buildProductPath,
   CatalogApiError,
   getCatalogService,
+  mapSearchHitToCardItem,
   toMetaDescription,
+  type RelatedProductsResponse,
 } from "@/lib/catalog";
+
+const EMPTY_RELATED: RelatedProductsResponse = {
+  basis: "none",
+  activeIngredient: null,
+  data: [],
+};
+
+async function loadRelated(sku: string): Promise<RelatedProductsResponse> {
+  try {
+    return await getCatalogService().getRelatedProducts(sku);
+  } catch (error) {
+    console.error(
+      `[producto] relacionados ${sku}:`,
+      error instanceof CatalogApiError ? error.message : error
+    );
+    return EMPTY_RELATED;
+  }
+}
 
 interface ProductoDetailPageProps {
   params: Promise<{ sku: string; slug: string }>;
@@ -41,14 +61,24 @@ export default async function ProductoDetailPage({
   const { sku, slug } = await params;
 
   try {
-    const product = await getCatalogService().getProductBySku(sku);
+    const [product, related] = await Promise.all([
+      getCatalogService().getProductBySku(sku),
+      loadRelated(sku),
+    ]);
     const canonicalPath = buildProductPath(product.sku, product.slug);
 
     if (product.slug && decodeURIComponent(slug) !== product.slug) {
       redirect(canonicalPath);
     }
 
-    return <ProductoPageView product={product} />;
+    return (
+      <ProductoPageView
+        product={product}
+        relatedItems={related.data.map(mapSearchHitToCardItem)}
+        relatedBasis={related.basis}
+        relatedIngredient={related.activeIngredient}
+      />
+    );
   } catch (error) {
     if (error instanceof CatalogApiError && error.statusCode === 404) {
       notFound();

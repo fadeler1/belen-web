@@ -5,6 +5,7 @@ import type {
   ProductCollection,
   ProductSearchParams,
   ProductSearchResponse,
+  RelatedProductsResponse,
 } from "../types";
 import { CatalogApiError } from "../errors";
 
@@ -37,6 +38,15 @@ export class CatalogService {
   async getCategoryTree(): Promise<CategoryTreeNode[]> {
     const tree = await this.api.getCategoryTree();
     return Array.isArray(tree) ? tree : [];
+  }
+
+  async getRelatedProducts(sku: string): Promise<RelatedProductsResponse> {
+    const normalizedSku = sku.trim();
+    if (!normalizedSku) {
+      throw new CatalogApiError("Debes indicar un SKU de producto.", 400);
+    }
+    const related = await this.api.getRelatedProducts(normalizedSku);
+    return { ...related, data: Array.isArray(related.data) ? related.data : [] };
   }
 
   async searchProducts(

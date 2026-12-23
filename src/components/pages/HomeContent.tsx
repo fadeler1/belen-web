@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ProductMasterCard from "@/components/catalog/ProductMasterCard";
 import type { ProductCollectionItem } from "@/lib/catalog";
+import { buildCategoriasHref } from "@/lib/catalog/categoryTree";
 import {
   FEATURED_CATEGORIES,
   resolveFeaturedCategoryHref,
@@ -10,9 +11,80 @@ import {
 
 interface HomeContentProps {
   popularesItems?: ProductCollectionItem[];
+  naturalItems?: ProductCollectionItem[];
+  beautyItems?: ProductCollectionItem[];
 }
 
-export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
+interface OfferSliderProps {
+  moduleClass: string;
+  masterClass: string;
+  sliderId: string;
+  sliderBg: string;
+  navClass: string;
+  items: ProductCollectionItem[];
+}
+
+function OfferSlider({
+  moduleClass,
+  masterClass,
+  sliderId,
+  sliderBg,
+  navClass,
+  items,
+}: OfferSliderProps) {
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className={`snapModule ${moduleClass}`}>
+      <div className="contentWrapper">
+        <div className={masterClass}>
+          <div
+            className={`sliderProduct ${sliderBg}`}
+            id={sliderId}
+            data-item-width-mobile="66"
+            data-item-width-tablet="40"
+            data-item-width-pc="25"
+            data-show-items-pc="3"
+          >
+            <button
+              className={`sliderBtn sliderPrev ${navClass}Prev`}
+              type="button"
+              aria-label="Anterior slide"
+            >
+              <i className="bi bi-chevron-left" aria-hidden="true" />
+            </button>
+            <button
+              className={`sliderBtn sliderNext ${navClass}Next`}
+              type="button"
+              aria-label="Siguiente slide"
+            >
+              <i className="bi bi-chevron-right" aria-hidden="true" />
+            </button>
+
+            <div className="sliderTrack">
+              {items.map((item, index) => (
+                <div className="sliderItem" key={item.productId || item.sku || index}>
+                  <ProductMasterCard
+                    item={item}
+                    className="cardproductMaster heightSlider"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HomeContent({
+  popularesItems = [],
+  naturalItems = [],
+  beautyItems = [],
+}: HomeContentProps) {
   return (
     <>
       <div className="snapModule heroSlider">
@@ -30,9 +102,13 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                                 <h3 className="heroLead">
                                   Descuentos en todas las cremas y bloqueadores.
                                 </h3>
-                                <div className="buttomHero">
-                                    <p className="heroButtomtext">Ver Productos</p>
-                                </div>
+                                <Link
+                                    href={buildCategoriasHref("belleza")}
+                                    className="buttomHero"
+                                    style={{ textDecoration: "none" }}
+                                >
+                                    <span className="heroButtomtext">Ver Productos</span>
+                                </Link>
                             </div>
 
                             <div className="bginfoHero bgOne"></div>
@@ -68,28 +144,6 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
 
                         </div>
 
-                        <div className="modHeroCard colorSlideFour">
-
-                            <div className="heroInfo cardFour">
-                                <p className="heroDate">Letus Labooratorio</p>
-                                <h2 className="heroTitle">Citrato de Magnesio<span className="break"></span> $12.990</h2>
-                                <h3 className="heroLead">Revitaliza tu cuerpo con Magnesio 400 mg.</h3>
-                                <div className="buttomHero">
-                                    <p className="heroButtomtext">Conoce más</p>
-                                </div>
-                            </div>
-
-                            <div className="bginfoHero bgFour"></div>
-
-                            <div className="heroImage">
-                                <img src="/static/images/hero_slide_04.png" alt="Descuento primera compra"
-                                    className="heroImageMove" />
-                            </div>
-
-                            <div className="heroGradientProtector"></div>
-
-                        </div>
-
                         <div className="modHeroCard colorSlideThree">
 
                             <div className="heroInfo cardThree">
@@ -118,9 +172,6 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                             </div>
                             <div className="heroPreview previewColorTwo">
                                 <img src="/static/images/hero_slide_02.png" alt="Preview 2" />
-                            </div>
-                            <div className="heroPreview previewColorFour">
-                                <img src="/static/images/hero_slide_04.png" alt="Preview 4" />
                             </div>
                             <div className="heroPreview previewColorThree">
                                 <img src="/static/images/hero_slide_03.png" alt="Preview 3" />
@@ -295,219 +346,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                 </div>
             </div>
 
-            <div className="snapModule babyfferTitle">
-                <div className="contentWrapper titleWrapper">
-                    <div className="captionsMaster">
-                        <div className="captionDisplay">
-                            <div className="captionsIcon iconBabies"></div>
-                            <p className="captionTitle">Ofertas en<span className="break"> Bebés</span></p>
-                            <div className="moreButtomSmall">
-                                <Link href={resolveFeaturedCategoryHref("bebes")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
-                                    <p className="moreButtomtextSmall">ver todos</p>
-                                </Link>
-                                <div className="iconSeemoreSmall"></div>
-                            </div>
-                            <p className="captionLead">Te preparamos una selección de productos en bebés, con las
-                                <strong>mejores ofertas y descuentos</strong> para tus hijos.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div className="snapModule babyfferContent">
-                <div className="contentWrapper">
-                    <div className="offerBabyMaster">
-
-                        <div className="sliderProduct slidebgBabies" id="slider-bebes" data-item-width-mobile="66"
-                            data-item-width-tablet="50" data-item-width-pc="25" data-show-items-pc="3">
-
-                            <button className="sliderBtn sliderPrev babiePrev" aria-label="Anterior slide">
-                                <i className="bi bi-chevron-left"></i>
-                            </button>
-                            <button className="sliderBtn sliderNext babieNext" aria-label="Siguiente slide">
-                                <i className="bi bi-chevron-right"></i>
-                            </button>
-
-                            <div className="sliderTrack">
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider babyColorbg">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lirex.jpg"
-                                                    alt="Lirex Tibolona 2,5 mg 30 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Silesia</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <div className="spacer"></div>
-                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30
-                                                        Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-20%</p>
-                                                    <p className="productOldpriceXl">$31.590</p>
-                                                    <p className="productNewpriceXl">$25.272</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/ricino.jpg"
-                                                    alt="Aceite De Ricino 99,5 Líquido 20 mL Genéricos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Genéricos</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$4.340</p>
-                                                    <p className="productNewpriceXl">$3.906</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lipoten.jpg"
-                                                    alt="Lipoten Atorvastatina 40 mg 28 Comprimidos Recubiertos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Exeltis</p>
-                                                    <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
-                                                    </p>
-                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
-                                                        Comprimidos
-                                                        Recubiertos</h3>
-                                                    <p className="productDiscountXl">-26%</p>
-                                                    <p className="productOldpriceXl">$138.582</p>
-                                                    <p className="productNewpriceXl">$110.866</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/simonds.jpg"
-                                                    alt="Pantalla Solar Hipoalergénico 750 mL" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Simonds</p>
-                                                    <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h3>
-                                                    <p className="productDiscountXl">-23%</p>
-                                                    <p className="productOldpriceXl">$19.490</p>
-                                                    <p className="productNewpriceXl">$17.490</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/magesio.jpg"
-                                                    alt="Gea Magnesio 400 Mg 60 Cápsulas" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Labgea</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
-                                                    <p className="productDiscountXl">-30%</p>
-                                                    <p className="productOldpriceXl">$14.290</p>
-                                                    <p className="productNewpriceXl">$9.990</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/neurobionta.jpg"
-                                                    alt="Dolo Neurobionta Diclofenaco 50 mg 20 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">P&G</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
-                                                        Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$21.990</p>
-                                                    <p className="productNewpriceXl">$19.971</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            {naturalItems.length > 0 && (
             <div className="snapModule natlOfferTitle">
                 <div className="contentWrapper">
                     <div className="captionsMaster">
@@ -527,198 +366,15 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                     </div>
                 </div>
             </div>
-            <div className="snapModule natlOfferContent">
-                <div className="contentWrapper">
-                    <div className="offerNaturalMaster">
-
-                        <div className="sliderProduct slidebgNatural" id="slider-natural" data-item-width-mobile="66"
-                            data-item-width-tablet="40" data-item-width-pc="25" data-show-items-pc="3">
-
-                            <button className="sliderBtn sliderPrev naturalPrev" aria-label="Anterior slide">
-                                <i className="bi bi-chevron-left"></i>
-                            </button>
-                            <button className="sliderBtn sliderNext naturalNext" aria-label="Siguiente slide">
-                                <i className="bi bi-chevron-right"></i>
-                            </button>
-
-                            <div className="sliderTrack">
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider naturalColorbg">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lirex.jpg"
-                                                    alt="Lirex Tibolona 2,5 mg 30 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Silesia</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <div className="spacer"></div>
-                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-20%</p>
-                                                    <p className="productOldpriceXl">$31.590</p>
-                                                    <p className="productNewpriceXl">$25.272</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/ricino.jpg"
-                                                    alt="Aceite De Ricino 99,5 Líquido 20 mL Genéricos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Genéricos</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$4.340</p>
-                                                    <p className="productNewpriceXl">$3.906</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lipoten.jpg"
-                                                    alt="Lipoten Atorvastatina 40 mg 28 Comprimidos Recubiertos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Exeltis</p>
-                                                    <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
-                                                    </p>
-                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
-                                                        Comprimidos
-                                                        Recubiertos</h3>
-                                                    <p className="productDiscountXl">-26%</p>
-                                                    <p className="productOldpriceXl">$138.582</p>
-                                                    <p className="productNewpriceXl">$110.866</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/simonds.jpg"
-                                                    alt="Pantalla Solar Hipoalergénico 750 mL" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Simonds</p>
-                                                    <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h3>
-                                                    <p className="productDiscountXl">-23%</p>
-                                                    <p className="productOldpriceXl">$19.490</p>
-                                                    <p className="productNewpriceXl">$17.490</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/magesio.jpg"
-                                                    alt="Gea Magnesio 400 Mg 60 Cápsulas" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Labgea</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
-                                                    <p className="productDiscountXl">-30%</p>
-                                                    <p className="productOldpriceXl">$14.290</p>
-                                                    <p className="productNewpriceXl">$9.990</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/neurobionta.jpg"
-                                                    alt="Dolo Neurobionta Diclofenaco 50 mg 20 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">P&G</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
-                                                        Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$21.990</p>
-                                                    <p className="productNewpriceXl">$19.971</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            )}
+            <OfferSlider
+                moduleClass="natlOfferContent"
+                masterClass="offerNaturalMaster"
+                sliderId="slider-natural"
+                sliderBg="slidebgNatural"
+                navClass="natural"
+                items={naturalItems}
+            />
 
             <div className="snapModule promoAdOne">
                 <div className="contentWrapper">
@@ -755,218 +411,7 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                 </div>
             </div>
 
-            <div className="snapModule bioOfferTitle">
-                <div className="contentWrapper titleWrapper">
-                    <div className="captionsMaster">
-                        <div className="captionDisplay">
-                            <div className="captionsIcon iconBioequivalence"></div>
-                            <p className="captionTitle">Ofertas en<span className="break"> Bioequivalentes</span></p>
-                            <div className="moreButtomSmall">
-                                <Link href={resolveFeaturedCategoryHref("bioequivalente")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
-                                    <p className="moreButtomtextSmall">ver todos</p>
-                                </Link>
-                                <div className="iconSeemoreSmall"></div>
-                            </div>
-                            <p className="captionLead">Te preparamos una selección de productos en bioquequivalentes,
-                                <strong>mismo remedio</strong> al mejor precio.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="snapModule bioOfferContent">
-                <div className="contentWrapper">
-                    <div className="offerBioMaster">
-                        <div className="sliderProduct slidebgEquivalente" id="slider-generico" data-item-width-mobile="66"
-                            data-item-width-tablet="40" data-item-width-pc="25" data-show-items-pc="3">
-
-                            <button className="sliderBtn sliderPrev equivalentePrev" aria-label="Anterior slide">
-                                <i className="bi bi-chevron-left"></i>
-                            </button>
-                            <button className="sliderBtn sliderNext equivalenteNext" aria-label="Siguiente slide">
-                                <i className="bi bi-chevron-right"></i>
-                            </button>
-
-                            <div className="sliderTrack">
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider bioequivalenteColorbg">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lirex.jpg"
-                                                    alt="Lirex Tibolona 2,5 mg 30 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Silesia</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <div className="spacer"></div>
-                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-20%</p>
-                                                    <p className="productOldpriceXl">$31.590</p>
-                                                    <p className="productNewpriceXl">$25.272</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/ricino.jpg"
-                                                    alt="Aceite De Ricino 99,5 Líquido 20 mL Genéricos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Genéricos</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$4.340</p>
-                                                    <p className="productNewpriceXl">$3.906</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lipoten.jpg"
-                                                    alt="Lipoten Atorvastatina 40 mg 28 Comprimidos Recubiertos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Exeltis</p>
-                                                    <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
-                                                    </p>
-                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
-                                                        Comprimidos
-                                                        Recubiertos</h3>
-                                                    <p className="productDiscountXl">-26%</p>
-                                                    <p className="productOldpriceXl">$138.582</p>
-                                                    <p className="productNewpriceXl">$110.866</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/simonds.jpg"
-                                                    alt="Pantalla Solar Hipoalergénico 750 mL" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Simonds</p>
-                                                    <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h3>
-                                                    <p className="productDiscountXl">-23%</p>
-                                                    <p className="productOldpriceXl">$19.490</p>
-                                                    <p className="productNewpriceXl">$17.490</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/magesio.jpg"
-                                                    alt="Gea Magnesio 400 Mg 60 Cápsulas" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Labgea</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
-                                                    <p className="productDiscountXl">-30%</p>
-                                                    <p className="productOldpriceXl">$14.290</p>
-                                                    <p className="productNewpriceXl">$9.990</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/neurobionta.jpg"
-                                                    alt="Dolo Neurobionta Diclofenaco 50 mg 20 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">P&G</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
-                                                        Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$21.990</p>
-                                                    <p className="productNewpriceXl">$19.971</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            {beautyItems.length > 0 && (
             <div className="snapModule beautyOfferTitle">
                 <div className="contentWrapper titleWrapper">
                     <div className="captionsMaster">
@@ -986,198 +431,15 @@ export default function HomeContent({ popularesItems = [] }: HomeContentProps) {
                     </div>
                 </div>
             </div>
-
-            <div className="snapModule beautyOfferContent">
-                <div className="contentWrapper">
-                    <div className="offerBeautyMaster">
-                        <div className="sliderProduct slidebgBeauty" id="slider-beauty" data-item-width-mobile="66"
-                            data-item-width-tablet="40" data-item-width-pc="25" data-show-items-pc="3">
-
-                            <button className="sliderBtn sliderPrev bellezaPrev" aria-label="Anterior slide">
-                                <i className="bi bi-chevron-left"></i>
-                            </button>
-                            <button className="sliderBtn sliderNext bellezaNext" aria-label="Siguiente slide">
-                                <i className="bi bi-chevron-right"></i>
-                            </button>
-
-                            <div className="sliderTrack">
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider bellezaColorbg">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lirex.jpg"
-                                                    alt="Lirex Tibolona 2,5 mg 30 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Silesia</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <div className="spacer"></div>
-                                                    <h3 className="productcardTitle">Lirex Tibolona 2,5 mg 30 Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-20%</p>
-                                                    <p className="productOldpriceXl">$31.590</p>
-                                                    <p className="productNewpriceXl">$25.272</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/ricino.jpg"
-                                                    alt="Aceite De Ricino 99,5 Líquido 20 mL Genéricos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Genéricos</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Aceite De Ricino 99,5 Líquido 20 mL
-                                                        Genéricos</h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$4.340</p>
-                                                    <p className="productNewpriceXl">$3.906</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/lipoten.jpg"
-                                                    alt="Lipoten Atorvastatina 40 mg 28 Comprimidos Recubiertos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Exeltis</p>
-                                                    <p className="productCategoriesXl bioequivalenteColor">Bioequivalente
-                                                    </p>
-                                                    <h3 className="productcardTitle">Lipoten Atorvastatina 40 mg 28
-                                                        Comprimidos
-                                                        Recubiertos</h3>
-                                                    <p className="productDiscountXl">-26%</p>
-                                                    <p className="productOldpriceXl">$138.582</p>
-                                                    <p className="productNewpriceXl">$110.866</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/simonds.jpg"
-                                                    alt="Pantalla Solar Hipoalergénico 750 mL" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Simonds</p>
-                                                    <p className="productCategoriesXl bellezaColor">Belleza</p>
-                                                    <h3 className="productcardTitle">Pantalla Solar Hipoalergénico 750 mL
-                                                    </h3>
-                                                    <p className="productDiscountXl">-23%</p>
-                                                    <p className="productOldpriceXl">$19.490</p>
-                                                    <p className="productNewpriceXl">$17.490</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/magesio.jpg"
-                                                    alt="Gea Magnesio 400 Mg 60 Cápsulas" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">Labgea</p>
-                                                    <p className="productCategoriesXl naturalColor">Natural</p>
-                                                    <h3 className="productcardTitle">Gea Magnesio 400 Mg 60 Cápsulas</h3>
-                                                    <p className="productDiscountXl">-30%</p>
-                                                    <p className="productOldpriceXl">$14.290</p>
-                                                    <p className="productNewpriceXl">$9.990</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="sliderItem">
-                                    <div className="cardproductMaster heightSlider">
-                                        <div className="productButtom">
-                                            <div className="productbuttomIcon"></div>
-                                        </div>
-                                        <div className="cardproductinfoMaster">
-
-                                            <div className="productcardImage">
-                                                <div className="productFilter"></div>
-                                                <img className="imgcardMaster" src="/static/catalog/neurobionta.jpg"
-                                                    alt="Dolo Neurobionta Diclofenaco 50 mg 20 Comprimidos" />
-                                            </div>
-
-                                            <div className="cardproductInfo">
-                                                <div className="cardproductInfogrid">
-                                                    <p className="productLaboratoryXl">P&G</p>
-                                                    <p className="productCategoriesXl babyColor">Bebes</p>
-                                                    <h3 className="productcardTitle">Dolo Neurobionta Diclofenaco 50 mg 20
-                                                        Comprimidos
-                                                    </h3>
-                                                    <p className="productDiscountXl">-10%</p>
-                                                    <p className="productOldpriceXl">$21.990</p>
-                                                    <p className="productNewpriceXl">$19.971</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            )}
+            <OfferSlider
+                moduleClass="beautyOfferContent"
+                masterClass="offerBeautyMaster"
+                sliderId="slider-beauty"
+                sliderBg="slidebgBeauty"
+                navClass="belleza"
+                items={beautyItems}
+            />
 
             <div className="snapModule promoAdTwo">
                 <div className="contentWrapper">

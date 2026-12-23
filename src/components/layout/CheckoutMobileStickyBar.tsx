@@ -1,3 +1,5 @@
+import { PAYMENTS_ENABLED } from "@/lib/payment";
+
 export default function CheckoutMobileStickyBar() {
   return (
     <div className="mobileStickyBar">
@@ -34,8 +36,17 @@ export default function CheckoutMobileStickyBar() {
           </span>
         </div>
         <button type="button" className="btnMobileSubmit" id="btnMobileStickySubmit">
-          Confirmar y Pagar
-          <i className="bi bi-arrow-right-circle-fill" aria-hidden="true" />
+          {PAYMENTS_ENABLED ? (
+            <>
+              Confirmar y Pagar
+              <i className="bi bi-arrow-right-circle-fill" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              Pago online muy pronto
+              <i className="bi bi-hourglass-split" aria-hidden="true" />
+            </>
+          )}
         </button>
       </div>
     </div>

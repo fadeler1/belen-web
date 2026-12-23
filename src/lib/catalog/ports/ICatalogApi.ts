@@ -4,6 +4,7 @@ import type {
   ProductCollection,
   ProductSearchParams,
   ProductSearchResponse,
+  RelatedProductsResponse,
 } from "../types";
 
 export interface ICatalogApi {
@@ -11,4 +12,5 @@ export interface ICatalogApi {
   getProductCollectionBySlug(slug: string): Promise<ProductCollection>;
   searchProducts(params?: ProductSearchParams): Promise<ProductSearchResponse>;
   getCategoryTree(): Promise<CategoryTreeNode[]>;
+  getRelatedProducts(sku: string): Promise<RelatedProductsResponse>;
 }

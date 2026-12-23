@@ -24,6 +24,7 @@ export type {
   ProductSearchMeta,
   ProductSearchParams,
   ProductSearchResponse,
+  RelatedProductsResponse,
   ProductSearchMode,
   ProductSearchMatchMode,
 } from "./types";

@@ -1,6 +1,7 @@
 "use client";
 
 import CheckoutCartProducts from "@/components/cart/CheckoutCartProducts";
+import { PAYMENTS_ENABLED } from "@/lib/payment";
 
 export default function CheckoutContent() {
   return (
@@ -405,10 +406,25 @@ export default function CheckoutContent() {
                                 </div>
 
                                 <div className="checkoutCardBody">
-                                    <p className="sectionInstructions" id="paymentInstructions">Selecciona el método de pago
-                                        seguro:</p>
+                                    {!PAYMENTS_ENABLED && (
+                                        <div className="paymentComingSoon" role="status">
+                                            <i className="bi bi-hourglass-split paymentComingSoonIcon" aria-hidden="true"></i>
+                                            <div>
+                                                <p className="paymentComingSoonTitle">El pago online estará habilitado muy pronto</p>
+                                                <p className="paymentComingSoonText">
+                                                    Estamos modernizando nuestro sistema de venta para ofrecerte una compra más
+                                                    rápida y segura. Mientras tanto, puedes llamarnos al{" "}
+                                                    <a href="tel:+56227712800">(+56 2) 2771 2800</a> o visitarnos en
+                                                    Av. Independencia 4884, Conchalí.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
 
-                                    <div className="paymentMethodsGrid">
+                                    <p className="sectionInstructions" id="paymentInstructions" hidden={!PAYMENTS_ENABLED}>
+                                        Selecciona el método de pago seguro:</p>
+
+                                    <div className="paymentMethodsGrid" hidden={!PAYMENTS_ENABLED}>
                                         
                                         <div className="paymentCard" id="pay-webpay" data-method="webpay">
                                             <div className="paymentLogo">
@@ -440,7 +456,7 @@ export default function CheckoutContent() {
                                         </div>
                                     </div>
 
-                                    <p className="securedMessage" id="paymentSecurityNotice"><i
+                                    <p className="securedMessage" id="paymentSecurityNotice" hidden={!PAYMENTS_ENABLED}><i
                                             className="bi bi-shield-lock-fill"></i> Tu pago está protegido y cifrado con
                                         altos estándares de seguridad.</p>
 

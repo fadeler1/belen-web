@@ -6,6 +6,7 @@ import {
   createWebpayTransaction,
   parseClpAmount,
   PAYMENT_STORAGE_KEYS,
+  PAYMENTS_ENABLED,
   redirectToWebpay,
 } from "./payment";
 import { saveOrderDraft, type OrderDraft } from "./orders";
@@ -298,6 +299,11 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
 
     // Función para validar individualmente cada paso
     function isStepValid(step) {
+        // Sin pago online el paso 5 es solo informativo
+        if (step === 5 && !PAYMENTS_ENABLED) {
+            return maxConfirmedStep >= 4;
+        }
+
         // Si el paso es posterior al límite confirmado, no es válido todavía
         if (step > maxConfirmedStep) {
             return false;
@@ -432,7 +438,12 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
             else if (method === 'tienda') methodText = 'Pago en Tienda';
         }
 
-        if (allValid) {
+        if (!PAYMENTS_ENABLED) {
+            submitBtn.classList.add('disabled');
+            submitBtn.innerHTML = allValid
+                ? `<i class="bi bi-hourglass-split"></i> <span>Pago online disponible muy pronto</span>`
+                : `<i class="bi bi-credit-card-2-back-fill"></i> <span>Ingresa los datos requeridos</span>`;
+        } else if (allValid) {
             submitBtn.classList.remove('disabled');
             submitBtn.innerHTML = `<i class="bi bi-shield-fill-check"></i> <span>Pago Seguro con ${methodText}</span>`;
         } else {
@@ -522,7 +533,9 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
         const summaryDetails5 = document.getElementById('summary-details-5');
         if (summaryDetails5) {
             const activePaymentCard = document.querySelector('.paymentCard.active:not(.hidden)');
-            if (activePaymentCard) {
+            if (!PAYMENTS_ENABLED) {
+                summaryDetails5.textContent = 'Pago online disponible muy pronto';
+            } else if (activePaymentCard) {
                 const method = activePaymentCard.dataset.method;
                 if (method === 'webpay') summaryDetails5.textContent = 'Webpay Plus seleccionado';
                 else if (method === 'mercadopago') summaryDetails5.textContent = 'Mercado Pago seleccionado';
@@ -842,6 +855,17 @@ export function initCheckout(options: CheckoutInitOptions = {}): void {
 
     function performCheckoutSubmit(e) {
         e.preventDefault();
+
+        if (!PAYMENTS_ENABLED) {
+            for (let i = 1; i < stepsCount; i++) {
+                if (!isStepValid(i)) {
+                    setActiveStep(i);
+                    return;
+                }
+            }
+            setActiveStep(stepsCount);
+            return;
+        }
 
         if (submitBtn.classList.contains('disabled')) {
             // Si falta información, expandir el primer módulo que tenga error

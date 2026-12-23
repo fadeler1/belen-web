@@ -12457,3 +12457,47 @@ a.searchBrandItem:hover,
         align-items: start;
     }
 }
+
+/* Next.js — checkout: aviso de pago online próximamente */
+.paymentMethodsGrid[hidden],
+#paymentInstructions[hidden],
+#paymentSecurityNotice[hidden] {
+    display: none !important;
+}
+.paymentComingSoon {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+    border-radius: 1.16rem;
+    border: 1px solid rgba(4, 191, 174, 0.35);
+    background: rgba(4, 191, 174, 0.08);
+    color: var(--color-text);
+}
+.paymentComingSoonIcon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: #04bfae;
+    color: #fff;
+    font-size: 1.2rem;
+}
+.paymentComingSoonTitle {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #19171c;
+    margin-bottom: 0.35rem;
+}
+.paymentComingSoonText {
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+.paymentComingSoonText a {
+    color: #04bfae;
+    font-weight: 600;
+    white-space: nowrap;
+}
