@@ -166,8 +166,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const updateQty = useCallback(
     async (productId: string, quantity: number) => {
-      if (quantity < 1) {
-        await cartService.removeItem(productId).then(applyCart);
+      if (!Number.isInteger(quantity) || quantity < 1) {
         return;
       }
       const next = await cartService.updateItem({ productId, quantity });

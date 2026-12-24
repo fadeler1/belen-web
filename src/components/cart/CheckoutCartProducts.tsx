@@ -67,9 +67,11 @@ export default function CheckoutCartProducts() {
                     type="button"
                     className="btnQty btnQtyMinus"
                     data-target={line.productId}
-                    onClick={() =>
-                      void updateQty(line.productId, line.quantity - 1)
-                    }
+                    disabled={line.quantity <= 1}
+                    onClick={() => {
+                      if (line.quantity <= 1) return;
+                      void updateQty(line.productId, line.quantity - 1);
+                    }}
                   >
                     −
                   </button>

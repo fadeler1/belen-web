@@ -77,18 +77,45 @@ export default function ShopCartDrawer() {
                           <button
                             type="button"
                             className="btn-menos shopcart"
-                            onClick={() =>
-                              void updateQty(line.productId, line.quantity - 1)
-                            }
+                            disabled={line.quantity <= 1}
+                            onClick={() => {
+                              if (line.quantity <= 1) return;
+                              void updateQty(line.productId, line.quantity - 1);
+                            }}
                           >
                             −
                           </button>
                           <input
                             type="number"
                             className="cantidadinputshopcart"
-                            value={line.quantity}
+                            key={`${line.productId}-${line.quantity}`}
+                            defaultValue={line.quantity}
                             min={1}
-                            readOnly
+                            step={1}
+                            onChange={(e) => {
+                              const raw = e.target.value.trim();
+                              if (raw === "") return;
+                              const next = Number(raw);
+                              if (!Number.isInteger(next) || next < 1) {
+                                e.target.value = String(line.quantity);
+                              }
+                            }}
+                            onBlur={(e) => {
+                              const raw = e.target.value.trim();
+                              const next = Number(raw);
+                              if (raw === "" || !Number.isInteger(next) || next < 1) {
+                                e.target.value = String(line.quantity);
+                                return;
+                              }
+                              if (next !== line.quantity) {
+                                void updateQty(line.productId, next);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.currentTarget.blur();
+                              }
+                            }}
                           />
                           <button
                             type="button"
