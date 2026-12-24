@@ -4842,7 +4842,9 @@ span.toastText {
     }
 
     .shopCart.active {
-        background: #14263acc !important;
+        background: rgba(15, 28, 44, 0.72) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
     }
 
     .shopcartContainer {
@@ -4852,16 +4854,20 @@ span.toastText {
         height: fit-content;
         max-height: 600px;
         border-radius: 1.65rem;
-        padding: 2rem 1.5rem;
-        gap: 2.5rem;
-        background-color: #f5f6f9;
-        background: none;
+        padding: 2rem 2rem 2.25rem;
+        gap: 2rem;
+        background: #f5f6f9;
         box-shadow: none;
     }
 
+    .shopcartPadding {
+        padding: 0rem 9rem 0rem 0rem;
+    }
+
     .shopCart.active .shopcartContainer {
-        background-color: transparent;
-        box-shadow: none !important;
+        background: #f5f6f9;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 30px 80px rgba(8, 20, 35, 0.45), 0 6px 18px rgba(8, 20, 35, 0.25) !important;
         margin-top: 6rem;
     }
 
@@ -5026,9 +5032,10 @@ span.toastText {
     }
 
     .shopcartClose {
-        position: fixed;
-        top: -50px;
-        right: 0px;
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        z-index: 2;
         grid-column: 3 / 4;
         grid-row: 1 / 2;
         transform: scale(0.96);
@@ -5079,13 +5086,23 @@ span.toastText {
     }
 
     .shopcartTitlemaster {
-        color: #fff;
-        text-shadow: 1px 1px 4px black;
+        color: var(--color-text);
+        text-shadow: none;
     }
 
     .shopcartLeadmaster {
-        color: #ffffffe5;
+        color: #5f6c7f;
         grid-column: 2 / 4;
+    }
+
+    .shopCart .shopcartEmptyState {
+        margin: 0;
+        padding: 3rem 1.5rem;
+        border: 1px dashed #cfd8e3;
+        border-radius: 1.2rem;
+        background: #ffffff;
+        color: #5f6c7f;
+        font-size: 1.05rem;
     }
 
     .shopcartTicketList {
