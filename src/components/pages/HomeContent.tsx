@@ -250,9 +250,9 @@ export default function HomeContent({
                             <div className="captionsIcon iconBestsellers"></div>
                             <p className="captionTitle">Populares de<span className="break"> Belén.</span></p>
                             <div className="moreButtomSmall">
-                                <div className="moreButtomTextcont">
+                                <Link href={buildCategoriasHref("vitaminas-y-suplementos")} className="moreButtomTextcont" style={{ textDecoration: "none", color: "inherit" }}>
                                     <p className="moreButtomtextSmall">ver todos</p>
-                                </div>
+                                </Link>
                                 <div className="iconSeemoreSmall"></div>
                             </div>
                             <p className="captionLead">Estos productos son los que <strong>más compran nuestros
